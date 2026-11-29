@@ -171,29 +171,29 @@
 			},
 			"mattpocock": {
 				"branch": "main",
-				"hash": "sha256-Y+tDX8bKHQ5hGp0R+DSmF2qs8r2tdBg/f4SA9kSeAm4=",
+				"hash": "sha256-zSTPPKKHqIUP6wuTnUIVAudiBkyABNVHiwRk3flawY8=",
 				"repository": {
 					"owner": "mattpocock",
 					"repo": "skills",
 					"type": "GitHub"
 				},
-				"revision": "bbadaa631c37af594e5a05c9cefacd9956136b18",
+				"revision": "255351f0a1d3a3a1b6fcf87200c1110f5e8c5777",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/mattpocock/skills/archive/bbadaa631c37af594e5a05c9cefacd9956136b18.tar.gz"
+				"url": "https://github.com/mattpocock/skills/archive/255351f0a1d3a3a1b6fcf87200c1110f5e8c5777.tar.gz"
 			},
 			"pstack": {
 				"branch": "main",
-				"hash": "sha256-hWAEifOG9l+73lmokGB8ZPB45i9t7WR0jGMJSv6bkB4=",
+				"hash": "sha256-03rGST7sqTAAvywOdz3iwKgiSgy740uvYJoHuJeWzak=",
 				"repository": {
 					"owner": "cursor",
 					"repo": "plugins",
 					"type": "GitHub"
 				},
-				"revision": "b7b93c36be9bcc36a74db438e0fd385d660bc559",
+				"revision": "4d5593ed7f5d978ab643800443aad3d8c131d289",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/cursor/plugins/archive/b7b93c36be9bcc36a74db438e0fd385d660bc559.tar.gz"
+				"url": "https://github.com/cursor/plugins/archive/4d5593ed7f5d978ab643800443aad3d8c131d289.tar.gz"
 			}
 		},
 		"version": 8

@@ -119,16 +119,16 @@
 		"pins": {
 			"agent-browser": {
 				"branch": "main",
-				"hash": "sha256-omvLaMqp097PY9Z50MRHdukrmzN27RTddHG+6p1wkPA=",
+				"hash": "sha256-xGubyFM2KPxX8geVcWmlRQ9TiKCqGoGMB40OtVAfajs=",
 				"repository": {
 					"owner": "vercel-labs",
 					"repo": "agent-browser",
 					"type": "GitHub"
 				},
-				"revision": "3f43a2affd9944298104b7bb39d5f241aef85e91",
+				"revision": "f70fe8d918b364ad735d5535c853893d15d32cdb",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/vercel-labs/agent-browser/archive/3f43a2affd9944298104b7bb39d5f241aef85e91.tar.gz"
+				"url": "https://github.com/vercel-labs/agent-browser/archive/f70fe8d918b364ad735d5535c853893d15d32cdb.tar.gz"
 			},
 			"ast-grep": {
 				"branch": "main",
@@ -171,29 +171,29 @@
 			},
 			"mattpocock": {
 				"branch": "main",
-				"hash": "sha256-zSTPPKKHqIUP6wuTnUIVAudiBkyABNVHiwRk3flawY8=",
+				"hash": "sha256-d9dKRmnaJzyaeEU32gMf2VgZtfTu6vJ75nUtrxmxaLE=",
 				"repository": {
 					"owner": "mattpocock",
 					"repo": "skills",
 					"type": "GitHub"
 				},
-				"revision": "255351f0a1d3a3a1b6fcf87200c1110f5e8c5777",
+				"revision": "adadb05629fd2a12717e1db6b4aa698116b6c3c9",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/mattpocock/skills/archive/255351f0a1d3a3a1b6fcf87200c1110f5e8c5777.tar.gz"
+				"url": "https://github.com/mattpocock/skills/archive/adadb05629fd2a12717e1db6b4aa698116b6c3c9.tar.gz"
 			},
 			"pstack": {
 				"branch": "main",
-				"hash": "sha256-03rGST7sqTAAvywOdz3iwKgiSgy740uvYJoHuJeWzak=",
+				"hash": "sha256-FB9btIhbm213bdurPSMpqohbKuFTEdB9oETuIZkV9LI=",
 				"repository": {
 					"owner": "cursor",
 					"repo": "plugins",
 					"type": "GitHub"
 				},
-				"revision": "4d5593ed7f5d978ab643800443aad3d8c131d289",
+				"revision": "75a9d08606d83de691b987e689dbb23f083fced8",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/cursor/plugins/archive/4d5593ed7f5d978ab643800443aad3d8c131d289.tar.gz"
+				"url": "https://github.com/cursor/plugins/archive/75a9d08606d83de691b987e689dbb23f083fced8.tar.gz"
 			}
 		},
 		"version": 8

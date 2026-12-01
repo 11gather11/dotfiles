@@ -50,7 +50,9 @@
       "tailscale-app"
       # A GUI that runs Claude Code and Codex threads, reachable from the iPad
       # and iPhone apps; on trial beside herdr-app. Its policy is t3code.nix.
-      "t3-code"
+      # Nightly, as upstream: fixes and new providers land there before a
+      # stable release, and the app updates itself.
+      "t3-code@nightly"
       # Typing sounds; taken over Klack for its importable sound packs.
       {
         name = "kamillobinski/thock/thock";

@@ -108,7 +108,12 @@ if not test -f "$CONFIG_CACHE"; or test "$FISH_CONFIG" -nt "$CONFIG_CACHE"
     # tools
     ensure_installed direnv-instant hook fish >>$CONFIG_CACHE_TMP
     ensure_installed zoxide init fish >>$CONFIG_CACHE_TMP
+    # T3 Code types its project scripts into an interactive fish, and tirith's
+    # Enter binding breaks them ("'end' outside of a block in function
+    # '_tirith_check_command'", seen with 0.5.0), so its threads go without it.
+    echo "if not set -q T3CODE_THREAD_ID" >>$CONFIG_CACHE_TMP
     ensure_installed tirith init --shell fish >>$CONFIG_CACHE_TMP
+    echo end >>$CONFIG_CACHE_TMP
     ensure_installed wt config shell init fish >>$CONFIG_CACHE_TMP
     ensure_installed starship init fish >>$CONFIG_CACHE_TMP
 

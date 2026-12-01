@@ -45,13 +45,20 @@ let
   # session opens a PR from is code Codex wrote, so the review it needs is
   # Claude's (claude-review-run). Merged into hooks.json, which herdr's
   # integration writes its SessionStart hook into.
+  #
+  # Called through the profile, not its store path. Codex trusts a hook by a
+  # hash of its command text and skips a hook whose hash changed until it is
+  # trusted again, without a word under `codex exec`. A store path changes
+  # whenever the script or any of its tools does, so every flake update turned
+  # the gate off for the harness's Codex workers.
+  reviewGate = helpers.codexReviewGate pkgs;
   hooks.hooks.PreToolUse = [
     {
       matcher = "Bash";
       hooks = [
         {
           type = "command";
-          command = "${lib.getExe (helpers.codexReviewGate pkgs)} check --author codex";
+          command = "${config.home.profileDirectory}/bin/${reviewGate.meta.mainProgram} check --author codex";
         }
       ];
     }
@@ -188,7 +195,10 @@ let
 in
 {
   home = {
-    packages = [ pkgs.llm-agents.codex ];
+    packages = [
+      pkgs.llm-agents.codex
+      reviewGate
+    ];
 
     sessionVariables = {
       CODEX_HOME = codexHomeDir;

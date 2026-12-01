@@ -63,7 +63,7 @@ Background: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/be
 - A new `agents/shared/` fragment needs only an `@` import in `agents/AGENTS.md`:
   Codex's AGENTS.md is built from those imports. A rule only Claude Code can act
   on goes in `claude/rules/`, and one only Codex can in `codex/AGENTS.md`.
-- For a pointer to a repo file as the source of truth, `codex-review` is the
+- For a pointer to a repo file as the source of truth, `review-loop` is the
   model: it says the model choice "is made and explained in
   `nix/modules/home/programs/codex.nix`" rather than restating it.
 - Deploy by staging the changed paths, then `nix run .#switch`.

@@ -2,8 +2,9 @@
 # Keeps `gh pr create` behind a review of the tree the PR is opened from, by
 # the other vendor's model than the one that wrote it.
 #
-# `run --by codex|claude` runs that model's review and, when it finishes
-# successfully, records the commit it covered and who reviewed it. `check
+# `run --by codex|claude` runs that model's review, one round of the
+# review-loop skill, and, when it finishes successfully, records the commit it
+# covered and who reviewed it. `check
 # --author codex|claude` refuses to open a PR from a commit with no review by
 # someone other than the author. `check` reads the hook payload as JSON on
 # stdin; `run` is called as a command (codex-review-run and claude-review-run,
@@ -98,39 +99,67 @@ run)
   # (zsh/zshenv), whose shellHook may install dependencies into the worktree.
   export SKIP_DIRENV=1
 
+  # What the reviewer is told, built from the flags, so both vendors and every
+  # round of review-loop get the same brief. The scope is spelled as
+  # `codex exec review` took it, which the skills and the issue harness type.
+  # The brief is review-loop's rather than Codex's built-in review prompt: it
+  # asks for a verdict and graded findings, and later rounds carry the ledger.
+  what="the uncommitted changes: git diff HEAD, and git status --short for untracked files"
+  intent=""
+  ledger=""
+  focus=""
+  model=()
+  while [ $# -gt 0 ]; do
+    case "$1" in
+    --base) what="the changes on this branch: git diff ${2:-}...HEAD and git log ${2:-}..HEAD" && shift ;;
+    --base=*) what="the changes on this branch: git diff ${1#--base=}...HEAD and git log ${1#--base=}..HEAD" ;;
+    --commit) what="the commit ${2:-}: git show ${2:-}" && shift ;;
+    --commit=*) what="the commit ${1#--commit=}: git show ${1#--commit=}" ;;
+    --uncommitted) ;;
+    --intent) intent=${2:-} && shift ;;
+    --ledger)
+      ledger=$(cat "${2:-}") || exit 66
+      shift
+      ;;
+    -m | --model) model=(--model "${2:-}") && shift ;;
+    -*)
+      echo "review-run: unknown flag '$1'" >&2
+      exit 64
+      ;;
+    *) focus=$1 ;;
+    esac
+    shift
+  done
+  brief="Review only. Do not edit, commit, push, comment on pull requests, or start subagents.
+Repository: $PWD
+Review: $what
+Intent: ${intent:-not given; take it from the commits}
+${focus:+Focus: $focus
+}
+Read the repository's CLAUDE.md or AGENTS.md for its standards, and the code around the change. Find bugs, broken callers, fixes that treat a symptom instead of its cause, and mismatch with the intent. Skip style unless it hides a bug. Hold the change to the smallest that meets the intent: flag code, tests or guards it does not need. Other paths, rare cases, small costs and extra compatibility are nits.
+blocker = the intended case is wrong. should = a real bug callers will hit, within the intent. nit = the rest.
+${ledger:+
+Earlier rounds, and how each finding was answered:
+$ledger
+Look again only at the ids still open and the code changed since; mark each earlier id resolved or still open, with the reason.
+}
+Reply in this form, keeping each finding's id from round to round:
+VERDICT: APPROVE or CHANGES
+S1 [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>"
+
   if [ "$by" = codex ]; then
     # Closed stdin: run in the background, codex otherwise waits for more input
     # on a stdin nobody will close, and never starts.
     # Read-only, as Claude's review below is: Codex's default sandbox may write
     # the worktree, and a login shell's direnv hook then reinstalls
     # dependencies without network, leaving node_modules emptied.
-    codex exec --sandbox read-only review "$@" </dev/null
+    codex exec --sandbox read-only "${model[@]}" "$brief" </dev/null
     status=$?
   else
-    # Claude has no review command: it is told what to read, and may only read.
     # --allowedTools only spares the listed tools a prompt, and the settings'
     # auto mode would let any other through, so --tools narrows what exists and
     # manual mode refuses whatever the list does not name.
-    # The scope is spelled as codex exec review takes it, so one set of flags
-    # serves both.
-    what=""
-    prev=""
-    for arg in "$@"; do
-      case "$prev" in
-      --base) what="the changes on this branch: git diff $arg...HEAD and git log $arg..HEAD" ;;
-      --commit) what="the commit $arg: git show $arg" ;;
-      esac
-      case "$arg" in
-      --base=*) what="the changes on this branch: git diff ${arg#--base=}...HEAD and git log ${arg#--base=}..HEAD" ;;
-      --commit=*) what="the commit ${arg#--commit=}: git show ${arg#--commit=}" ;;
-      --uncommitted) what="the uncommitted changes: git diff HEAD" ;;
-      -*) ;;
-      *) [ "$prev" = --base ] || [ "$prev" = --commit ] || what="the changes on this branch, with this focus: $arg" ;;
-      esac
-      prev=$arg
-    done
-    [ -n "$what" ] || what="the uncommitted changes: git diff HEAD"
-    claude -p "Review $what. Read the repository's CLAUDE.md or AGENTS.md for its standards first. Report correctness bugs, risks and violations of those standards with file and line, the critical ones apart from the suggestions. Change nothing." \
+    claude -p "$brief" "${model[@]}" \
       --tools Read Grep Glob Bash --permission-mode manual \
       --allowedTools "Read" "Grep" "Glob" "Bash(git diff:*)" "Bash(git log:*)" "Bash(git show:*)" "Bash(git status:*)" </dev/null
     status=$?

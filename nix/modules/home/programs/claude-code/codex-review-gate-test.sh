@@ -19,8 +19,10 @@ export XDG_STATE_HOME="$work/state"
 # completion, which is its exit status.
 fakebin="$work/bin"
 mkdir -p "$fakebin"
-printf '#!/bin/sh\nexit "${FAKE_CODEX_STATUS:-0}"\n' >"$fakebin/codex"
-printf '#!/bin/sh\nexit "${FAKE_CLAUDE_STATUS:-0}"\n' >"$fakebin/claude"
+# With FAKE_ARGS set, each also writes the arguments it was given there, one
+# per line, for the cases that check what the reviewer is told.
+printf '#!/bin/sh\n[ -n "${FAKE_ARGS:-}" ] && printf "%%s\\n" "$@" >"$FAKE_ARGS"\nexit "${FAKE_CODEX_STATUS:-0}"\n' >"$fakebin/codex"
+printf '#!/bin/sh\n[ -n "${FAKE_ARGS:-}" ] && printf "%%s\\n" "$@" >"$FAKE_ARGS"\nexit "${FAKE_CLAUDE_STATUS:-0}"\n' >"$fakebin/claude"
 chmod +x "$fakebin/codex" "$fakebin/claude"
 
 failures=0
@@ -153,6 +155,23 @@ expect "an unnamed record does not open the gate for Codex" 2 "$(check_as codex 
 
 (cd "$work/repo_d" && bash "$gate" run --by gemini --base main >/dev/null 2>&1)
 expect "an unknown reviewer is refused" 64 "$?"
+
+# Each round of review-loop is one run: the reviewer has no history, so the
+# intent and the ledger of earlier rounds have to reach it in the brief.
+printf 'S1 fixed: guard added\n' >"$work/ledger"
+for by in codex claude; do
+  FAKE_ARGS="$work/args" review "$work/repo_d" --by "$by" --base main --intent "fix the parser" --ledger "$work/ledger"
+  grep -q 'git diff main...HEAD' "$work/args" &&
+    grep -q '^Intent: fix the parser$' "$work/args" &&
+    grep -q '^S1 fixed: guard added$' "$work/args" &&
+    grep -q '^VERDICT: APPROVE or CHANGES$' "$work/args"
+  expect "the $by brief carries the scope, intent, ledger and reply form" 0 "$?"
+done
+
+(cd "$work/repo_d" && PATH="$fakebin:$PATH" bash "$gate" run --by codex --base main --ledger "$work/missing" >/dev/null 2>&1)
+expect "a ledger that cannot be read stops the run" 66 "$?"
+(cd "$work/repo_d" && PATH="$fakebin:$PATH" bash "$gate" run --by codex --bsae main >/dev/null 2>&1)
+expect "an unknown flag is refused rather than reviewing something else" 64 "$?"
 
 # The second reported hole: the payload's cwd is the session's directory, and
 # the PR comes from a worktree entered with cd.

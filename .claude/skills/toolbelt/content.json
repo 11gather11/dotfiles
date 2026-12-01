@@ -1775,8 +1775,8 @@
 							"desc": "実装方針やレビューについて Codex に第二意見を求める"
 						},
 						{
-							"name": "codex-review",
-							"desc": "Codex CLI でコードレビューを走らせる"
+							"name": "review-loop",
+							"desc": "もう一方のベンダーのモデルに、承認が出るまでレビューを繰り返させる"
 						},
 						{
 							"name": "commit",
@@ -1962,7 +1962,7 @@
 						{
 							"name": "coderabbit-cli",
 							"desc": "AI コードレビュー。使っていない",
-							"expand": "→ codex-review スキル"
+							"expand": "→ review-loop スキル"
 						},
 						{
 							"name": "rtk",

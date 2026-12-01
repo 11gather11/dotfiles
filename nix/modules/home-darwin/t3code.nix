@@ -7,6 +7,101 @@
 }:
 let
   mergeConfig = helpers.mergeConfig pkgs;
+  userdata = "${config.home.homeDirectory}/.t3/userdata";
+  profileBin = "${config.home.profileDirectory}/bin";
+
+  settings = {
+    defaultModelSelection = {
+      instanceId = "claudeAgent";
+      model = "claude-opus-5-5";
+      options = [
+        {
+          id = "effort";
+          value = "medium";
+        }
+      ];
+    };
+    # When Claude's limit runs out, the thread carries on with Codex, at the
+    # model codex.nix chooses for its own sessions.
+    fallbackModelSelection = {
+      instanceId = "codex";
+      model = "gpt-6.1-sol";
+    };
+    defaultRuntimeMode = "auto";
+
+    idleCompaction = "beforeCacheExpires";
+
+    addProjectBaseDirectory = "${config.home.homeDirectory}/ghq";
+    ghqCloneLayout = true;
+
+    # Worktrees always land in ~/.t3/worktrees/<repo>/<branch>; T3 Code has no
+    # per-repository location setting.
+    defaultThreadEnvMode = "worktree";
+    branchNamingMode = "semantic";
+    branchNamePrefix = "11gather11";
+    removeAgentCreditsOnMerge = true;
+    defaultAutoPull = true;
+    reviewGuidesEnabled = true;
+
+    # `storageCleanup` is the global policy the settings UI edits; a top-level
+    # `worktreeCleanup` would override it wholesale, so it is cleared to keep a
+    # single source of truth.
+    storageCleanup = {
+      worktreeKeepWhen = "uncommitted-changes";
+      worktreeAfterDays = 2;
+      worktreeSettledAfterDays = 1;
+      worktreeOnMerge = true;
+      worktreeOnDelete = true;
+      worktreeUnchanged = true;
+      browserArtifactsAfterDays = 30;
+      logsAfterDays = 30;
+    };
+    worktreeCleanup = null;
+
+    # The agents' versions come from Nix, so upstream update notices are noise.
+    enableProviderUpdateChecks = false;
+
+    enableDeviceSupport = true;
+    enableAgentDeviceAccess = true;
+
+    # Labs betas; linking needs `linkedEnvironmentsEnabled` on at both ends.
+    guestSharingEnabled = true;
+    linkedEnvironmentsEnabled = true;
+
+    # The profile's binaries rather than a PATH lookup, which a self-updating
+    # install elsewhere could shadow. T3 Code rejects the whole settings.json
+    # when an instance lacks `driver`, and can persist the resolved binary path
+    # as the label, so both are pinned.
+    providerInstances = {
+      claudeAgent = {
+        driver = "claudeAgent";
+        enabled = true;
+        displayName = "Claude";
+        config = {
+          binaryPath = "${profileBin}/claude";
+          homePath = config.home.sessionVariables.CLAUDE_CONFIG_DIR;
+        };
+      };
+      codex = {
+        driver = "codex";
+        enabled = true;
+        displayName = "Codex";
+        config = {
+          binaryPath = "${profileBin}/codex";
+          homePath = "${config.home.homeDirectory}/.codex";
+        };
+      };
+    };
+  };
+
+  # Desktop-only preferences live apart from the server settings.
+  clientSettings = {
+    confirmQuit = "direct";
+    notificationMode = "notifications-and-sound";
+    inAppNotificationsEnabled = true;
+    sidebarWorkingShelfEnabled = true;
+    boringSidebarMultilineRows = true;
+  };
 
   # The iPad and iPhone come in through Tailscale Serve, which gives the Mac an
   # HTTPS address on the tailnet and proxies it to loopback, so the server never
@@ -14,6 +109,45 @@ let
   desktopSettings = {
     serverExposureMode = "local-only";
     tailscaleServeEnabled = true;
+  };
+
+  # Only the bindings that differ from T3 Code's defaults. A user rule for a
+  # command replaces every default for that command, and T3 Code backfills the
+  # defaults of all other commands on startup. It has no unbind syntax, so
+  # `when = "false"` disables a command: mod+enter alone sends, or steers while
+  # a turn runs.
+  keybindings =
+    map
+      (command: {
+        key = "mod+alt+enter";
+        inherit command;
+        when = "false";
+      })
+      [
+        "composer.sendBackground"
+        "composer.sendAndNewThread"
+      ];
+
+  json = name: value: (pkgs.formats.json { }).generate "t3code-${name}" value;
+
+  # keybindings.json is a list, which merge-config would replace whole. The
+  # existing rules for each declared command go and the declared ones join
+  # the rest, as a user rule shadows that command's defaults in T3 Code.
+  mergeKeybindings = pkgs.writeShellApplication {
+    name = "t3code-merge-keybindings";
+    runtimeInputs = [ pkgs.jq ];
+    text = ''
+      target="$1"
+      declared="$2"
+      if [ ! -f "$target" ]; then
+        jq . "$declared" > "$target"
+        exit 0
+      fi
+      tmp="$(mktemp "$target.XXXXXX")"
+      jq -s '(.[1] | map(.command)) as $d | [.[0][] | select(.command as $c | $d | index($c) | not)] + .[1]' \
+        "$target" "$declared" > "$tmp"
+      mv "$tmp" "$target"
+    '';
   };
 in
 {
@@ -26,14 +160,16 @@ in
   home.sessionVariables = {
     T3CODE_TELEMETRY_ENABLED = "false";
     T3CODE_OTEL_SDK_DISABLED = "true";
+    DO_NOT_TRACK = "1";
   };
 
-  # Merged rather than linked: the app rewrites this file itself (window
-  # bounds, and these same switches from its settings UI), which would replace
-  # a store symlink and break the next switch. Read when the app starts.
-  home.activation.writeT3codeDesktopSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    $DRY_RUN_CMD ${mergeConfig} ${lib.escapeShellArg "${config.home.homeDirectory}/.t3/userdata/desktop-settings.json"} ${
-      (pkgs.formats.json { }).generate "t3code-desktop-settings.json" desktopSettings
-    }
+  # Merged rather than linked: the app rewrites these files itself (window
+  # bounds, and the same keys from its settings UI), which would replace a
+  # store symlink and break the next switch. Read when the app starts.
+  home.activation.writeT3codeSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    $DRY_RUN_CMD ${mergeConfig} ${lib.escapeShellArg "${userdata}/settings.json"} ${json "settings.json" settings}
+    $DRY_RUN_CMD ${mergeConfig} ${lib.escapeShellArg "${userdata}/client-settings.json"} ${json "client-settings.json" clientSettings}
+    $DRY_RUN_CMD ${mergeConfig} ${lib.escapeShellArg "${userdata}/desktop-settings.json"} ${json "desktop-settings.json" desktopSettings}
+    $DRY_RUN_CMD ${lib.getExe mergeKeybindings} ${lib.escapeShellArg "${userdata}/keybindings.json"} ${json "keybindings.json" keybindings}
   '';
 }

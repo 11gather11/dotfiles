@@ -150,23 +150,40 @@ let
   # permission rules that make it ask before pushing. Each is linked back to
   # the primary's copy, and only when git ignores that path in the worktree:
   # a link at a path git does not ignore would be staged with the next commit.
+  #
+  # A repository names more such paths, one per line, in its own untracked
+  # .worktreelinks: what those rules point the agent at, kept where it is so
+  # that what an agent writes there outlives the worktree. Files each worktree
+  # should own instead (.env, certificates, hook overrides) are copied from
+  # the repository's .worktreeinclude, which `wt step copy-ignored` reads.
   wt-local-files = pkgs.writeShellApplication {
     name = "wt-local-files";
     runtimeInputs = [
       pkgs.git
       pkgs.coreutils
+      pkgs.worktrunk
+      pkgs.jq
     ];
     text = ''
       worktree="$1"
       primary="$2"
       [ "$worktree" != "$primary" ] || exit 0
 
+      # Whether git ignores the path in the worktree, whose branch has its own
+      # .gitignore. A rule ending in / matches only a directory, which a copied
+      # directory will be but a link never is: git sees a link as a file.
+      ignored() {
+        local rel="$1"
+        [ "''${2:-}" = copy ] && [ -d "$primary/$rel" ] && rel="$rel/"
+        git -C "$worktree" check-ignore -q "$rel"
+      }
+
       link() {
         local rel="$1"
         [ -e "$primary/$rel" ] || return 0
         # -L as well: a dangling link is still something not to overwrite
         [ -e "$worktree/$rel" ] || [ -L "$worktree/$rel" ] && return 0
-        git -C "$worktree" check-ignore -q "$rel" || return 0
+        ignored "$rel" || return 0
         mkdir -p "$(dirname "$worktree/$rel")"
         ln -s "$primary/$rel" "$worktree/$rel"
       }
@@ -176,6 +193,27 @@ let
       for rel in CLAUDE.local.md .claude/settings.local.json; do
         link "$rel" || true
       done
+
+      if [ -f "$primary/.worktreelinks" ]; then
+        while IFS= read -r rel || [ -n "$rel" ]; do
+          rel="''${rel%/}"
+          case "$rel" in "" | "#"*) continue ;; esac
+          link "$rel" || true
+        done < "$primary/.worktreelinks"
+      fi
+
+      # Only what the worktree's branch ignores too: the primary's branch may
+      # ignore keys and certificates that this branch would stage. So the plan
+      # comes from `wt step copy-ignored` and the copying is done here.
+      plan="$(wt -C "$worktree" step copy-ignored --require-include --dry-run --format json 2>/dev/null)" || plan=""
+      if [ -n "$plan" ]; then
+        jq -r '.entries[]?.path' <<<"$plan" | while IFS= read -r rel; do
+          [ -e "$worktree/$rel" ] || [ -L "$worktree/$rel" ] && continue
+          ignored "$rel" copy || continue
+          mkdir -p "$(dirname "$worktree/$rel")"
+          cp -Rp "$primary/$rel" "$worktree/$rel" || true
+        done
+      fi
     '';
   };
   # A dev server an agent starts with `&` leaves its process group the moment

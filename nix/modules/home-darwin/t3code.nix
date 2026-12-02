@@ -58,6 +58,23 @@ let
     };
     worktreeCleanup = null;
 
+    # T3 Code makes a thread's worktree itself, without wt, so the files git
+    # ignores (CLAUDE.local.md, .claude/settings.local.json) are missing there
+    # and Claude starts without them. The same link wt's pre-start hook makes
+    # (programs/worktrunk.nix), before the agent starts. With
+    # projectSettingsFolded these apply to every project.
+    defaultProjectScripts = [
+      {
+        id = "local-files";
+        name = "Link local files";
+        command = ''wt-local-files "$T3CODE_WORKTREE_PATH" "$T3CODE_PROJECT_ROOT"'';
+        icon = "configure";
+        runOnWorktreeCreate = true;
+        async = false;
+      }
+    ];
+    projectSettingsFolded = true;
+
     # The agents' versions come from Nix, so upstream update notices are noise.
     enableProviderUpdateChecks = false;
 

@@ -278,7 +278,12 @@ let
   };
 in
 {
-  home.packages = [ pkgs.worktrunk ];
+  # wt-local-files on PATH too: T3 Code makes its own worktrees, without wt,
+  # and runs it from a project script (home-darwin/t3code.nix).
+  home.packages = [
+    pkgs.worktrunk
+    wt-local-files
+  ];
 
   xdg.configFile."worktrunk/config.toml".source = tomlFormat.generate "worktrunk-config.toml" {
     # wt warns on every `config show` while this is unset, because the default

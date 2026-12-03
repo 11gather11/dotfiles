@@ -14,6 +14,8 @@ Example prompts:
 This skill is shared by Codex Desktop, Codex CLI, and other agents. Choose the
 execution path that matches the current agent:
 
+- **Inside T3 Code** (`T3CODE_THREAD_ID` set): use the `t3-delegate` skill, so
+  Codex runs as a child thread the user can watch.
 - **Inside Codex (Desktop or CLI):** delegate to a native subagent. Never run
   `codex exec` from here; that starts a nested Codex process.
 - **Outside Codex:** use the Codex CLI path below for an independent agent.

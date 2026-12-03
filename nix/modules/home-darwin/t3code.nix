@@ -27,6 +27,12 @@ let
       instanceId = "codex";
       model = "gpt-6.1-sol";
     };
+    # One step below T3 Code's default of full-access: each provider's own
+    # review approves routine actions and still asks before risky ones, as
+    # Claude Code's auto mode and codex.nix's auto_review do outside T3 Code.
+    # The cost is that a child an agent delegates to its own worktree skips
+    # the setup scripts below, which only run for a full-access asker; the
+    # t3-delegate skill has the child link the local files itself.
     defaultRuntimeMode = "auto";
 
     idleCompaction = "beforeCacheExpires";

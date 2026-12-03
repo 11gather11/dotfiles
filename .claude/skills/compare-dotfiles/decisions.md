@@ -38,12 +38,6 @@
   modules の外。ryoppippi は `flake/apps/` と `flake/hosts/` に分け helpers を `modules/lib/` に置く
 - **ビルドフラグ**（2026-09-17）— darwin でも `--print-build-logs --show-trace` を常時付けない。
   デバッグ時だけ付けるのは `claude/rules/nix.md` の決め事。ryoppippi も `bdd14a13` でやめ、差は消えた
-- **fish キャッシュの削除先**（2026-09-17）— `/tmp` 固定。macOS の `$TMPDIR` は `/var/folders`
-  配下で `FISH_CACHE_DIR` と一致せず何も消えない。理由は `nix/flake/apps.nix` のコメント。
-  ryoppippi は `f4cca74c` で実行時キャッシュそのものをやめ、hook を Nix で conf.d に生成している
-  （2026-11-06 確認。乗り換えるかは未検討）
-- **code-comments の既定**（2026-11-06）— ryoppippi は「既定はコメントを書かない、JSDoc は公開 API だけ」
-  （`2dce2929`、`44a7911c`）。こちらはユーザーの方針（why を書く、export に JSDoc）なので寄せない
 - **Execution Safety を2ルールで持つ**（2026-09-18）— 向こうは1行に畳んでいる。こちらが分けている
   のは2つ目（外部への効果は1回ずつ承認が要る／1回の承認は次に及ばない）が効くから。理由は `81103a04`
 - **`git-staging.md` の巻き込み禁止の理由**（2026-09-18）— 向こうは `codex.nix` を名指しするが、
@@ -108,6 +102,17 @@
 - **12-01 の提案1（gitleaks）は誤り**だった。8 月から treefmt 経由で pre-commit に入っている（`nix/flake/treefmt.nix`）
 - 任意のまま見送り: clean-storage の `model: haiku`、web-fetch の `ax` と YouTube のローカル文字起こし
 
+- **code-comments の既定を上流に寄せた**（2026-12-03、`2026-11-06` の「寄せない」を撤回）— 既定は書かない、
+  JSDoc は公開 API だけ、行ごとのコメントの規則は削除。加えて、外部の事情と目的はコメントに残し、自分たちの
+  不変条件は安くできるならテスト・型・lint にしてコメントを消す（pstack の no-comments の encode-then-delete
+  から、迷ったら消す部分を除いたもの）。決める前に、文脈を持たないサブエージェントに3つの立場を比べさせ、
+  このリポジトリのコメント12件に当てはめた結果を見て決めた。エージェントは編集前に git log を自分から読まない
+  ので、外の事情はコメントにしか置けない
+- **実装の委譲を上流に寄せた**（2026-12-03、2026-11-06 の「repo の編集はすべてここ」を撤回）— 指示を書くほうが
+  安ければ、計画と分割はここで行い、よく決まった1ステップを自己完結した指示（ファイル、意図する変更、確かめ方）で
+  サブエージェントか子スレッドに渡し、差分を確かめる。モデルは作業に合わせて選ぶ。ユーザーが開発手法を
+  ryoppippi に寄せると決めたため。名前は ask-codex のまま
+
 ## 採ったが、こちらの部分を残したもの
 
 - **`ask-codex` の名前**（2026-11-06、2026-12-03 訂正）— 上流は `ask-other-agent` に改名し、Grok・Cursor・T3
@@ -122,8 +127,6 @@
 - **missing-tools の順番**（2026-11-06）— 上流は comma を先にしたが、direnv を先にする理由は `105b6bb6` にある
 - **edit-skills の「In This Repository」**（2026-11-06）— 上流の `metadata.agents` と `agents/AGENTS.md` は
   こちらに無い。shared 断片は claude/CLAUDE.md と codex.nix で繋ぐ
-- **delegate-work の実装の委譲**（2026-11-06）— 上流は「指示を書くほうが安ければ実装も任せる」。こちらは
-  「repo の編集はすべてここ」のまま（ユーザーの方針）
 
 ## こちらが先行しているもの
 

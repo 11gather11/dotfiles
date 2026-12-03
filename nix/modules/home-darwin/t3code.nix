@@ -25,7 +25,7 @@ let
     # model codex.nix chooses for its own sessions.
     fallbackModelSelection = {
       instanceId = "codex";
-      model = "gpt-6.1-sol";
+      model = "gpt-6.2-sol";
     };
     # One step below T3 Code's default of full-access: each provider's own
     # review approves routine actions and still asks before risky ones, as

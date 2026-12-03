@@ -20,8 +20,8 @@
 
   # Runs direnv in a daemon so the prompt returns before a slow .envrc
   # finishes; past mux_delay it opens a herdr pane showing direnv's output.
-  # Only the package comes from here. fish/config.fish writes its own hook into
-  # the config cache, and programs.fish is not enabled, so the module's shell
+  # Only the package comes from here. the fish module generates its own hook into
+  # conf.d, and programs.fish is not enabled, so the module's shell
   # integrations would have nowhere to go — and turning them on would also
   # force off direnv's hooks for shells this configuration does not manage.
   programs.direnv-instant = {

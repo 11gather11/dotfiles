@@ -1378,10 +1378,6 @@
 							"desc": "Python の venv を有効化"
 						},
 						{
-							"name": "ensure_installed",
-							"desc": "未導入なら黙ってスキップ（config 用）"
-						},
-						{
 							"name": "is_vim_shell",
 							"desc": "Neovim 内かを判定"
 						},

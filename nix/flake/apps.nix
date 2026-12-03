@@ -209,11 +209,6 @@
                 ${sudoKeepAlive}
                 print "Building and switching to ${system} configuration..."
                 ^${nh} ${nhTarget} ...$nom ...$rest .
-                print "Clearing fish cache..."
-                # /tmp, matching FISH_CACHE_DIR in fish/config.fish. $TMPDIR is a
-                # per-user directory under /var/folders on macOS, so removing that
-                # cleared nothing and the switch said it had.
-                rm --recursive --force /tmp/fish-cache
                 print "Done!"
             }
           ''

@@ -12,10 +12,6 @@
 		"note": "herdr 関連の commit が 41 件と最多。設定を細かく作り替え続けており、日本語圏"
 	},
 	{
-		"repo": "shunk031/dotfiles",
-		"note": "herdr を chezmoi で配る運用。commit 29 件と継続的で、日本語圏"
-	},
-	{
 		"repo": "technicalpickles/dotfiles",
 		"note": "herdr プラグインへの言及が Mic92 に次ぐ多さ。プラグイン周辺の動向を見るのに向く"
 	},

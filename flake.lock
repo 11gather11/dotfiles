@@ -586,11 +586,11 @@
         "treefmt-nix": "treefmt-nix_2"
       },
       "locked": {
-        "lastModified": 1795417301,
-        "narHash": "sha256-QYCR/u6HkXYSKwPUwlkLYiZ8mvT3pEuapb1glNeSIu4=",
+        "lastModified": 1796018112,
+        "narHash": "sha256-Gw8C5QhwqX+Xz34NSknDIjjg/zQqQDQVldbslzbiHJY=",
         "owner": "ryoppippi",
         "repo": "tgrab",
-        "rev": "58b4332b68f67c6572ad41f8e838957dc879712a",
+        "rev": "2d04eeadc75300313fbca88677b13a4b9f999e99",
         "type": "github"
       },
       "original": {

@@ -5,7 +5,8 @@ Personal preferences that apply to all projects, for every agent.
 ## About Me
 
 - My name is 11gather11
-- Always communicate in Japanese
+- Always communicate in Japanese. Code-related output (commits, comments,
+  docs, PRs) follows the language the repository already uses
 
 @~/.config/claude/shared/how-to-work.md
 

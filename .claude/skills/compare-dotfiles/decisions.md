@@ -15,6 +15,15 @@
 - **`sed`/`awk` を hook で禁止する**（2026-09-16、lambdalisue）— `tools.md` の推奨で足りている
 - **`git-wt` / `git-wtpr` skill**（2026-09-17）— worktrunk（`wt`）を使っているので、持っていない
   CLI の手順書になる。`agents/shared/git-worktrees.md` が既に `wt` を指示している
+- **herdr-app から T3 Code への全面移行**（2026-12-03）— ryoppippi に合わせて試したが、日常は herdr-app の
+  まま。決め手は自分で拡張できること: herdr-app は mod で画面を足せるが、T3 Code にアプリ自体を拡張する
+  仕組みは無い（issue は両方で見られる）。半分ずつ使うのはやめて、移るなら全部。T3 まわり（cask、設定、
+  pf、Tailscale Serve、共通スクリプト、`t3-delegate`）は、T3 を開かない限り何もしないので入れたまま残す。
+  考え直すのは、T3 Code にアプリ自体を拡張する仕組みが入ったとき、または iPhone から見たり頼んだり
+  できないことに困るようになったとき。そのとき要るもの: `queue.nu`・`spec.nu`・同時実行の上限を T3 の子
+  スレッドとつなぐ、PR ゲートで `mcp__t3-code__pull_request_create` もふさぐ、T3 が起動する Claude で
+  フックが動くか確かめる（custom home だと user の設定源を外す箇所がある）、子の許可プロンプトは
+  すべて人に来る
 
 ## 意図的に違うもの
 

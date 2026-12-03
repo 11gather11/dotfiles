@@ -149,56 +149,46 @@ runs:
         # Determine target revision for update
         target_rev=""
         if [ "$SKIP_DELAY" = "false" ] && [ -n "$INPUT_OWNER" ] && [ -n "$INPUT_REPO" ]; then
-          echo "Fetching commit from at least $MIN_AGE_DAYS days ago via GitHub API..."
-
-          # Calculate the cutoff date
+          echo "Finding the newest first-parent commit at least $MIN_AGE_DAYS days old..."
           cutoff_date=$(date -u -d "$MIN_AGE_DAYS days ago" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || \
                         date -u -v-${MIN_AGE_DAYS}d +%Y-%m-%dT%H:%M:%SZ)
           echo "Cutoff date: $cutoff_date"
 
-          # Build the API URL with optional branch filter
-          api_url="repos/${INPUT_OWNER}/${INPUT_REPO}/commits?until=${cutoff_date}&per_page=1"
-          if [ -n "$INPUT_REF" ]; then
-            api_url="${api_url}&sha=${INPUT_REF}"
-            echo "Filtering by branch: $INPUT_REF"
-          fi
-
-          # Fetch the most recent commit that is at least MIN_AGE_DAYS old
-          if commit_data=$(gh api "$api_url" --jq '.[0] | {sha: .sha, date: .commit.committer.date}' 2>/dev/null); then
-            target_rev=$(echo "$commit_data" | jq -r '.sha // empty')
-            commit_date=$(echo "$commit_data" | jq -r '.date // empty')
-
-            if [ -n "$target_rev" ]; then
-              echo "Found commit from $commit_date: ${target_rev:0:8}"
-
-              # Check if this is the same as current revision
-              if [ "${target_rev:0:40}" = "${current_rev:0:40}" ]; then
+          # flake-inputs.nu walks first parents only; see its header for why the
+          # date-filtered commit list picked side-branch commits that rolled the
+          # lock back. The values reach Nushell through the environment.
+          target_json=$(CUTOFF="$cutoff_date" NU_LIB_DIRS="$GITHUB_WORKSPACE/.github/actions" \
+            nix run --inputs-from . nixpkgs#nushell -- --no-config-file -c \
+            'use flake-inputs.nu aged-commit; aged-commit $env.INPUT_OWNER $env.INPUT_REPO $env.INPUT_REF ($env.CUTOFF | into datetime) | to json --raw')
+          case "$(echo "$target_json" | jq -r '.status')" in
+            found)
+              target_rev=$(echo "$target_json" | jq -r '.sha')
+              echo "Found commit: ${target_rev:0:8} from $(echo "$target_json" | jq -r '.date')"
+              if [ "$target_rev" = "$current_rev" ]; then
                 echo "Target revision is the same as current. No update needed."
                 echo "updated=false" >> "$GITHUB_OUTPUT"
                 exit 0
               fi
-
-              # Check if target is older than current (would be a downgrade)
+              # The target has to descend from what is locked now; an older or
+              # diverged revision would be a downgrade or a branch change.
               if [ -n "$current_rev" ] && [ "$current_rev" != "unknown" ]; then
-                current_commit_date=$(gh api "repos/${INPUT_OWNER}/${INPUT_REPO}/commits/${current_rev}" --jq '.commit.committer.date' 2>/dev/null || echo "")
-                if [ -n "$current_commit_date" ] && [ -n "$commit_date" ]; then
-                  current_ts=$(date -d "$current_commit_date" +%s 2>/dev/null || date -j -f "%Y-%m-%dT%H:%M:%SZ" "$current_commit_date" +%s 2>/dev/null || echo "0")
-                  target_ts=$(date -d "$commit_date" +%s 2>/dev/null || date -j -f "%Y-%m-%dT%H:%M:%SZ" "$commit_date" +%s 2>/dev/null || echo "0")
-                  if [ "$target_ts" -lt "$current_ts" ]; then
-                    echo "Target revision (${target_rev:0:8} from $commit_date) is older than current (${current_rev:0:8} from $current_commit_date). Skipping to avoid downgrade."
-                    echo "updated=false" >> "$GITHUB_OUTPUT"
-                    exit 0
-                  fi
+                relationship=$(gh api "repos/${INPUT_OWNER}/${INPUT_REPO}/compare/${current_rev}...${target_rev}" --jq '.status')
+                if [ "$relationship" != "ahead" ]; then
+                  echo "Target revision is $relationship relative to the current lock. Skipping to avoid a downgrade or branch change."
+                  echo "updated=false" >> "$GITHUB_OUTPUT"
+                  exit 0
                 fi
               fi
-            else
+              ;;
+            none)
               echo "No commits found older than $MIN_AGE_DAYS days. Skipping update."
               echo "updated=false" >> "$GITHUB_OUTPUT"
               exit 0
-            fi
-          else
-            echo "Warning: Failed to fetch commits via GitHub API, falling back to standard update"
-          fi
+              ;;
+            *)
+              echo "::warning::Could not query commit history; falling back to the latest revision"
+              ;;
+          esac
         fi
 
         # Perform the update

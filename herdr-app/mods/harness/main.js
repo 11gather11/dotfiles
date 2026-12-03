@@ -73,7 +73,7 @@ export default class Harness extends View {
 			try {
 				// The workers in this app's terminals; a harness run from the herdr TUI
 				// keeps its own there.
-				const r = await exec('harness-status', ['--dir', dir, '--mux', 'hc']);
+				const r = await exec('harness-status', ['--dir', dir]);
 				const line = r.stdout.trim().split('\n').pop();
 				if (r.code !== 0 || !line) {
 					if (this.dir === dir)

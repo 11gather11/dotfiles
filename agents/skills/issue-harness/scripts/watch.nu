@@ -16,7 +16,7 @@ use harness.nu [worker-state]
 # watch.nu kn-1109 kn-1112 kn-1124
 def main [
     ...agents: string           # worker names
-    --interval: duration = 30sec # time between two reads of every pane
+    --interval: duration = 30sec # time between two reads of every worker
     --timeout: duration = 2hr    # give up and report `timeout`
 ] {
     if ($agents | is-empty) {

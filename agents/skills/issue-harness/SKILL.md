@@ -1,6 +1,6 @@
 ---
 name: issue-harness
-description: Runs GitHub issues, or the tickets /to-tickets split a spec into, as separate Claude Code (or Codex) workers in herdr or herdr-app terminals, one worktree each, and supervises them through to merge. Use when implementing issues or a spec in parallel, or acting as the harness for workers.
+description: Runs GitHub issues, or the tickets /to-tickets split a spec into, as separate Claude Code (or Codex) workers in herdr-app terminals, one worktree each, and supervises them through to merge. Use when implementing issues or a spec in parallel, or acting as the harness for workers.
 ---
 
 You are the harness. Workers implement; you start them, wait on them, triage
@@ -19,10 +19,9 @@ land.nu and spec.nu in the foreground with the Bash tool's `timeout: 600000`
 (a script killed by the default timeout leaves no output), and watch.nu,
 queue.nu, integrate.nu and review.nu in the background.
 
-Workers run where you do: in herdr panes when you run in the herdr TUI, in
-herdr-core terminals (shown in herdr-app) when you run in a herdr-app
-terminal. Reach them with `worker.nu`, which goes to the same place, never with
-`herdr` or `hc` directly.
+Run from a herdr-app terminal. Workers run as herdr-core terminals, each in a
+herdr-app space of its own. Reach them with `worker.nu`, never with `hc`
+directly.
 
 ## Settings
 
@@ -65,10 +64,10 @@ nix shell nixpkgs#nushell --command <skill-dir>/scripts/spawn.nu pg-264 issue-26
   CLAUDE.md carry the rest.
 - `--base <branch>`: cut from that branch's latest on origin instead, as for
   stacking on an unlanded PR (`references/landing.md`).
-- `--agent codex`: Codex in Claude's place (herdr-app only), with Claude
-  reviewing its work. Give it a ticket the issue specifies well enough that
-  no judgement is left to make (`ready-for-agent`), or any ticket when the
-  user's Claude limits run low; one that needs judgement stays with Claude.
+- `--agent codex`: Codex in Claude's place, with Claude reviewing its work.
+  Give it a ticket the issue specifies well enough that no judgement is left
+  to make (`ready-for-agent`), or any ticket when the user's Claude limits run
+  low; one that needs judgement stays with Claude.
   Its PR's gate wants `claude-review-run`, which its brief tells it.
 
 Done when the line has `status: working`. Exit 2 (`stage: capacity`) means the

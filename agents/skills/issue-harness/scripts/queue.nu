@@ -10,7 +10,6 @@ use harness.nu [
     main-checkout
     worker-of
     worker-state
-    current-mux
     read-worker
     prompt-worker
 ]
@@ -112,11 +111,7 @@ def "main add" [
         exit 2
     }
     let added = $prs | where $it not-in $st.dropped
-    # Which multiplexer's harness queued each PR, so a view of one harness
-    # (herdr-app's panel) leaves out the other's queue and landings.
-    let mux = current-mux
-    let muxes = $added | reduce --fold $q.mux {|n, acc| $acc | upsert ($n | into string) $mux }
-    save-queue $repo ($q | update prs { append $added | uniq } | update mux $muxes)
+    save-queue $repo ($q | update prs { append $added | uniq })
     main list
 }
 
@@ -195,9 +190,6 @@ def load-queue [repo: string]: nothing -> record {
     open-for $repo (queue-file $repo) {
         prs: []
         allow_optional: {}
-        # PR number => the multiplexer whose harness queued it. A PR missing
-        # here was queued before this was recorded, from the herdr TUI.
-        mux: {}
     }
 }
 
@@ -583,8 +575,7 @@ def run-queue [repo: string, interval: duration, timeout: duration]: nothing -> 
                             {
                                 pr: $to_land.pr
                                 sha: $r.sha
-                                at: (date now | format date "%+"), 
-                                mux: ((load-queue $repo).mux | get -o ($to_land.pr | into string) | default "herdr")
+                                at: (date now | format date "%+")
                             }
                             | merge ($r | select -o optional_failed cleanup_error)
                         )

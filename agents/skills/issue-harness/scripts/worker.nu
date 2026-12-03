@@ -1,30 +1,25 @@
 #!/usr/bin/env nu
 # What the harness does to one worker by hand: read it, prompt it, press a
-# key in it. The same commands work whether the workers run in the herdr TUI
-# or in herdr-core (herdr-app's terminals): each goes to the multiplexer this
-# harness runs in.
+# key in it, through herdr-core.
 
-use harness.nu [agent-get read-worker prompt-worker press-keys current-mux]
+use harness.nu [agent-get read-worker prompt-worker press-keys]
 
 def main [] {
     {result: error, detail: "usage: worker.nu get|read|prompt|keys <name> …"} | to json --raw | print
     exit 1
 }
 
-# The worker's status, folder and pane or terminal, as one JSON line.
+# The worker's status, folder and terminal, as one JSON line.
 #
 # @example
 # worker.nu get pg-264
 def "main get" [name: string] {
-    let a = agent-get $name (current-mux)
+    let a = agent-get $name
     if $a == null {
         {name: $name, state: gone} | to json --raw | print
         exit 1
     }
-    {
-        name: $name
-        mux: (current-mux)
-    } | merge $a | to json --raw | print
+    {name: $name} | merge $a | to json --raw | print
 }
 
 # The last lines of the worker's screen and history.

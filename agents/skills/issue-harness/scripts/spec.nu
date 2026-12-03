@@ -170,7 +170,7 @@ def start [spec: int]: nothing -> record {
     let branch = $"spec-($spec)"
     git-out $repo [fetch --quiet origin $base] | ignore
     # wt's hooks prepare the checkout as for any worktree (direnv, local
-    # files) and open a herdr workspace, where the integration branch can be
+    # files) and open a herdr-app space, where the integration branch can be
     # looked at
     let r = ^wt -C $repo switch --create $branch --base $"origin/($base)" --no-cd | complete
     if $r.exit_code != 0 { error make {msg: $"wt switch --create ($branch): ($r.stderr | str trim)"} }

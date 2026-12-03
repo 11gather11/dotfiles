@@ -3,7 +3,7 @@
 # date, merges, pulls and removes the worker's worktree. Stops with a classified
 # result wherever the harness has to decide. Prints one JSON record.
 
-use harness.nu [setting-on required-checks agent-get current-mux]
+use harness.nu [setting-on required-checks agent-get]
 
 const gh_tries = 3
 const gh_delay = 5sec
@@ -229,7 +229,7 @@ def base-drift [repo: string, pr: record]: nothing -> record {
 # else the worktree checked out on the PR's branch. Errors when neither is a
 # linked worktree of this repository, so the main checkout is never removed.
 def find-worktree [repo: string, branch: string, agent]: nothing -> string {
-    let cwd = if $agent != null { (agent-get $agent (current-mux)).cwd? }
+    let cwd = if $agent != null { (agent-get $agent).cwd? }
     let from_agent = if $cwd != null {
         ^git -C $cwd rev-parse --show-toplevel
         | complete
@@ -265,7 +265,7 @@ def clean-up [repo: string, branch: string, agent]: nothing -> record {
     let pull_error = if $pull.exit_code != 0 { $"git pull --ff-only: ($pull.stderr | str trim)" }
     let removed = try {
         let path = find-worktree $repo $branch $agent
-        # wt's remove hook also closes the worker's herdr workspace or herdr-app space
+        # wt's remove hook also closes the worker's herdr-app space
         let r = ^wt -C $repo remove --format=json $path | complete
         if $r.exit_code != 0 {
             {

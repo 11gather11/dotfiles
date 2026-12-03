@@ -48,7 +48,7 @@ const cases = [
     "a check judged not their own on two PRs is flaky"
     "a head whose CI jobs no runner starts stops as no-runner"
     "a worker left busy for long stops the queue"
-    "the worker's NOT-THIS-PR reply is read from a herdr screen"
+    "the worker's NOT-THIS-PR reply is read after a typed prompt"
     "the worker's NOT-THIS-PR reply is read through herdr-core's tag"
     "the worker's NOT-THIS-PR reply is read from a Codex screen"
     "the ask's own quote of the mark is not a reply"
@@ -315,7 +315,7 @@ def run-case [name: string] {
             assert equal $d.stop.result api-error
             assert equal (actions-of $d) ["1:stop" "2:land"]
         }
-        "the worker's NOT-THIS-PR reply is read from a herdr screen" => {
+        "the worker's NOT-THIS-PR reply is read after a typed prompt" => {
             let screen = [
                 "❯ CI failed on abc1234: e2e (run 9): https://x. If it is not this PR's, end"
                 "  with a line of its own that starts with NOT-THIS-PR: and says why."

@@ -1,8 +1,8 @@
 # What land.nu, queue.nu and watch.nu share: where the harness keeps its
-# machine-local settings, and how a worker's pane is read.
+# machine-local settings, and how a worker is read.
 
 # Footer text Claude Code shows while a background shell or monitor of the
-# turn is still running ("⏵⏵ auto mode on · 1 shell, 1 monitor"). herdr
+# turn is still running ("⏵⏵ auto mode on · 1 shell, 1 monitor"). hc
 # reports such a worker as idle or done, but its work is not finished. Only
 # the footer below the prompt box is searched: the transcript above it quotes
 # CI and shell output ("render is still running").
@@ -33,40 +33,18 @@ export def main-checkout []: nothing -> string {
     ^git rev-parse --path-format=absolute --git-common-dir | str trim | path dirname
 }
 
-# Where the workers run: `hc` (herdr-core, the terminals herdr-app shows) when
-# the harness itself runs in one of its terminals, else `herdr`, the TUI. A
-# harness started in either finds and drives its workers in the same one, so
-# the two never see each other's.
-export def current-mux []: nothing -> string {
-    if ($env.HC_TERMINAL_ID? | is-not-empty) { "hc" } else { "herdr" }
-}
-
-# The named agents running in `mux`, as `{name, cwd, status}`. Workers are
-# named when they start; an unnamed terminal is not one. Empty when `mux` is
-# not running.
-export def agents-in [mux: string]: nothing -> list<record> {
-    match $mux {
-        hc => {
-            let r = ^hc ls --json | complete
-            if $r.exit_code != 0 { return [] }
-            $r.stdout
-            | from json
-            | get terminals
-            | where ($it.name? | is-not-empty)
-            # `hc ls` carries no status; each worker's comes from `hc get`
-            | each {|t| {name: $t.name, cwd: $t.cwd, status: (agent-get $t.name hc).status?} }
-        }
-        herdr => {
-            let r = ^herdr agent list | complete
-            if $r.exit_code != 0 { return [] }
-            $r.stdout
-            | from json
-            | get result.agents
-            | where ($it.name? | is-not-empty)
-            | each {|a| {name: $a.name, cwd: $a.cwd, status: $a.agent_status} }
-        }
-        _ => (error make {msg: $"unknown multiplexer: ($mux)"})
-    }
+# The named herdr-core terminals, as `{name, cwd, status}`. Workers are named
+# when they start; an unnamed terminal is not one. Empty when the herdr-core
+# server is not running.
+export def list-agents []: nothing -> list<record> {
+    let r = ^hc ls --json | complete
+    if $r.exit_code != 0 { return [] }
+    $r.stdout
+    | from json
+    | get terminals
+    | where ($it.name? | is-not-empty)
+    # `hc ls` carries no status; each worker's comes from `hc get`
+    | each {|t| {name: $t.name, cwd: $t.cwd, status: (agent-get $t.name).status?} }
 }
 
 # The agent whose directory is the worktree of `branch`, or null when no
@@ -79,13 +57,13 @@ export def worker-of [repo: string, branch: string]: nothing -> oneof<string, no
     | where branch? == $"refs/heads/($branch)"
     | get -o 0.worktree
     if $path == null { return null }
-    agents-in (current-mux)
+    list-agents
     | where $it.cwd == $path or ($it.cwd | str starts-with $"($path)/")
     | get -o 0.name
 }
 
 # Classifies a worker for the harness:
-# - `working`: the multiplexer says so.
+# - `working`: hc says so.
 # - `busy`: idle or done, but a background shell or monitor is still running.
 # - `blocked`: a permission prompt or a dialog waits for an answer.
 # - `api-error`: Claude Code stopped on an error only a person can clear
@@ -94,12 +72,8 @@ export def worker-of [repo: string, branch: string]: nothing -> oneof<string, no
 # - `stopped`: the turn is over; read the screen for a PR URL or a question.
 # - `gone`: no such agent, as after land.nu removed its worktree.
 # `footer` carries the lines the decision was read from.
-export def worker-state [
-    name: string
-    --mux: string  # where the worker runs; default: current-mux
-]: nothing -> record {
-    let mux = $mux | default (current-mux)
-    let agent = agent-get $name $mux
+export def worker-state [name: string]: nothing -> record {
+    let agent = agent-get $name
     if $agent == null {
         return {
             state: gone
@@ -117,8 +91,8 @@ export def worker-state [
             }
         }
     }
-    let screen = visible-screen $name $mux
-    # Looked for whether the multiplexer says blocked or idle: such an error
+    let screen = visible-screen $name
+    # Looked for whether hc says blocked or idle: such an error
     # can leave either behind
     let error = $screen | api-error-in
     if $error != null {
@@ -158,12 +132,9 @@ export def api-error-in []: list<string> -> oneof<string, nothing> {
 }
 
 # The visible screen of the worker, empty when it cannot be read.
-def visible-screen [name: string, mux: string]: nothing -> list<string> {
+def visible-screen [name: string]: nothing -> list<string> {
     # `hc read` prints the screen alone unless asked for history.
-    let r = match $mux {
-        hc => (^hc read $name | complete)
-        _ => (^herdr agent read $name --source visible | complete)
-    }
+    let r = ^hc read $name | complete
     if $r.exit_code != 0 { return [] }
     $r.stdout | lines
 }
@@ -181,57 +152,30 @@ def footer-of [screen: list<string>]: nothing -> list<string> {
 }
 
 # ── talking to a worker ──
-# What the harness does to a worker, once for both multiplexers: the scripts
-# call these, and worker.nu hands them to the harness itself.
+# What the harness does to a worker: the scripts call these, and worker.nu
+# hands them to the harness itself.
 
-# `{status, cwd, where}` of the agent `name` in `mux`, or null when it is not
-# running. `where` is herdr's pane or hc's terminal address. hc's status is the
-# program's own OSC 7501 report, null until it sends one; herdr's is its
-# reading of the agent.
-export def agent-get [name: string, mux: string]: nothing -> oneof<record, nothing> {
-    match $mux {
-        hc => {
-            let r = ^hc get $name --json | complete
-            if $r.exit_code != 0 { return null }
-            let t = $r.stdout | from json
-            if $t.state != "live" { return null }
-            {
-                status: ($t.status?.state?)
-                cwd: $t.cwd
-                where: $t.address
-                # spawn.nu's label; a terminal started otherwise runs Claude
-                agent: ($t.labels? | get -o "harness.agent" | default claude)
-            }
-        }
-        _ => {
-            let r = ^herdr agent get $name | complete
-            if $r.exit_code != 0 { return null }
-            let a = $r.stdout | from json | get result.agent
-            {
-                status: $a.agent_status
-                cwd: $a.cwd
-                where: $a.pane_id
-                agent: claude
-            }
-        }
+# `{status, cwd, where, agent}` of the herdr-core terminal `name`, or null when
+# it is not running. `where` is its terminal address; `status` is the
+# program's own OSC 7501 report, null until it sends one.
+export def agent-get [name: string]: nothing -> oneof<record, nothing> {
+    let r = ^hc get $name --json | complete
+    if $r.exit_code != 0 { return null }
+    let t = $r.stdout | from json
+    if $t.state != "live" { return null }
+    {
+        status: ($t.status?.state?)
+        cwd: $t.cwd
+        where: $t.address
+        # spawn.nu's label; a terminal started otherwise runs Claude
+        agent: ($t.labels? | get -o "harness.agent" | default claude)
     }
 }
 
-# The last `lines` lines of the worker's screen and history, soft-wrapped
-# lines joined where the multiplexer can. Empty when it cannot be read.
-export def read-worker [
-    name: string
-    --lines: int = 40
-    --mux: string  # default: current-mux
-]: nothing -> string {
-    let mux = $mux | default (current-mux)
-    let r = match $mux {
-        hc => (^hc read $name --lines $lines | complete)
-        _ => (
-            ^herdr agent read $name --source recent-unwrapped --lines $lines
-            | complete
-        )
-    }
+# The last `lines` lines of the worker's screen and history. Empty when it
+# cannot be read.
+export def read-worker [name: string, --lines: int = 40]: nothing -> string {
+    let r = ^hc read $name --lines $lines | complete
     if $r.exit_code == 0 { $r.stdout } else { "" }
 }
 
@@ -242,42 +186,24 @@ export def read-worker [
 export def prompt-worker [
     name: string
     text: string
-    --timeout: duration = 30sec
-    --mux: string  # default: current-mux
+    --timeout: duration # default 30sec
 ]: nothing -> oneof<string, nothing> {
-    let mux = $mux | default (current-mux)
-    match $mux {
-        hc => {
-            # hc send refuses a blocked terminal, as a prompt should not answer
-            # a permission it never read
-            if (^hc send $name $text | complete).exit_code != 0 { return null }
-            let deadline = (date now) + $timeout
-            loop {
-                let status = (agent-get $name hc).status?
-                if $status in [working blocked] { return $status }
-                if (date now) + 1sec > $deadline { return null }
-                sleep 1sec
-            }
-        }
-        _ => {
-            let ms = $timeout / 1ms | into int | into string
-            ^herdr agent prompt $name $text --wait --until working --until blocked --timeout $ms | complete | ignore
-            (agent-get $name herdr).status?
-        }
+    # hc send refuses a blocked terminal, as a prompt should not answer a
+    # permission it never read
+    if (^hc send $name $text | complete).exit_code != 0 { return null }
+    let wait = $timeout | default 30sec
+    let deadline = (date now) + $wait
+    loop {
+        let status = (agent-get $name).status?
+        if $status in [working blocked] { return $status }
+        if (date now) + 1sec > $deadline { return null }
+        sleep 1sec
     }
 }
 
 # Presses keys in the worker: a menu option's number, `esc`, `enter`.
-export def press-keys [
-    name: string
-    keys: list<string>
-    --mux: string  # default: current-mux
-]: nothing -> nothing {
-    let mux = $mux | default (current-mux)
-    let r = match $mux {
-        hc => (^hc keys $name ...$keys | complete)
-        _ => (^herdr agent send-keys $name ...$keys | complete)
-    }
+export def press-keys [name: string, keys: list<string>]: nothing -> nothing {
+    let r = ^hc keys $name ...$keys | complete
     if $r.exit_code != 0 { error make {msg: $"keys to ($name): ($r.stderr | str trim)"} }
 }
 

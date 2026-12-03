@@ -1,17 +1,13 @@
 #!/usr/bin/env nu
-# Starts one worker: a wt worktree, the herdr workspace its post-start hook
-# opens, Claude Code in that workspace's first pane, and the first prompt.
-# Prints one JSON line describing the worker, or why it could not start.
+# Starts one worker: a wt worktree, Claude Code as a named herdr-core terminal
+# in a herdr-app space of its own, and the first prompt. Prints one JSON line
+# describing the worker, or why it could not start.
 #
-# From a herdr-app terminal the worker goes to herdr-core instead: the hook
-# opens a herdr-app space for the worktree, and Claude starts as a named
-# herdr-core terminal labelled into a tab of that space.
-#
-# `--agent codex` starts Codex in Claude's place (herdr-app only): for tickets
-# the issue specifies well enough that no judgement is left, or when Claude's
-# limits run low. Its review then comes from Claude (worker-brief-codex.md).
+# `--agent codex` starts Codex in Claude's place: for tickets the issue
+# specifies well enough that no judgement is left, or when Claude's limits run
+# low. Its review then comes from Claude (worker-brief-codex.md).
 
-use harness.nu [current-mux agents-in agent-get prompt-worker read-worker]
+use harness.nu [list-agents agent-get prompt-worker read-worker]
 
 const worker_brief = path self ../references/worker-brief.md
 const codex_note = path self ../references/worker-brief-codex.md
@@ -19,28 +15,16 @@ const skill_dir = path self ..
 
 # The caller runs this under a 600 s Bash timeout, and a killed script prints
 # nothing at all, so every wait below is bounded and the bounds add up to
-# about 7.5 minutes. That leaves room for `git pull`, `wt switch` and the
+# about 6.5 minutes. That leaves room for `git pull`, `wt switch` and the
 # capacity check, which have no timeout of their own.
 #
-# wt's post-start hook opens the workspace in the background; it normally
-# appears within seconds.
-const workspace_budget = 60sec
-const workspace_poll = 2sec
-# A new pane loads direnv and the Nix shell before its prompt is back, and
-# herdr refuses to start an agent until then. This bounds the busy retries and
-# herdr's readiness wait together.
+# herdr-app shows a new terminal's space within seconds.
+const space_budget = 60sec
+const space_poll = 2sec
+# The login shell loads direnv and the Nix shell before Claude starts and
+# reports its status.
 const start_budget = 300sec
-const busy_retry = 10sec
-# herdr's own cap on one readiness wait is 300 s; one attempt may not take
-# the whole stage, or a busy retry never gets its turn.
-const readiness_timeout = 180sec
-# Claude keeps starting after herdr's readiness wait gives up; on a loaded
-# machine it comes up a little later, unnamed.
-const adopt_window = 60sec
-const adopt_poll = 5sec
-# Waiting for the adopted Claude to take input, then for it to start working
-# on the prompt.
-const ready_budget = 45sec
+# Waiting for Claude to start working on the prompt.
 const prompt_timeout = 30sec
 
 # Machine-wide default when no `max-workers` file sets one.
@@ -57,7 +41,7 @@ const memory_critical = 4
 # The last line of stdout is always one JSON record: the worker on success,
 # `{name, branch, stage, error}` on failure. Exits 1 on failure and 2 when
 # refused for capacity, so the harness can wait and retry. Safe to rerun with
-# the same arguments: an existing worktree, workspace or Claude is reused, and
+# the same arguments: an existing worktree, space or Claude is reused, and
 # a worker already working is not prompted again.
 def main [
     name: string # worker name, unique among live agents and terminals, e.g. pg-264
@@ -66,7 +50,7 @@ def main [
     --force # start even when the capacity limits say to wait
     --base: string # branch to cut a new branch from, at its latest on origin; the default branch when omitted
     --spec: int # a ticket of this spec: cut from its local integration branch, and brief the worker not to push
-    --agent: string = "claude" # claude, or codex (herdr-app only)
+    --agent: string = "claude" # claude or codex
 ]: nothing -> nothing {
     let outcome = try {
         if $agent not-in [claude codex] { error make {msg: $"--agent is claude or codex, not ($agent)"} }
@@ -96,13 +80,9 @@ def spawn [
     agent: string
 ]: nothing -> record {
     let ctx = step setup { context $name $spec $agent }
-    let mux = current-mux
-    if $agent == codex and $mux != hc {
-        error make {msg: "--agent codex runs only under a harness in herdr-app", code: "harness::setup"}
-    }
 
     let existing = step worktree { worktree-of $ctx.repo $branch }
-    step name { check-name $name $existing $mux }
+    step name { check-name $name $existing }
 
     if not $force {
         let cap = step capacity { capacity $ctx $name }
@@ -114,10 +94,10 @@ def spawn [
         }
     }
 
-    # In herdr-app the worker gets a space of its own with Claude as its only
-    # terminal (start-hc), so wt's post-start hook must not open one with a
-    # shell for the same worktree; this tells it so.
-    load-env (if $mux == hc { {HARNESS_WORKER: "1"} } else { {} })
+    # The worker gets a space of its own with Claude as its only terminal
+    # (start-terminal), so wt's post-start hook must not open one with a shell
+    # for the same worktree; this tells it so.
+    $env.HARNESS_WORKER = "1"
 
     step pull {
         external [
@@ -138,20 +118,9 @@ def spawn [
             }
         }
     }
-    let ws = if $mux == hc {
-        step start { start-hc $name $path $branch $ctx.brief $agent $ctx }
-    } else {
-        let ws = step workspace { workspace-for $path $branch ($existing != null) }
-        let pane = step workspace {
-            herdr-ok [pane list --workspace $ws] | get panes.0.pane_id
-        }
-        step start { start-agent $pane $name $ctx.brief }
-        $ws
-    }
+    let space = step start { start-terminal $name $path $branch $ctx.brief $agent $ctx }
 
-    let status = step ready {
-        if $mux == hc { wait-ready-hc $name } else { wait-ready $name }
-    }
+    let status = step ready { wait-ready $name }
     # A rerun after an attempt whose prompt did land must not send it twice
     if $status != working {
         # Codex has no flag that adds to its instructions as Claude's
@@ -159,18 +128,18 @@ def spawn [
         let first = if $agent == codex {
             $"Read ($ctx.brief) first: it is how you work here, under a harness. Then: ($prompt)"
         } else { $prompt }
-        step prompt { send-prompt $name $first $mux }
+        step prompt { send-prompt $name $first }
     }
 
     let agent = step prompt {
-        agent-get $name $mux | default { error make {msg: $"($name) is gone after its prompt"} }
+        agent-get $name | default { error make {msg: $"($name) is gone after its prompt"} }
     }
     let worker = {
         name: $name
         agent: $agent
         branch: $branch
-        workspace: $ws
-        pane: $agent.where
+        space: $space
+        terminal: $agent.where
         worktree: $agent.cwd
         status: $agent.status
     }
@@ -218,37 +187,6 @@ def external [argv: list<string>]: nothing -> string {
     $r.stdout
 }
 
-# Runs herdr and returns `{ok: true, result}` or `{ok: false, code, message}`.
-# herdr reports errors as JSON on stderr; anything else there is kept as text.
-def herdr-try [args: list<string>]: nothing -> record {
-    let r = ^herdr ...$args | complete
-    if $r.exit_code == 0 {
-        {
-            ok: true
-            result: ($r.stdout | from json | get result)
-        }
-    } else {
-        let parsed = try {
-            $r.stderr | from json
-        } catch { null }
-        match $parsed {
-            {error: {code: $code, message: $message}} => {ok: false, code: $code, message: $message}
-            _ => {
-                ok: false
-                code: unknown
-                message: ($r.stderr | str trim | default -e $"exit status ($r.exit_code)")
-            }
-        }
-    }
-}
-
-# Runs herdr and returns its `result`, failing with herdr's own error.
-def herdr-ok [args: list<string>]: nothing -> record {
-    let r = herdr-try $args
-    if not $r.ok { error make {msg: $"herdr ($args | first 2 | str join ' '): ($r.code): ($r.message)"} }
-    $r.result
-}
-
 # Calls `f` every `delay` until it returns non-null, and returns that value,
 # or null once another call would start after `deadline`.
 def poll-until [deadline: datetime, delay: duration, f: closure] {
@@ -258,14 +196,6 @@ def poll-until [deadline: datetime, delay: duration, f: closure] {
         if (date now) + $delay > $deadline { return null }
         sleep $delay
     }
-}
-
-# Milliseconds for a herdr `--timeout`, which must be positive.
-def ms [d: duration]: nothing -> string {
-    [
-        $d
-        1sec
-    ] | math max | $in / 1ms | into int | into string
 }
 
 # Resolves the main checkout and the per-repo state directory, and writes the
@@ -357,10 +287,10 @@ def worktree-of [repo: string, branch: string]: nothing -> oneof<string, nothing
     | get -o 0.worktree
 }
 
-# Fails when `name` is live but is not this branch's worker: herdr names are
-# unique, so the start would fail anyway, after a worktree had been made.
-def check-name [name: string, worktree: oneof<string, nothing>, mux: string]: nothing -> nothing {
-    let a = agent-get $name $mux
+# Fails when `name` is live but is not this branch's worker: terminal names
+# are unique, so the start would fail anyway, after a worktree had been made.
+def check-name [name: string, worktree: oneof<string, nothing>]: nothing -> nothing {
+    let a = agent-get $name
     if $a == null { return }
     if $worktree == null or not ($a.cwd | str starts-with $worktree) {
         error make {msg: $"agent name ($name) is already in use in ($a.where) \(($a.cwd)\)"}
@@ -371,12 +301,8 @@ def check-name [name: string, worktree: oneof<string, nothing>, mux: string]: no
 # memory pressure. `error` is null when there is room for one more.
 def capacity [ctx: record, name: string]: nothing -> record {
     # idle and done workers are waiting on review and use no CPU. The worker
-    # being (re)started is not counted against itself. Workers in both
-    # multiplexers count: the limits are about this machine's load, and a
-    # harness in the herdr TUI and one in herdr-app share it.
-    let workers = [herdr hc]
-    | each {|m| agents-in $m }
-    | flatten
+    # being (re)started is not counted against itself.
+    let workers = list-agents
     | where $it.name =~ $worker_name and $it.name != $name
     | where status in [working blocked]
     # wt puts worktrees beside the main checkout as `<repo>.<branch>`
@@ -504,162 +430,6 @@ def create-worktree [
     | default { error make {msg: $"wt switch succeeded but git lists no worktree for ($branch)"} }
 }
 
-# The id of the herdr workspace for the worktree at `path`, waiting for wt's
-# post-start hook to open it. That hook runs only when wt creates the
-# worktree, so for one that already existed it is run again by hand.
-def workspace-for [path: string, branch: string, existed: bool]: nothing -> string {
-    let find = {||
-        herdr-ok [workspace list]
-        | get workspaces
-        | where ($it.worktree?.checkout_path? == $path) or $it.label == $branch
-        | get -o 0.workspace_id
-    }
-    if $existed and (do $find) == null {
-        external [
-            wt
-            -C
-            $path
-            hook
-            post-start
-            herdr
-            --foreground
-        ] | ignore
-    }
-    poll-until ((date now) + $workspace_budget) $workspace_poll $find
-    | default {
-        error make {
-            msg: $"no herdr workspace for ($path) after ($workspace_budget); wt's post-start hook opens it only when run inside herdr \(HERDR_ENV set\)"
-        }
-    }
-}
-
-# Starts Claude as `name` in `pane`, or adopts one already running there.
-def start-agent [pane: string, name: string, brief: string]: nothing -> nothing {
-    let deadline = (date now) + $start_budget
-    let started = poll-until $deadline $busy_retry {
-        # A rerun finds the Claude an earlier attempt left in the pane
-        if (adopt $pane $name) { return true }
-        let wait = [
-            ($deadline - (date now))
-            $readiness_timeout
-        ] | math min
-        let r = herdr-try [
-            agent
-            start
-            $name
-            --kind
-            claude
-            --pane
-            $pane
-            --timeout
-            (ms $wait)
-            --
-            --append-system-prompt-file
-            $brief
-        ]
-        if $r.ok { return true }
-        if $r.code == agent_pane_busy { return null }
-
-        let until = [
-            $deadline
-            ((date now) + $adopt_window)
-        ] | math min
-        poll-until $until $adopt_poll {
-            if (adopt $pane $name) { true }
-        }
-        | default { error make {msg: $"herdr agent start: ($r.code): ($r.message)"} }
-    }
-    if $started == null {
-        error make {msg: $"pane ($pane) was still busy after ($start_budget); its shell never returned to a prompt"}
-    }
-}
-
-# Reports whether `name` is running in `pane`, naming the pane's Claude when it
-# came up unnamed. herdr stops waiting for readiness at its timeout, but Claude
-# keeps starting; on a loaded machine it comes up after herdr has given up.
-# Fails when the name or the pane's Claude belongs to someone else.
-def adopt [pane: string, name: string]: nothing -> bool {
-    let by_name = herdr-try [agent get $name]
-    if $by_name.ok {
-        let at = $by_name.result.agent.pane_id
-        if $at == $pane { return true }
-        error make {msg: $"agent name ($name) is live in pane ($at), not in this worker's pane ($pane)"}
-    }
-
-    let here = herdr-try [agent get $pane]
-    if not $here.ok or $here.result.agent.agent? != claude { return false }
-    match $here.result.agent.name? {
-        null => {
-            herdr-ok [agent rename $pane $name] | ignore
-            true
-        }
-        $other => {
-            error make {msg: $"pane ($pane) already runs a Claude named ($other)"}
-        }
-    }
-}
-
-# Waits until `name` can take a prompt and returns its status. A worker that
-# is already `working` is returned as is: an earlier attempt prompted it.
-def wait-ready [name: string]: nothing -> string {
-    let status = herdr-ok [agent get $name] | get agent.agent_status
-    if $status in [working idle done] { return $status }
-    let r = herdr-try [
-        agent
-        wait
-        $name
-        --until
-        idle
-        --until
-        done
-        --timeout
-        (ms $ready_budget)
-    ]
-    if not $r.ok {
-        let blocker = start-blocker $name herdr
-        if $blocker != null { error make {msg: $blocker} }
-        let now = herdr-ok [agent get $name] | get agent.agent_status
-        error make {msg: $"($name) was not ready for input after ($ready_budget) \(status ($now)\): ($r.code): ($r.message)"}
-    }
-    herdr-ok [agent get $name] | get agent.agent_status
-}
-
-# Sends the first prompt and confirms it landed. The wait only confirms
-# receipt, and it can time out or stall although the prompt arrived, so the
-# agent's state decides; the prompt is never sent a second time.
-def send-prompt [name: string, prompt: string, mux: string]: nothing -> nothing {
-    if $mux == hc {
-        prompt-worker $name $prompt --timeout $prompt_timeout --mux hc | ignore
-        let status = (agent-get $name hc).status?
-        if $status not-in [working blocked] {
-            error make {msg: $"prompt not confirmed \(status ($status)\)"}
-        }
-        return
-    }
-    let r = herdr-try [
-        agent
-        prompt
-        $name
-        $prompt
-        --wait
-        --until
-        working
-        --until
-        blocked
-        --timeout
-        (ms $prompt_timeout)
-    ]
-    if $r.ok { return }
-    # blocked after a prompt sent to an idle agent means it is asking for a
-    # permission on the prompt's first step
-    let status = herdr-ok [agent get $name] | get agent.agent_status
-    if $status not-in [working blocked] {
-        error make {msg: $"prompt not confirmed \(status ($status)\): ($r.code): ($r.message)"}
-    }
-}
-
-# ── herdr-core (a harness in herdr-app) ──
-
 # Starts Claude as the herdr-core terminal `name` in the worktree, in a
 # herdr-app space of its own, and returns that space's id. Claude is the
 # space's only terminal: labelled with a space and tab id herdr-app does not
@@ -674,7 +444,7 @@ def send-prompt [name: string, prompt: string, mux: string]: nothing -> nothing 
 # variables); Claude inherits it from the herdr-core server, so a server
 # started without it starts every worker on the wrong configuration, which
 # start-blocker reports.
-def start-hc [
+def start-terminal [
     name: string
     path: string
     branch: string
@@ -684,7 +454,7 @@ def start-hc [
 ]: nothing -> string {
     let id = $name | str replace --all --regex '[^a-z0-9]' ''
     let space = $"spworker($id)"
-    if (agent-get $name hc) == null {
+    if (agent-get $name) == null {
         let shell = $env.SHELL? | default /bin/sh
         external [
             hc
@@ -711,10 +481,10 @@ def start-hc [
             )
         ] | ignore
     }
-    let shown = poll-until ((date now) + $workspace_budget) $workspace_poll {
+    let shown = poll-until ((date now) + $space_budget) $space_poll {
         external [herdr-app ls] | from json | get spaces | where id == $space | get -o 0
     }
-    | default { error make {msg: $"herdr-app showed no space for ($name) after ($workspace_budget)"} }
+    | default { error make {msg: $"herdr-app showed no space for ($name) after ($space_budget)"} }
     # Named after the branch, as wt-herdr names the spaces it opens: an
     # unnamed space is called after its repository, which every worker shares.
     if $shown.name != $branch {
@@ -747,8 +517,8 @@ def start-hc [
 # - the worktree trusted up front: it is new, so Codex would stop on its trust
 #   dialog, where no one answers.
 # - hooks run untrusted-by-hash: they are this machine's own, from the dotfiles
-#   (the PR gate) and herdr (the state the harness watches), and a worker cannot
-#   answer the dialog that trusts them either.
+#   (the PR gate) and herdr-core (the state the harness watches), and a worker
+#   cannot answer the dialog that trusts them either.
 def codex-command [path: string, ctx: record]: nothing -> string {
     let git_dir = $ctx.repo | path join .git
     let data_home = $env.XDG_DATA_HOME? | default ($nu.home-dir | path join .local share)
@@ -769,14 +539,14 @@ def codex-command [path: string, ctx: record]: nothing -> string {
 # it is `working` in when an earlier attempt prompted it. Claude reports its
 # status once its interface is up, after the login shell has loaded direnv and
 # the Nix shell, which is why this allows the whole start budget.
-def wait-ready-hc [name: string]: nothing -> string {
+def wait-ready [name: string]: nothing -> string {
     let status = poll-until ((date now) + $start_budget) 2sec {
-        let a = agent-get $name hc
+        let a = agent-get $name
         if $a == null { error make {msg: $"($name) exited while starting; read it with `hc read ($name)`"} }
         # A dialog before the first prompt need not raise `blocked`: hc may
         # report no status at all until Claude's hooks run. The screen says
         # which it is long before the start budget runs out.
-        let blocker = start-blocker $name hc
+        let blocker = start-blocker $name
         if $blocker != null { error make {msg: $blocker} }
         if $a.status in [idle done working blocked] { $a.status }
     }
@@ -791,13 +561,25 @@ def wait-ready-hc [name: string]: nothing -> string {
     }
 }
 
+# Sends the first prompt and confirms it landed. The wait only confirms
+# receipt, and it can time out although the prompt arrived, so the agent's
+# state decides; the prompt is never sent a second time. `blocked` after a
+# prompt to an idle agent means it asks for a permission on the first step.
+def send-prompt [name: string, prompt: string]: nothing -> nothing {
+    prompt-worker $name $prompt --timeout $prompt_timeout | ignore
+    let status = (agent-get $name).status?
+    if $status not-in [working blocked] {
+        error make {msg: $"prompt not confirmed \(status ($status)\)"}
+    }
+}
+
 # What keeps a fresh Claude from taking its first prompt, read off its
 # screen, or null. Both mean Claude did not start with the configuration it
 # runs with everywhere else (its CLAUDE_CONFIG_DIR, its trusted folders and
 # login), which an answer to the dialog would only hide for this one worker.
-def start-blocker [name: string, mux: string]: nothing -> oneof<string, nothing> {
-    let screen = read-worker $name --lines 60 --mux $mux
-    let env_hint = "check that the multiplexer's server has CLAUDE_CONFIG_DIR in its environment (restart it after a change)"
+def start-blocker [name: string]: nothing -> oneof<string, nothing> {
+    let screen = read-worker $name --lines 60
+    let env_hint = "check that the herdr-core server has CLAUDE_CONFIG_DIR in its environment (restart it after a change)"
     if $screen =~ 'one you trust\?' {
         $"($name) stopped at the folder trust dialog; ($env_hint)"
     } else if $screen =~ 'Do you trust the contents of this directory' {

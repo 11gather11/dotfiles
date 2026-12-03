@@ -71,7 +71,7 @@ export default class HarnessList extends View {
 		this.reading.add(repo);
 		cx.spawn(async (cx) => {
 			try {
-				const r = await exec('harness-status', ['--dir', repo, '--mux', 'hc']);
+				const r = await exec('harness-status', ['--dir', repo]);
 				const line = r.stdout.trim().split('\n').pop();
 				if (r.code !== 0 || !line || !this.harnesses.has(repo)) return;
 				const snap = JSON.parse(line);

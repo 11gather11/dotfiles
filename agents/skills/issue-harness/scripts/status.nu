@@ -5,7 +5,7 @@
 # what counts as blocked, queued or ready is decided here, by the same
 # functions the scripts act on, and not a second time in the panel.
 
-use harness.nu [state-dir main-checkout worker-state current-mux agents-in]
+use harness.nu [state-dir main-checkout worker-state list-agents]
 use spec.nu [status]
 
 # How many landings to show, newest first.
@@ -13,14 +13,13 @@ const landed_shown = 5
 
 # Print the snapshot of the repository holding `dir` as one JSON line.
 #
-# Changes nothing. A part that cannot be read (GitHub unreachable, herdr not
-# running) is left empty and named in `errors`, so the rest still shows.
+# Changes nothing. A part that cannot be read (GitHub unreachable, herdr-core
+# not running) is left empty and named in `errors`, so the rest still shows.
 #
 # @example
 # status.nu --dir ~/ghq/github.com/me/app
 def main [
     --dir: string  # any checkout of the repository; default: here
-    --mux: string  # whose workers: `hc` or `herdr`; default: where this runs
 ] {
     if $dir != null { cd $dir }
     let repo = main-checkout
@@ -28,11 +27,10 @@ def main [
     let state = state-dir $repo
 
     let prs = attempt "gh pr list" { open-prs }
-    let mux = $mux | default (current-mux)
-    let workers = attempt "workers" { workers $repo $mux ($prs.value | default []) }
+    let workers = attempt "workers" { workers $repo ($prs.value | default []) }
     let specs = attempt "specs" { open-specs $state }
     let merged = attempt "gh pr list --state merged" { merged-prs }
-    let queue = queue $state $mux ($prs.value | default []) ($merged.value | default [])
+    let queue = queue $state ($prs.value | default []) ($merged.value | default [])
 
     let errors = [$prs $merged $workers $specs] | where error != null | get error
     {
@@ -115,19 +113,17 @@ def ci-of [checks: list<any>]: nothing -> string {
 
 # ── workers ──
 
-# Every linked worktree on an `issue-…` branch that an agent in `mux` works
-# in, with that agent's state. A worktree whose worker runs in the other
-# multiplexer belongs to the harness there and is left out, as is one with no
-# agent at all. A spec's integration worktree (`spec-…`) is not a worker's and
+# Every linked worktree on an `issue-…` branch that an agent works in, with
+# that agent's state. One with no agent is left out. A spec's integration worktree (`spec-…`) is not a worker's and
 # shows under its spec instead.
-def workers [repo: string, mux: string, prs: list<record>]: nothing -> list<record> {
+def workers [repo: string, prs: list<record>]: nothing -> list<record> {
     let trees = ^git -C $repo worktree list --porcelain
     | split row "\n\n"
     | where $it != ""
     | each { lines | parse "{key} {value}" | transpose -r -d }
     | where ($it.branch? | default "" | str starts-with "refs/heads/issue-")
     | each {|w| {path: $w.worktree, branch: ($w.branch | str replace "refs/heads/" "")} }
-    let agents = agents-in $mux
+    let agents = list-agents
     $trees | each {|w|
         let agent = $agents
         | where $it.cwd == $w.path or ($it.cwd | str starts-with $"($w.path)/")
@@ -139,7 +135,7 @@ def workers [repo: string, mux: string, prs: list<record>]: nothing -> list<reco
             branch: $w.branch
             worktree: $w.path
             ticket: (if $ticket == null { null } else { $ticket | into int }),
-            state: (worker-state $agent --mux $mux).state
+            state: (worker-state $agent).state
             pr: ($prs | where branch == $w.branch | get -o 0)
         }
     } | compact
@@ -147,37 +143,25 @@ def workers [repo: string, mux: string, prs: list<record>]: nothing -> list<reco
 
 # ── queue ──
 
-# What queue.nu would land, in its file's order, and the latest landings,
-# each limited to what `mux`'s harness queued. A PR queued before queue.nu
-# recorded that has no entry, and was queued from the herdr TUI.
-def queue [
-    state: string
-    mux: string
-    prs: list<record>
-    merged: list<record>
-]: nothing -> record {
+# What queue.nu would land, in its file's order, and the latest landings.
+def queue [state: string, prs: list<record>, merged: list<record>]: nothing -> record {
     let q = open-or ($state | path join queue.json) {
         prs: []
-        mux: {}
     }
     let st = open-or ($state | path join queue-state.json) {
         landed: []
         dropped: []
     }
     let dropped = $st.dropped? | default []
-    let queued_from = {|n|
-        $q.mux | get -o ($n | into string) | default "herdr"
-    }
     {
         queue: (
             $q.prs
-            | where $it not-in $dropped and (do $queued_from $it) == $mux
+            | where $it not-in $dropped
             | each {|n| $prs | where number == $n | get -o 0 | default { number: $n } }
         )
         landed: (
             $st.landed?
             | default []
-            | where ($it.mux? | default "herdr") == $mux
             | reverse
             | first $landed_shown
             | each {|l|

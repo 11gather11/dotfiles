@@ -10,7 +10,6 @@ use harness.nu [
     heavy-check
     prompt-worker
     agent-get
-    current-mux
 ]
 use spec.nu [load-spec save-spec git-out taken-tickets read-graph]
 use spec-rules.nu [frontier]
@@ -106,7 +105,7 @@ def integrate [spec: int, branch: string]: nothing -> record {
     # spec's one review at the end, the faults came back round after round
     # to fix workers that had to rebuild that context
     let author = if $worker == null { "claude" } else {
-        (agent-get $worker (current-mux)).agent? | default claude
+        (agent-get $worker).agent? | default claude
     }
     let reviewer = if $author == "codex" { "claude" } else { "codex" }
     if not (reviewed $repo $sha $author $tip) {
@@ -148,7 +147,7 @@ def integrate [spec: int, branch: string]: nothing -> record {
 
     # The branch stays until the spec lands: the merge points at it, and it is
     # the only copy of the work outside this Mac's integration branch. wt's
-    # remove hook closes the worker's herdr workspace or herdr-app space.
+    # remove hook closes the worker's herdr-app space.
     let rm = ^wt -C $repo remove --no-delete-branch --format=json $path | complete
     let graph = read-graph $spec
     let f = frontier $graph.tickets ($s.integrated | each { $in.ticket } | compact) (

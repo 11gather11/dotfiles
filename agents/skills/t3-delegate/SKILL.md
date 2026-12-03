@@ -27,13 +27,17 @@ than switching to a CLI or another provider without the user asking.
 3. Call `t3-code:delegate_task`:
    - `interactionMode: "plan"` for anything read-only, and say "do not edit
      files" in the task too.
-   - The child inherits this thread's runtime mode and can never run broader.
+   - Check the inherited interaction and runtime modes in capabilities: edit
+     work needs an edit-capable parent. The child inherits this thread's
+     runtime mode and can never run broader.
      Do not escalate permissions to avoid an approval prompt. Only the user
      can answer the child's permission prompts; they appear in this thread
      under the child's name, so tell the user when one is likely.
    - Leave `isolation` unset (the shared checkout) unless the child edits
      files while other work continues here and needs nothing uncommitted.
-     Read-only children (review, research, verification) never get one.
+     Each worktree starts from the last commit, duplicates build outputs, and
+     stays on disk long after the child finishes, so read-only children
+     (review, research, verification) never get one.
    - A child's worktree gets the project's setup scripts only when this
      thread runs in Full access, so below it the files git ignores
      (`CLAUDE.local.md`, `.claude/settings.local.json`, `.env`) are missing.

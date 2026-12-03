@@ -29,8 +29,9 @@ applies, and the choice is made and explained in
 one.
 
 A run takes minutes: run it in the background and read the result when it
-ends. Timeout, error or no reply is not approval. Do not edit the scoped files
-while it runs.
+ends. Timeout, error or no reply is not approval. If the reviewer cannot be
+reached, report the blocker; do not substitute another model or review it
+yourself. Do not edit the scoped files while it runs.
 
 ## Budget
 

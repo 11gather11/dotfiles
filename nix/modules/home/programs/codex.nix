@@ -43,8 +43,8 @@ let
 
   # The same PR gate Claude Code's hook runs, from the other side: what a Codex
   # session opens a PR from is code Codex wrote, so the review it needs is
-  # Claude's (claude-review-run). Merged into hooks.json, which herdr's
-  # integration writes its SessionStart hook into.
+  # Claude's (claude-review-run). Merged into hooks.json, which Codex also
+  # writes.
   #
   # Called through the profile, not its store path. Codex trusts a hook by a
   # hash of its command text and skips a hook whose hash changed until it is
@@ -65,11 +65,7 @@ let
   ];
 
   settings = {
-    # Codex only runs hooks when this is on, and herdr's integration turns it
-    # on by editing config.toml — which this module regenerates on every
-    # switch, so the setting lasted until the next one. The hook itself lives
-    # in ~/.codex/hooks.json, which nothing here writes, so only this needed
-    # declaring. The trust recorded under [hooks.state] is Codex's own state
+    # Codex only runs hooks when this is on. The trust recorded under [hooks.state] is Codex's own state
     # and is not declared: trusting a hook is a decision to make at the prompt.
     # `codex features list` reports goals and multi_agent as already on and
     # memories as off; all three are named here so the set does not change
@@ -83,8 +79,8 @@ let
       # Subagents, which the agents block below configures.
       multi_agent = true;
       # Hooks run inside the shared app-server with the environment of
-      # whichever session started it, so herdr's hooks saw every
-      # Codex session as the first one's pane. `codex agents` and `codex queue`
+      # whichever session started it, so a hook reading its terminal's
+      # environment sees every Codex session as the first one's. `codex agents` and `codex queue`
       # need the shared server and stop working without it.
       daemon_auto_start = false;
     };

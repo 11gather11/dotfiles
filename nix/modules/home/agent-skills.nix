@@ -30,11 +30,6 @@ in
     # Pinned sources come from the registry; the rest are paths this
     # configuration already has — a package's own skills, or this repository.
     sources = registrySources // {
-      # External: herdr's own agent skill, shipped inside the package source
-      herdr = {
-        path = pkgs.llm-agents.herdr.src;
-        subdir = "skills";
-      };
       # External: hunk's own skill, shipped inside the package. It tells an
       # agent to drive a review the user already has open through `hunk
       # session`, rather than opening its own — which is the difference
@@ -89,11 +84,6 @@ in
 
               ${dependencies}
             '';
-        };
-
-        herdr = {
-          from = "herdr";
-          path = "herdr";
         };
 
         # Stacked PRs: the skill drives the gh-stack extension from gh.nix.

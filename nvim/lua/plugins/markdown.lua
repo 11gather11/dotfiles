@@ -6,25 +6,13 @@ local markdownlint_config = vim.fn.stdpath("config") .. "/markdownlint.jsonc"
 -- Each Neovim gets its own port, so two editors can preview at once.
 local preview_port = 5500 + vim.uv.os_getpid() % 500
 
--- The pane the preview browser is shown in, while one is open.
-local preview_pane = nil
-
-local function herdr(args)
-  return vim.system(vim.list_extend({ "herdr" }, args), { text = true }):wait()
-end
-
--- Toggle a live preview of the markdown being edited. Inside herdr it opens in
--- a terminal-browser pane to the right of this one; elsewhere in the default browser.
+-- Toggle a live preview, in the default browser, of the markdown being edited.
 local function toggle_preview()
   local lp = require("livepreview")
   local utils = require("livepreview.utils")
 
   if lp.is_running() then
     lp.close()
-    if preview_pane then
-      herdr({ "pane", "close", preview_pane })
-      preview_pane = nil
-    end
     return
   end
 
@@ -39,46 +27,12 @@ local function toggle_preview()
     return
   end
 
-  local in_herdr = vim.env.HERDR_ENV ~= nil
-  -- live-preview runs `<browser> <url>`; `true` makes that a no-op so the pane
-  -- below is the only thing opened.
   require("livepreview.config").set({
     port = preview_port,
     dynamic_root = true,
-    browser = in_herdr and "true" or "default",
+    browser = "default",
   })
   vim.cmd.LivePreview({ args = { "start", file } })
-  if not in_herdr then
-    return
-  end
-
-  local url = ("http://127.0.0.1:%d/%s"):format(preview_port, vim.uri_encode(vim.fs.basename(file)))
-
-  -- terminal-browser splits the pane it was invoked from, so there is no target
-  -- to name: running it from this Neovim is what puts the preview beside it.
-  local opened = vim.system({ "terminal-browser", "open", url, "--split", "right" }, { text = true }):wait()
-  if opened.code ~= 0 then
-    lp.close()
-    vim.notify("terminal-browser could not open the preview pane: " .. opened.stderr, vim.log.levels.ERROR)
-    return
-  end
-
-  -- `open` prints the new browser but not the pane herdr gave it; `ls` has both.
-  -- Matching on the key rather than taking the newest entry is what stops two
-  -- editors previewing at once from closing each other's pane.
-  local key = (vim.json.decode(opened.stdout) or {}).key
-  local listed = vim.system({ "terminal-browser", "ls", "--json" }, { text = true }):wait()
-  for _, browser in ipairs((vim.json.decode(listed.stdout) or {}).browsers or {}) do
-    if browser.key == key then
-      preview_pane = browser.pane and browser.pane.pane
-    end
-  end
-
-  -- terminal-browser has no --no-focus, so the browser takes focus and this
-  -- hands it straight back.
-  if preview_pane then
-    herdr({ "pane", "focus", "--pane", preview_pane, "--direction", "left" })
-  end
 end
 
 return {
@@ -105,7 +59,7 @@ return {
       end
     end,
   },
-  -- The editor shows markdown as source; the preview pane is where it is read
+  -- The editor shows markdown as source; the preview is where it is read
   -- rendered. <leader>um still turns rendering on in the editor.
   {
     "MeanderingProgrammer/render-markdown.nvim",

@@ -19,7 +19,7 @@
   };
 
   # Runs direnv in a daemon so the prompt returns before a slow .envrc
-  # finishes; past mux_delay it opens a herdr pane showing direnv's output.
+  # finishes.
   # Only the package comes from here. the fish module generates its own hook into
   # conf.d, and programs.fish is not enabled, so the module's shell
   # integrations would have nowhere to go — and turning them on would also

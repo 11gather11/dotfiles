@@ -4,7 +4,6 @@ let
   overlayFiles = [
     ./claude-code.nix
     ./herdr-app.nix
-    ./herdr-plugins.nix
     ./writing-tools.nix
   ];
 

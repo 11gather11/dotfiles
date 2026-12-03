@@ -6,13 +6,6 @@
       # can target them directly.
       packages = {
         inherit (localPkgs)
-          herdr-auto-title
-          herdr-command-palette
-          herdr-keymap
-          herdr-nvim
-          herdr-pluck
-          herdr-sesh
-          herdr-worktrunk
           material-icon-theme
           ;
       };

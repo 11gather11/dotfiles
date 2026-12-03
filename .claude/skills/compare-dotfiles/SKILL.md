@@ -73,7 +73,7 @@ disable-model-invocation: true
 `agents/skills/` は ryoppippi から derive したもので、こちらが手を入れたのは一部だけ。
 差分を見つけたら、**既定は向こうに揃える**。残すのは次の両方を満たすときだけ:
 
-1. こちらにしか無いものを指している — herdr、worktrunk（`wt`）、hunk、`codex-review-gate`、
+1. こちらにしか無いものを指している — herdr-app、worktrunk（`wt`）、hunk、`codex-review-gate`、
    `nix run .#<app>`、公開リポジトリ方針、Nushell 既定、`gh-nix`、`merge-config`、
    このリポジトリのパス、こちらのモデル選択
 2. **その理由が commit メッセージか `decisions.md` に記録されている**
@@ -96,7 +96,7 @@ disable-model-invocation: true
 
 ## 注意
 
-- **相手に合わせることが目的ではない。** この構成が先行している領域（herdr、worktrunk、
+- **相手に合わせることが目的ではない。** この構成が先行している領域（herdr-app、worktrunk、
   hunk など）は、差分ではなく「向こうに無い」という事実として扱う
 - 差分が大きい領域（`nix/modules/` 全体など）は、ファイル数と代表例だけを出して、
   どこを深掘りするか聞く。全ファイルの diff をページに貼らない

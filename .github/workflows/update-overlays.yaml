@@ -1,8 +1,8 @@
-name: 'Bot: Update herdr plugin packages'
+name: 'Bot: Update overlay packages'
 
 on:
   schedule:
-    # Weekly. These follow other people's plugins rather than this machine's
+    # Weekly. These follow other people's releases rather than this machine's
     # own inputs, so a daily run would mostly open nothing.
     - cron: '0 8 * * 1'
   workflow_dispatch:
@@ -42,20 +42,14 @@ jobs:
         with:
           version: '0.115.1'
 
-      - name: Run nix-update on the plugin packages
+      - name: Run nix-update on the overlay packages
         id: update
         shell: nu {0}
         run: |
-          # Both directories hold a pin nix-update can move: the overlay defines
-          # the plugins that are only a source tree, nix/packages the ones that
-          # are built.
           const PINNED = ['nix/overlays' 'nix/packages']
-          # Plugins that publish releases, so the pin follows the newest tag.
           # material-icon-theme is an npm package; nix-update reads its versions
           # from the registry.
-          const TAGGED = [herdr-auto-title herdr-pluck herdr-worktrunk herdr-nvim herdr-sesh material-icon-theme]
-          # Plugins with no tags at all; the pin follows the default branch.
-          const BRANCH = [herdr-command-palette herdr-keymap]
+          const TAGGED = [material-icon-theme]
 
           # `git diff --quiet` exits 1 when the path differs, which Nushell raises
           # as a command failure, so the exit code has to be inspected instead.
@@ -82,7 +76,6 @@ jobs:
 
           let targets = [
             ...($TAGGED | each { |p| { name: $p, extra: [] } })
-            ...($BRANCH | each { |p| { name: $p, extra: ['--version=branch'] } })
           ]
 
           let moved = (
@@ -93,7 +86,7 @@ jobs:
           )
 
           if not (has-changes --cached) {
-            print 'Every plugin is already at its latest revision.'
+            print 'Every package is already at its latest revision.'
             "has_changes=false\n" | save --append $env.GITHUB_OUTPUT
             exit 0
           }
@@ -118,12 +111,12 @@ jobs:
           let moved = ($env.MOVED | from json)
 
           let title = match ($moved | length) {
-            1 => $"chore\(herdr): update ($moved.0)"
-            $n => $"chore\(herdr): update ($n) plugin packages"
+            1 => $"chore\(deps): update ($moved.0)"
+            $n => $"chore\(deps): update ($n) overlay packages"
           }
 
           let body = [
-            'Automated refresh of the herdr plugin pins via `nix-update`.'
+            'Automated refresh of the overlay package pins via `nix-update`.'
             ''
             '## Updated'
             ''
@@ -155,7 +148,7 @@ jobs:
 
           let url = (gh pr view $BRANCH --json url | from json | get url)
           [
-            '## herdr plugin pins'
+            '## Overlay package pins'
             ''
             ...($moved | each { |p| $"- `($p)`" })
             ''

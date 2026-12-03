@@ -114,7 +114,7 @@ let
   };
 
   # Starts Claude again, in its own conversation, in each terminal that lost
-  # it: what the herdr TUI's resume_agents_on_restore did. herdr-core keeps
+  # it. herdr-core keeps
   # its terminals and their labels when the core is stopped or the machine
   # restarts, and puts a shell back where the program was, but does not start
   # the program again. The hook in the claude-code module labels each terminal

@@ -2,7 +2,7 @@ name: 'Bot: Update Neovim plugins'
 
 on:
   schedule:
-    # Weekly, an hour after the herdr plugin pins. These follow other people's
+    # Weekly, an hour after the overlay package pins. These follow other people's
     # plugins rather than this machine's own inputs, so a daily run would
     # mostly open nothing.
     - cron: '0 9 * * 1'

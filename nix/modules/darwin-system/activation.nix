@@ -47,8 +47,9 @@ in
 
     # Set the login shell, and release ctrl+space from macOS.
     #
-    # ctrl+space is herdr's prefix, and macOS takes it first for "select the
-    # previous input source" (symbolic hotkey 60). Nothing is lost by turning
+    # Neovim binds ctrl+space (blink's manual completion, LazyVim's syntax-node
+    # selection), and macOS takes it first for "select the previous input
+    # source" (symbolic hotkey 60). Nothing is lost by turning
     # that off: Karabiner switches kana and eisuu on a tap of cmd instead.
     #
     # -dict-add rather than CustomUserPreferences. nix-darwin writes a custom

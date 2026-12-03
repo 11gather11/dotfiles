@@ -13,10 +13,6 @@ herdr-app --skill   # the window: spaces, tabs, panes, layouts
 hc --skill          # herdr-core: running, reading and messaging terminals
 ```
 
-This is not `herdr`, the TUI multiplexer, whose own skill applies inside a
-herdr pane (HERDR_ENV=1). Both run on this machine; a terminal belongs to
-the one its environment names.
-
 ## Customising the app
 
 The app's own manual, `~/.config/herdr-app/AGENTS.md`, says to edit the files
@@ -38,6 +34,5 @@ A shipped mod is Herdr's and is replaced on update: clone it into
 
 ## Harness workers
 
-issue-harness drives its workers through its own `worker.nu`, which picks
-herdr or herdr-core by where the harness runs; use that skill for them rather
-than `hc` directly.
+issue-harness drives its workers through its own `worker.nu`; use that skill
+for them rather than `hc` directly.

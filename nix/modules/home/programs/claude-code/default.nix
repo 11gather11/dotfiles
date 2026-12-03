@@ -117,26 +117,6 @@ let
     skipAutoPermissionPrompt = true;
     skipDangerousModePermissionPrompt = true;
     hooks = {
-      # herdr's agent integration. The script is installed and versioned by
-      # `herdr integration install claude` — see the herdr module — but the
-      # registration belongs here, because this file is regenerated on every
-      # switch and anything herdr appends to it is lost at the next one. That
-      # is not hypothetical: the hook was added, a switch overwrote it, and
-      # `herdr integration status` went on reporting "current" because it only
-      # checks that the script exists, not that anything calls it.
-      SessionStart = [
-        {
-          matcher = "*";
-          hooks = [
-            {
-              type = "command";
-              command = "bash '${claudeConfigDir}/hooks/herdr-agent-state.sh' session";
-              timeout = 10;
-            }
-          ];
-        }
-      ];
-
       # `gh pr create` stays shut until a review by the other vendor's model
       # (Codex, for what Claude wrote) has run to completion over the commit
       # being proposed. Codex's hook asks the same of Claude (codex.nix). The gate's own reasoning lives in the
@@ -175,7 +155,7 @@ let
 
   darwinSettings = lib.optionalAttrs pkgs.stdenv.isDarwin {
     # Which conversation each herdr-core terminal holds, so claude-resume can
-    # bring it back as the herdr TUI's resume_agents_on_restore did. Darwin
+    # bring it back. Darwin
     # only, as herdr-core is installed only there (herdr-app.nix).
     hooks = {
       SessionStart = [

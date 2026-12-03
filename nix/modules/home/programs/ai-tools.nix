@@ -7,8 +7,7 @@
     # installed — the whole path had been dead. Take the executable instead.
     inputs.tgrab.packages.${pkgs.stdenv.hostPlatform.system}.default
 
-    # A browser in a pane, replacing herdr-browser, which upstream deprecated in
-    # its favour.
+    # A browser in a terminal pane.
     pkgs.llm-agents.terminal-browser
   ];
 }

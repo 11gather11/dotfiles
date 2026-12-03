@@ -177,14 +177,6 @@
 						{
 							"name": "cx",
 							"desc": "Codex。別視点のレビューや調査に使う（今日この画面の右で動いていたもの）"
-						},
-						{
-							"name": "herdr",
-							"desc": "エージェント多重化。ペインを分けて複数のエージェントを走らせ、detach しても動き続ける",
-							"tag": {
-								"kind": "t-new",
-								"text": "今日導入"
-							}
 						}
 					]
 				},
@@ -508,10 +500,6 @@
 							"desc": "nix/modules/home/programs/codex.nix ／ codex/AGENTS.md"
 						},
 						{
-							"name": "herdr の設定",
-							"desc": "nix/modules/home/programs/herdr/default.nix"
-						},
-						{
 							"name": "git の設定・エイリアス",
 							"desc": "nix/modules/home/programs/git/default.nix と同 aliases"
 						},
@@ -680,68 +668,9 @@
 					]
 				},
 				{
-					"title": "herdr — prefix モード",
-					"src": "herdr 既定 ＋ nix/modules/home/programs/herdr/",
-					"note": "まず <code>Ctrl+B</code>（prefix）を押してから、下のキー。tmux と同じ作法。",
-					"items": [
-						{
-							"name": "Ctrl+B",
-							"desc": "prefix。ここから下のキーが効く"
-						},
-						{
-							"name": "prefix → n",
-							"desc": "ワークスペース作成"
-						},
-						{
-							"name": "prefix → Shift+N",
-							"desc": "名前変更"
-						},
-						{
-							"name": "prefix → Shift+D",
-							"desc": "閉じる"
-						},
-						{
-							"name": "prefix → c",
-							"desc": "タブ作成"
-						},
-						{
-							"name": "prefix → v",
-							"desc": "左右に分割"
-						},
-						{
-							"name": "prefix → -",
-							"desc": "上下に分割"
-						},
-						{
-							"name": "prefix → x",
-							"desc": "ペインを閉じる"
-						},
-						{
-							"name": "prefix → f",
-							"desc": "ペインをズーム"
-						},
-						{
-							"name": "prefix → r",
-							"desc": "リサイズモード"
-						},
-						{
-							"name": "prefix → b",
-							"desc": "サイドバー開閉"
-						},
-						{
-							"name": "prefix → e",
-							"desc": "<b>未割り当て</b>。reviewr と一緒に外した。hunk のプラグインはアクションを持つが、キーは <code>hunk: install default keybindings</code> を一度実行するまで付かない"
-						},
-						{
-							"name": "タブ名 [1] [2]",
-							"desc": "先頭の番号は <code>1</code>〜<code>9</code> のジャンプ先。名前はそのタブで動いているプロセス"
-						}
-					]
-				},
-				{
 					"title": "hunk — 差分をレビューする",
 					"src": "hunk docs/keybindings.md",
-					"note": "エージェントが書いた差分を読み、行にコメントを書いて<b>書いた本人へ返す</b>。ワークツリーは書き換えない。herdr のアクションからも開ける（<code>hunk: review changes</code>）。<code>?</code> で全キー。",
+					"note": "エージェントが書いた差分を読み、行にコメントを書いて<b>書いた本人へ返す</b>。ワークツリーは書き換えない。<code>?</code> で全キー。",
 					"items": [
 						{
 							"name": "j / k",
@@ -1121,14 +1050,6 @@
 							"desc": "設定・AGENTS.md 生成"
 						},
 						{
-							"name": "herdr",
-							"desc": "エージェント多重化",
-							"tag": {
-								"kind": "t-new",
-								"text": "新"
-							}
-						},
-						{
 							"name": "ai-tools",
 							"desc": "その他 AI CLI をまとめて"
 						},
@@ -1171,7 +1092,7 @@
 				},
 				{
 					"title": "AI エージェント",
-					"src": "programs/ai-tools.nix ・ codex.nix ・ claude-code/ ・ herdr/",
+					"src": "programs/ai-tools.nix ・ codex.nix ・ claude-code/",
 					"items": [
 						{
 							"name": "claude",
@@ -1190,52 +1111,12 @@
 							}
 						},
 						{
-							"name": "herdr",
-							"desc": "エージェント多重化ランタイム",
-							"tag": {
-								"kind": "t-new",
-								"text": "新"
-							}
-						},
-						{
 							"name": "agent-browser",
 							"desc": "エージェント用ブラウザ操作"
 						},
 						{
 							"name": "tgrab",
 							"desc": "X / Bluesky / YouTube の本文と字幕を取得。使い方は <code>tgrab --help</code>",
-							"tag": {
-								"kind": "t-new",
-								"text": "新"
-							}
-						}
-					]
-				},
-				{
-					"title": "herdr プラグイン",
-					"src": "nix/modules/home/programs/herdr/ ・ nix/overlays/herdr-plugins.nix",
-					"note": "<code>herdr plugin install</code> は使わず、nix が固定したディレクトリを <code>plugin link</code> で登録している。宣言から外すと次の switch で自動的に解除される。",
-					"items": [
-						{
-							"name": "herdr-browser",
-							"desc": "Chromium をペインに描画し CDP で操作。エージェントのブラウザ作業が見える",
-							"expand": "nix/overlays/herdr-plugins.nix",
-							"tag": {
-								"kind": "t-new",
-								"text": "新"
-							}
-						},
-						{
-							"name": "herdr-automatic-rename",
-							"desc": "タブをプロセス名で命名し、<code>[1] [2]</code> のジャンプ番号を付ける",
-							"tag": {
-								"kind": "t-new",
-								"text": "新"
-							}
-						},
-						{
-							"name": "herdr-window-title-sync",
-							"desc": "herdr の状態を Ghostty のウィンドウタイトルに反映",
 							"tag": {
 								"kind": "t-new",
 								"text": "新"
@@ -1722,7 +1603,7 @@
 						},
 						{
 							"name": "llm-agents",
-							"desc": "codex や herdr などエージェント CLI の供給元（<code>numtide/llm-agents.nix</code>）"
+							"desc": "codex や herdr-core などエージェント CLI の供給元（<code>numtide/llm-agents.nix</code>）"
 						},
 						{
 							"name": "nix-claude-code",
@@ -1904,7 +1785,7 @@
 				{
 					"title": "ツール同梱",
 					"src": "各パッケージの source",
-					"note": "ツール本体と<b>バージョンが必ず一致</b>する。herdr のものは herdr のパッケージから取っているので、herdr が上がればスキルも一緒に上がる。",
+					"note": "ツール本体と<b>バージョンが必ず一致</b>する。",
 					"items": [
 						{
 							"name": "agent-browser",
@@ -1913,10 +1794,6 @@
 						{
 							"name": "ast-grep",
 							"desc": "構文木でコードを検索する。素の grep より構造に強い"
-						},
-						{
-							"name": "herdr",
-							"desc": "herdr のペイン・タブ・エージェントを操作する"
 						},
 						{
 							"name": "hunk-review",
@@ -1983,8 +1860,8 @@
 						},
 						{
 							"name": "tmux",
-							"desc": "端末多重化。ペインとタブの管理を herdr に寄せたので役割が重複した",
-							"expand": "→ herdr"
+							"desc": "端末多重化。ペインとタブの管理を herdr に寄せたので役割が重複した。その herdr も herdr-app に置き換えた",
+							"expand": "→ herdr-app"
 						},
 						{
 							"name": "jj",
@@ -2016,6 +1893,11 @@
 						{
 							"name": "yazi",
 							"desc": "ミラーカラムのファイルマネージャ。ツリーはプレビュー欄に描いた絵で、深い行を選べなかった。broot（ツリーが一覧そのもの）と nvim の snacks（開閉するツリー）が同じ仕事をより直接やる。自前パッケージの eza-preview も一緒に退役"
+						},
+						{
+							"name": "herdr",
+							"desc": "エージェント多重化 TUI。herdr-app（herdr-core）に移り、使わなくなった",
+							"expand": "→ herdr-app"
 						}
 					]
 				},

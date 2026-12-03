@@ -44,16 +44,6 @@ let
       "git log"
       "git show"
       "git blame"
-      # herdr's reads only, which the herdr skill starts with; creating,
-      # closing and prompting panes still ask.
-      "herdr pane list"
-      "herdr pane read"
-      "herdr pane layout"
-      "herdr tab list"
-      "herdr workspace list"
-      "herdr agent list"
-      "herdr agent get"
-      "herdr agent read"
     ];
   };
 

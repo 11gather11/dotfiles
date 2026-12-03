@@ -16,7 +16,7 @@ Matt's skills are namespaced: `/mattpocock-skills:<name>`.
 ## Where the flow differs
 
 - **Implementers are workers, not subagents.** Each is a full Claude Code
-  session in its own terminal (a herdr pane, or a herdr-app tab) and wt
+  session in its own terminal (a herdr-app tab) and wt
   worktree: the user can open it and talk to it, and it runs with the user's
   hooks. `/issue-harness` starts and supervises them.
 - **A spec goes through `/issue-harness`, not `/implement-spec`.** After

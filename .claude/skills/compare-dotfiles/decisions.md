@@ -64,6 +64,11 @@
   実在する `codex-review` と `tdd` を指す。行数や本数は書かない（同じ腐り方をするため）。
   上流に伝えれば差分は消える
 
+- **PR ゲートを残す**（2026-12-03）— 上流は `0aa50d8c` で外した。理由は、印が skill の読み込みで付いたことと、
+  `/tmp` の1ファイルを全セッションで共有したこと、PR は開いた後にレビュー bot が見ること。こちらは
+  レビュー完了時にコミット単位で記録し、flake check でテストしている。レビュー bot は無く、issue-harness の
+  `queue.nu` は CI が通れば自動でマージするので、ゲートが自動マージ前の唯一の別ベンダーのレビューになっている
+
 ## 採ったもの
 
 2026-11-06 の比較で出た提案 A〜H はすべて採った。
@@ -81,11 +86,34 @@
 - **How to Work 節と description の型**（G）— `65fd3123`、`fada853f`。How to Work は `agents/shared/` の断片
 - **nix.md を Codex にも配る**（H）— `agents/shared/nix.md`
 
+2026-12-03 の比較で出た提案 1〜8 もすべて採った（12-01 の提案のうち残っていたものを含む）。
+
+- **画面のスリープを強制する**（1）— `df9e4e89`。Raycast の Caffeinate が残した `caffeinate -dmi` が丸1日
+  画面を点けていた。期限つきの caffeinate を例外にする案は、ユーザーが Caffeinate を使わずに様子を見るので入れていない
+- **skill の中身を上流に寄せる**（2）— `dae12b9f`。tdd の Red、create-pr（既存 PR、本文の書き出し、REST）、
+  review-loop（レビュー役に届かなければ止まる）、t3-delegate。tstack 由来の attribution と babysit-pr は入れない
+- **頼まれなくても行う操作をトリガーにする**（3）— `c9303492`
+- **常時読み込みの指示**（4）— `2171eddb`。同名 skill はリポジトリ側を優先、review-loop への言及、
+  ghq clone の fetch と `-C`、README を先に読む、skill は決定と境界だけ（edit-skills 側に置いた）
+- **こちらの記述の誤り**（5）— `ab7a60cd`。ask-codex の「調べものを codex exec へ」の節は判断 B と矛盾していたので削除
+- **report-upstream-bug**（6）— `49207983`。repo の置き場はユーザーのアカウント、仕事の情報も入れない
+- **git hook を Nushell 1本に**（7）— `f5ba52ac`。退避して整形して戻す作りが、整形されたステージ済みファイルと
+  衝突して conflict marker を commit していた。退避をやめ、ステージ済みのパスだけ整形する。上流の hook は
+  まだ退避を戻す作りなので、同じ衝突が起こりうる
+- **fish の実行時キャッシュをやめる**（7）— `3d28be0d`。conf.d を Nix で生成。starship は `--print-full-init`
+- **flake input を first-parent で選ぶ**（7）— `8de482e5`。下げ止めは compare API の ahead で判定
+- **Nushell のテストを flake check で**（7）— `ee0bae8b`
+- **言語**（8）— `03f3f3f8`。上流の「コードまわりは英語」ではなく、リポジトリの既存の言語に合わせる
+  （プロジェクトによって違うため）
+- **12-01 の提案1（gitleaks）は誤り**だった。8 月から treefmt 経由で pre-commit に入っている（`nix/flake/treefmt.nix`）
+- 任意のまま見送り: clean-storage の `model: haiku`、web-fetch の `ax` と YouTube のローカル文字起こし
+
 ## 採ったが、こちらの部分を残したもの
 
-- **`codex-review` と `ask-codex` の名前**（2026-11-06）— 上流は `cross-model-review` と `ask-other-agent` に
-  改名し、Grok・Cursor・T3 まで扱うよう一般化した。こちらの中身は Codex 専用で、codex-review は PR ゲート
-  （`codex-review-gate.sh`、checks.nix）に名前で繋がっている。名前のほうが実態に合うので残した
+- **`ask-codex` の名前**（2026-11-06、2026-12-03 訂正）— 上流は `ask-other-agent` に改名し、Grok・Cursor・T3
+  まで扱うよう一般化した。こちらの中身は Codex 専用なので名前を残す。`codex-review` は 2026-12-01 に
+  上流と同じ `review-loop` に置き換えた（`820612bc`）。PR ゲート（`codex-review-gate.sh`、checks.nix）への
+  つなぎ込みはこちら固有
 - **react-server-components の Next.js のリンク**（2026-11-06）— 上流版は古いリンクに戻っていた。`69174cd5` の修正を維持
 - **create-pr の stacked PR**（2026-11-06）— 一度は gh-stack が無いので落としたが、同じ日に gh-stack の
   拡張機能と skill を入れて戻した。上流と同じ形

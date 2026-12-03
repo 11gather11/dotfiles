@@ -91,6 +91,17 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Provider usage limits from the running T3 Code server, which T3 does not
+    # expose to its own threads; t3-delegate reads them before choosing.
+    t3-limits = {
+      url = "github:ryoppippi/t3-limits";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-parts.follows = "flake-parts";
+        treefmt-nix.follows = "treefmt-nix";
+      };
+    };
+
     direnv-instant = {
       url = "github:Mic92/direnv-instant";
       inputs = {

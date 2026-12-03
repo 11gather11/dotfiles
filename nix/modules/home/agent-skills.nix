@@ -86,6 +86,12 @@ in
             '';
         };
 
+        # Its commands call the `t3-limits` binary that ai-tools.nix installs.
+        t3-limits = {
+          from = "t3-limits";
+          path = "t3-limits";
+        };
+
         # Stacked PRs: the skill drives the gh-stack extension from gh.nix.
         gh-stack = {
           from = "gh-stack";

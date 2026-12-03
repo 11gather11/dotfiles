@@ -113,6 +113,25 @@
 				"versionUpperBound": null
 			},
 			"subdir": "harness/pstack/claude-code/skills"
+		},
+		"t3-limits": {
+			"filter": {
+				"maxDepth": 1,
+				"nameRegex": null
+			},
+			"idPrefix": "t3-limits",
+			"pin": {
+				"at": null,
+				"branch": "main",
+				"owner": "ryoppippi",
+				"preReleases": false,
+				"releasePrefix": null,
+				"repo": "t3-limits",
+				"submodules": false,
+				"type": "github",
+				"versionUpperBound": null
+			},
+			"subdir": "skills"
 		}
 	},
 	"npins": {
@@ -194,6 +213,19 @@
 				"submodules": false,
 				"type": "Git",
 				"url": "https://github.com/cursor/plugins/archive/ee0b0d82edfc0b352f78943a4703b7866d0f98e6.tar.gz"
+			},
+			"t3-limits": {
+				"branch": "main",
+				"hash": "sha256-++E51af+aukqW0w8DQISZv8As2Pe70KTaTp8c9PKQVk=",
+				"repository": {
+					"owner": "ryoppippi",
+					"repo": "t3-limits",
+					"type": "GitHub"
+				},
+				"revision": "487e3bb025bd5d6e399230542c2c7eb36274be62",
+				"submodules": false,
+				"type": "Git",
+				"url": "https://github.com/ryoppippi/t3-limits/archive/487e3bb025bd5d6e399230542c2c7eb36274be62.tar.gz"
 			}
 		},
 		"version": 8

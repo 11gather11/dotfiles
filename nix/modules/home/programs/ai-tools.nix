@@ -6,6 +6,7 @@
     # here, so the rule pointing agents at it named a binary that was never
     # installed — the whole path had been dead. Take the executable instead.
     inputs.tgrab.packages.${pkgs.stdenv.hostPlatform.system}.default
+    inputs.t3-limits.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     # A browser in a terminal pane.
     pkgs.llm-agents.terminal-browser

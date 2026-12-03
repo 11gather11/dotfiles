@@ -25,6 +25,8 @@ than switching to a CLI or another provider without the user asking.
    options, and one on another model starts at that model's defaults.
    Raising effort spends more of the subscription than the work usually
    needs.
+   Before choosing a provider, check its remaining quota with the
+   `t3-limits` skill, and route away from one near its limit.
 2. Write a self-contained `task`: the child sees none of this conversation, so
    name the files, the decision at stake, the constraints, and the answer
    shape.

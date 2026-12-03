@@ -20,7 +20,11 @@ than switching to a CLI or another provider without the user asking.
    from its live catalogue. Always pass `target.model`: without it a provider
    falls back to its first advertised model, not its newest. For Codex, use
    the model `nix/modules/home/programs/codex.nix` chooses, if the catalogue
-   has it.
+   has it. Leave `target.options` (effort and the like) out unless the user
+   named one: a child on this thread's provider and model inherits its
+   options, and one on another model starts at that model's defaults.
+   Raising effort spends more of the subscription than the work usually
+   needs.
 2. Write a self-contained `task`: the child sees none of this conversation, so
    name the files, the decision at stake, the constraints, and the answer
    shape.

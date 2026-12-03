@@ -1,0 +1,125 @@
+# Every git hook for this repository, behind one entry point.
+#
+# git-hooks.nix installs a one-line trampoline as .git/hooks/<name> that execs
+# this script, built into the store with the shared linter list prepended as
+# `linters`, with <name> as its first argument. The four post-* hooks all come
+# down to "re-apply the configuration if what changed implies it", differing
+# only in the diff range, so they share one implementation.
+
+# Touching any of these means the configuration has to be applied again.
+const APPLIED_PATHS = '^(flake\.nix|flake\.lock|nix/|agents/|codex/AGENTS\.md)'
+
+# Paths from a NUL-separated git listing, so a path with a space or a newline
+# stays one path.
+def paths []: string -> list<string> {
+    split row (char nul) | where {|path| $path | is-not-empty }
+}
+
+def staged [filter: string = 'ACMR']: nothing -> list<string> {
+    ^git diff --cached --name-only -z $"--diff-filter=($filter)" | paths
+}
+
+# Formats and lints exactly what is staged. Nothing else in the working tree
+# is touched, so there is no stash to pop: popping one used to collide with
+# the formatter's own edits to a staged file and leave conflict markers.
+#
+# A file staged in part also has unstaged edits. Its working copy is set
+# aside, the staged version formatted and staged, and the working copy put
+# back as it was; formatting it as well waits for the commit that stages it.
+def pre-commit []: nothing -> nothing {
+    let files = staged | where {|path| $path | path exists }
+    if ($files | is-empty) { return }
+
+    let partial = if ($files | is-empty) { [] } else {
+        ^git diff --name-only -z -- ...$files | paths
+    }
+    let aside = mktemp -d
+    for path in $partial {
+        let copy = $aside | path join ($path | str replace --all '/' '%')
+        cp --preserve [mode] $path $copy
+        ^git checkout --quiet -- $path
+    }
+
+    print 'Running treefmt on staged files...'
+    let formatted = do { ^nix run .#fmt -- ...$files } | complete
+
+    # Lint only the staged Nix files where a linter takes a file list; one that
+    # takes a single target reads the tree, filtered by .gitignore.
+    let nix_files = $files | where {|path| $path ends-with '.nix' }
+    let lint_failed = if ($nix_files | is-empty) { [] } else {
+        print 'Linting staged Nix files...'
+        linters | each {|l|
+            let targets = if $l.scope == 'files' { $nix_files } else { ['.'] }
+            let result = do { ^$l.exe ...$l.args ...$targets } | complete
+            print $result.stdout
+            print --stderr $result.stderr
+            if $result.exit_code != 0 { $l.name }
+        }
+    }
+
+    ^git add -- ...$files
+    for path in $partial {
+        cp --preserve [mode] ($aside | path join ($path | str replace --all '/' '%')) $path
+    }
+    rm --recursive $aside
+
+    print $formatted.stdout
+    if $formatted.exit_code != 0 {
+        print --stderr $formatted.stderr
+        print --stderr 'treefmt failed'
+        exit 1
+    }
+    if ($lint_failed | is-not-empty) {
+        print --stderr $"($lint_failed | str join '/') found problems"
+        exit 1
+    }
+}
+
+# True while a rebase, merge, or cherry-pick is in flight; those replay commits
+# one at a time and only the final state is worth applying.
+def mid-operation []: nothing -> bool {
+    let git_dir = ^git rev-parse --git-dir | str trim
+    ['rebase-merge' 'rebase-apply' 'MERGE_HEAD' 'CHERRY_PICK_HEAD']
+    | any {|entry| $git_dir | path join $entry | path exists }
+}
+
+# Hooks live in the common git dir, so every linked worktree runs them too.
+# Applying anywhere but main would switch the machine to configuration that has
+# not been merged yet, as an issue-harness worker's commit once did. A detached
+# HEAD has no branch and is skipped the same way.
+def apply-implied [range: string, occasion: string = '']: nothing -> nothing {
+    if (^git branch --show-current | str trim) != 'main' { return }
+    let result = ^git diff $range --name-only | complete
+    if $result.exit_code != 0 { return }
+    if ($result.stdout | lines | any {|path| $path =~ $APPLIED_PATHS }) {
+        print $"Nix configuration changed($occasion). Applying changes..."
+        ^nix run .#switch
+    }
+}
+
+def main [hook: string, ...args: string]: nothing -> nothing {
+    match $hook {
+        'pre-commit' => (pre-commit)
+        'post-commit' => {
+            if not (mid-operation) { apply-implied 'HEAD^..HEAD' }
+        }
+        # git passes the previous HEAD, the new one, and 1 for a branch
+        # checkout or 0 when only files were restored.
+        'post-checkout' => {
+            if ($args | get --optional 2) == '1' and not (mid-operation) {
+                apply-implied 'HEAD@{1}..HEAD'
+            }
+        }
+        'post-merge' => (apply-implied 'HEAD@{1}..HEAD')
+        # `amend` is post-commit's job; this one handles `git pull --rebase`.
+        'post-rewrite' => {
+            if ($args | get --optional 0) == 'rebase' {
+                apply-implied 'ORIG_HEAD..HEAD' ' after rebase'
+            }
+        }
+        _ => {
+            print --stderr $"unknown hook: ($hook)"
+            exit 1
+        }
+    }
+}

@@ -6,6 +6,8 @@ message from a diff — belongs in your own native subagent (the Agent tool in
 Claude Code, a native subagent in Codex), not in this context. Never start a
 nested CLI of the agent you are running in. The `ask-codex` skill is for an
 independent opinion from the other vendor, not a route for bulky reading.
+Review runs the other way: send it to the other vendor's model through the
+`review-loop` skill.
 
 What stays here: anything that needs this conversation's own history, and every
 edit to the repo.

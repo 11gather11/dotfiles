@@ -26,7 +26,9 @@ This skill owns where things go and which rules they follow. How to word them
 - Point at sources of truth — docs URLs, `<tool> --help`,
   `node_modules/<package>/README.md`, repo files by path — instead of
   transcribing them. Copies go stale.
-- Leave out what the model already knows.
+- Leave out what the model already knows. A skill states what to do and what
+  not to do; explanations, rationale, how-to steps and example code an agent
+  can work out by thinking or reading the code dilute those decisions.
 
 ## Skills
 

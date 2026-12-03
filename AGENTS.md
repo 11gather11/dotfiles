@@ -36,7 +36,8 @@ configuration has been applied once.
   `CLAUDE.md`: they describe the directory rather than instruct an agent, and a
   nested `CLAUDE.md` would load itself into every session that touches the tree.
   `agents/AGENTS.md` and `codex/AGENTS.md` are the global instructions under the
-  name their agents read, not directory docs.
+  name their agents read, not directory docs. Read the relevant README before
+  editing in its directory.
 
 ## Scripting Language Choice
 

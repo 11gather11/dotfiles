@@ -3,8 +3,10 @@
 #
 # The first case is the one that matters most: it is the failure that was
 # actually observed first — a review in one repository opening the gate for a PR
-# in another. The worktree cases below are the second one observed: the gate
-# checking the session's directory instead of the worktree the PR came from.
+# in another.
+#
+# The author is passed with --author: who calls gh is read from the process
+# tree, which a test cannot stand in for.
 
 set -uo pipefail
 
@@ -51,32 +53,14 @@ review() {
   (cd "$dir" && PATH="$fakebin:$PATH" bash "$gate" run "$@" >/dev/null 2>&1)
 }
 
-# Echoes the exit status so a blocked call does not abort the run. The command
-# goes into the JSON literally, so \t and \n in it arrive as real characters.
+# Runs the gate as the gh wrapper does, from a directory, for the gh
+# arguments given (`pr create --fill` by default) as `author` (claude by
+# default). Echoes the exit status so a blocked call does not abort the run.
 check() {
-  printf '{"cwd":"%s","tool_name":"Bash","tool_input":{"command":"%s"}}' "$1" "${2:-gh pr create --fill}" |
-    bash "$gate" check >/dev/null 2>&1
-  echo $?
-}
-
-# Same, for commands carrying quotes or real newlines: jq builds the JSON.
-check_cmd() {
-  jq -nc --arg cwd "$1" --arg c "$2" '{cwd: $cwd, tool_name: "Bash", tool_input: {command: $c}}' |
-    bash "$gate" check >/dev/null 2>&1
-  echo $?
-}
-
-# Same as check, from the hook of a session that is `author` (Codex's hook
-# passes codex; Claude Code's passes nothing, which means claude).
-check_as() {
-  printf '{"cwd":"%s","tool_name":"Bash","tool_input":{"command":"gh pr create --fill"}}' "$2" |
-    bash "$gate" check --author "$1" >/dev/null 2>&1
-  echo $?
-}
-
-# Feeds stdin verbatim, for payloads that are not valid JSON at all.
-check_raw() {
-  printf '%s' "$1" | bash "$gate" check >/dev/null 2>&1
+  local dir=$1 author=${2:-claude}
+  shift 2 2>/dev/null || shift
+  [ $# -gt 0 ] || set -- pr create --fill
+  (cd "$dir" 2>/dev/null && bash "$gate" pr --author "$author" -- "$@" >/dev/null 2>&1)
   echo $?
 }
 
@@ -110,7 +94,6 @@ expect "a commit added after the review shuts the gate" 2 "$(check "$work/repo_a
 
 # Fail closed rather than falling back to a marker every project shares.
 expect "a cwd that is not a repository is refused" 2 "$(check "$work/plain")"
-expect "an empty cwd is refused" 2 "$(check "")"
 
 # The record is written when a review ends. Asking for one is not a review: the
 # earlier gate opened on the skill loading, before anything had been read.
@@ -138,20 +121,20 @@ expect "a review of the HEAD commit opens the gate" 0 "$(check "$work/repo_c")"
 mkrepo repo_d
 review "$work/repo_d" --by claude --base main
 expect "a Claude review does not open the gate for Claude's own PR" 2 "$(check "$work/repo_d")"
-expect "a Claude review opens the gate for a PR Codex wrote" 0 "$(check_as codex "$work/repo_d")"
+expect "a Claude review opens the gate for a PR Codex wrote" 0 "$(check "$work/repo_d" codex)"
 commit repo_d by-codex
 review "$work/repo_d" --by codex --base main
-expect "a Codex review does not open the gate for Codex's own PR" 2 "$(check_as codex "$work/repo_d")"
+expect "a Codex review does not open the gate for Codex's own PR" 2 "$(check "$work/repo_d" codex)"
 expect "a Codex review opens the gate for a PR Claude wrote" 0 "$(check "$work/repo_d")"
 FAKE_CLAUDE_STATUS=1 review "$work/repo_d" --by claude --base main
-expect "a Claude review that failed leaves the earlier record as it was" 2 "$(check_as codex "$work/repo_d")"
+expect "a Claude review that failed leaves the earlier record as it was" 2 "$(check "$work/repo_d" codex)"
 
 # Records from before reviewers were named are empty files, all of them Codex
 # reviews: they keep opening the gate for Claude, and only for Claude.
 commit repo_d legacy
 : >"$XDG_STATE_HOME/claude-codex-review/$(git -C "$work/repo_d" rev-parse HEAD)"
 expect "an unnamed record still opens the gate for Claude" 0 "$(check "$work/repo_d")"
-expect "an unnamed record does not open the gate for Codex" 2 "$(check_as codex "$work/repo_d")"
+expect "an unnamed record does not open the gate for Codex" 2 "$(check "$work/repo_d" codex)"
 
 (cd "$work/repo_d" && bash "$gate" run --by gemini --base main >/dev/null 2>&1)
 expect "an unknown reviewer is refused" 64 "$?"
@@ -173,59 +156,36 @@ expect "a ledger that cannot be read stops the run" 66 "$?"
 (cd "$work/repo_d" && PATH="$fakebin:$PATH" bash "$gate" run --by codex --bsae main >/dev/null 2>&1)
 expect "an unknown flag is refused rather than reviewing something else" 64 "$?"
 
-# The second reported hole: the payload's cwd is the session's directory, and
-# the PR comes from a worktree entered with cd.
+# The PR is opened from the checkout gh runs in, or from the branch --head
+# names.
 git -C "$work/repo_b" worktree add -q -b feature "$work/repo_b_wt"
 echo feature >>"$work/repo_b_wt/marker"
 git -C "$work/repo_b_wt" add marker
 git -C "$work/repo_b_wt" -c user.email=t@example -c user.name=t commit -q -m feature
 review "$work/repo_b" --base main
-expect "a review of the main checkout does not open a PR from the worktree" 2 \
-  "$(check_cmd "$work/repo_b" "cd $work/repo_b_wt && gh pr create --fill")"
-
+expect "a review of the main checkout does not open a PR from the worktree" 2 "$(check "$work/repo_b_wt")"
 review "$work/repo_b_wt" --base main
-expect "a review of the worktree opens a PR from the worktree" 0 \
-  "$(check_cmd "$work/repo_b" "cd $work/repo_b_wt && gh pr create --fill")"
-expect "a quoted cd path is still followed" 0 \
-  "$(check_cmd "$work/repo_b" "cd \"$work/repo_b_wt\" && gh pr create --fill")"
+expect "a review of the worktree opens a PR from the worktree" 0 "$(check "$work/repo_b_wt")"
 expect "--head names the branch whose commit is checked" 0 \
-  "$(check_cmd "$work/repo_b" "gh pr create --head feature --fill")"
-expect "a cd the gate cannot resolve is refused" 2 \
-  "$(check_cmd "$work/repo_b" 'cd "$WT" && gh pr create --fill')"
+  "$(check "$work/repo_b" claude pr create --head feature --fill)"
+expect "--head= names it too" 0 "$(check "$work/repo_b" claude pr create --head=feature --fill)"
+expect "-R before the command does not hide it" 2 "$(check "$work/plain" claude -R x/y pr create --fill)"
+expect "gh pr new is gh pr create" 2 "$(check "$work/plain" claude pr new --fill)"
 
-# Only the command itself counts. A prompt or a heredoc that mentions it is an
-# argument to some other program — the third reported hole.
-expect "the words inside a quoted argument are not the command" 0 \
-  "$(check_cmd "$work/plain" 'codex exec "never run gh pr create yourself"')"
-expect "the words inside a heredoc body are not the command" 0 \
-  "$(check_cmd "$work/plain" "$(printf 'cat <<EOF >note.md\ngh pr create --fill\nEOF')")"
-expect "the command after && is still seen" 2 "$(check_cmd "$work/plain" "git push && gh pr create --fill")"
-expect "the command after ; is still seen" 2 "$(check_cmd "$work/plain" "git push; gh pr create --fill")"
-expect 'the command inside $( ) is still seen' 2 "$(check_cmd "$work/plain" 'url=$(gh pr create --fill)')"
-expect "an assignment in front does not hide the command" 2 "$(check_cmd "$work/plain" "GH_REPO=x/y gh pr create --fill")"
+# Any other agent may have either vendor's review; a person needs none.
+mkrepo repo_e
+expect "another agent is refused without a review" 2 "$(check "$work/repo_e" other)"
+review "$work/repo_e" --by claude --base main
+expect "another agent passes with Claude's review" 0 "$(check "$work/repo_e" other)"
+commit repo_e more
+review "$work/repo_e" --by codex --base main
+expect "another agent passes with Codex's review" 0 "$(check "$work/repo_e" other)"
+expect "a person is not gated" 0 "$(check "$work/plain" none)"
 
-# The gate must stay out of the way of every other Bash command.
-expect "an unrelated command is untouched" 0 "$(check "$work/repo_b" "git status")"
-
-# Reformatting the command must not walk past the gate. Matching the spelling
-# literally let every one of these through.
-expect "two spaces between the words is still seen" 2 "$(check "$work/plain" "gh  pr  create --base main")"
-
-# The JSON payload carries \t and \n through to the gate as real characters.
-expect "a tab between the words is still seen" 2 "$(check "$work/plain" 'gh\tpr\tcreate')"
-expect "a newline between the words is still seen" 2 "$(check "$work/plain" 'gh pr\ncreate --base main')"
-expect "a continued line is still seen" 2 "$(check "$work/plain" 'gh pr \\\ncreate --base main')"
-
-# A payload this hook cannot parse used to be a free pass: nothing was
-# extracted, nothing matched, and the command went through with no marker
-# anywhere. It is matched against its raw text now.
-expect "an unparsable payload naming the command is refused" 2 \
-  "$(check_raw "$(printf '{"cwd":"%s","tool_input":{"command":"gh\tpr\tcreate"}}' "$work/plain")")"
-
-# Deliberately still allowed: refusing every payload that fails to parse would
-# refuse every Bash command in the session, and one that never names the
-# command was never going to open a PR.
-expect "an unparsable payload naming nothing is allowed" 0 "$(check_raw "not json at all")"
+# Every other gh command goes straight through.
+expect "an unrelated gh command is untouched" 0 "$(check "$work/plain" claude pr view 1)"
+expect "gh pr list is untouched" 0 "$(check "$work/plain" claude pr list)"
+expect "gh with no arguments is untouched" 0 "$(check "$work/plain" claude --version)"
 
 # Nothing above proves the suite is watching the gate rather than agreeing with
 # itself: every refusal would also pass against a gate that refuses everything.
@@ -233,26 +193,19 @@ expect "an unparsable payload naming nothing is allowed" 0 "$(check_raw "not jso
 # stop — otherwise these cases are not reading the gate.
 broken="$work/broken-gate"
 sed 's/exit 2/exit 0/' "$gate" >"$broken"
-chmod +x "$broken"
-printf '{"cwd":"%s","tool_input":{"command":"gh pr create"}}' "$work/plain" |
-  bash "$broken" check >/dev/null 2>&1
+(cd "$work/plain" && bash "$broken" pr --author claude -- pr create >/dev/null 2>&1)
 expect "a gate with its refusal removed stops refusing" 0 "$?"
 
 # And the other direction: a gate that opens everything would pass every "0"
 # above. Make the marker check always succeed, and a refusal that depended on
 # a missing review has to disappear.
 lenient="$work/lenient-gate"
-sed 's/! reviewed_by_other "\$sha"/false/' "$gate" >"$lenient"
-chmod +x "$lenient"
+sed 's/reviewed_by_other "\$sha" \&\& exit 0/exit 0/' "$gate" >"$lenient"
 if cmp -s "$gate" "$lenient"; then
   expect "the lenient mutation was applied" changed unchanged
 fi
-got=$(
-  printf '{"cwd":"%s","tool_input":{"command":"gh pr create"}}' "$work/repo_a" |
-    bash "$lenient" check >/dev/null 2>&1
-  echo $?
-)
-expect "a gate that ignores missing reviews stops refusing unreviewed commits" 0 "$got"
+(cd "$work/repo_c" && bash "$lenient" pr --author codex -- pr create >/dev/null 2>&1)
+expect "a gate that ignores missing reviews stops refusing unreviewed commits" 0 "$?"
 
 echo
 if [ "$failures" -eq 0 ]; then

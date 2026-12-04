@@ -117,12 +117,6 @@ let
     skipAutoPermissionPrompt = true;
     skipDangerousModePermissionPrompt = true;
     hooks = {
-      # `gh pr create` stays shut until a review by the other vendor's model
-      # (Codex, for what Claude wrote) has run to completion over the commit
-      # being proposed. Codex's hook asks the same of Claude (codex.nix). The gate's own reasoning lives in the
-      # script. The record is written by codex-review-run when the review ends,
-      # not by a hook: the Skill tool returns when the skill loads, so a hook on
-      # it marked the commit before anything had been read.
       # Japanese prose the agent just wrote, read back to it with suiko's
       # findings. PostToolUse rather than PreToolUse: the write lands either
       # way, and the point is the remark, not a veto.
@@ -134,18 +128,6 @@ let
               type = "command";
               command = suikoLint;
               timeout = 30;
-            }
-          ];
-        }
-      ];
-
-      PreToolUse = [
-        {
-          matcher = "Bash";
-          hooks = [
-            {
-              type = "command";
-              command = "${codexReviewGate} check";
             }
           ];
         }

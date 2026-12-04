@@ -39,30 +39,6 @@ let
   );
 
   tomlFormat = pkgs.formats.toml { };
-  jsonFormat = pkgs.formats.json { };
-
-  # The same PR gate Claude Code's hook runs, from the other side: what a Codex
-  # session opens a PR from is code Codex wrote, so the review it needs is
-  # Claude's (claude-review-run). Merged into hooks.json, which Codex also
-  # writes.
-  #
-  # Called through the profile, not its store path. Codex trusts a hook by a
-  # hash of its command text and skips a hook whose hash changed until it is
-  # trusted again, without a word under `codex exec`. A store path changes
-  # whenever the script or any of its tools does, so every flake update turned
-  # the gate off for the harness's Codex workers.
-  reviewGate = helpers.codexReviewGate pkgs;
-  hooks.hooks.PreToolUse = [
-    {
-      matcher = "Bash";
-      hooks = [
-        {
-          type = "command";
-          command = "${config.home.profileDirectory}/bin/${reviewGate.meta.mainProgram} check --author codex";
-        }
-      ];
-    }
-  ];
 
   settings = {
     # Codex only runs hooks when this is on. The trust recorded under [hooks.state] is Codex's own state
@@ -194,7 +170,6 @@ in
   home = {
     packages = [
       pkgs.llm-agents.codex
-      reviewGate
     ];
 
     sessionVariables = {
@@ -230,9 +205,6 @@ in
       # (codex-cli 0.169.0). Not default.rules, which Codex rewrites itself
       # when a command is allowed for good at the prompt.
       $DRY_RUN_CMD install -D -m644 ${execRules} "${codexHomeDir}/rules/nix.rules"
-      # Codex asks once to trust a hook it has not run before, and again when
-      # its command changes: the gate's store path changes with each build of it.
-      $DRY_RUN_CMD ${mergeConfig} "${codexHomeDir}/hooks.json" ${jsonFormat.generate "codex-hooks.json" hooks}
     '';
 
     file."${codexHomeDir}/AGENTS.md".text = agentsMdText;

@@ -4,17 +4,26 @@
 #
 # `run --by codex|claude` runs that model's review, one round of the
 # review-loop skill, and, when it finishes successfully, records the commit it
-# covered and who reviewed it. `check
-# --author codex|claude` refuses to open a PR from a commit with no review by
-# someone other than the author. `check` reads the hook payload as JSON on
-# stdin; `run` is called as a command (codex-review-run and claude-review-run,
-# see nix/lib/helpers/codex-review-gate.nix).
+# covered and who reviewed it. `pr -- <gh arguments>` is called by the `gh`
+# wrapper (programs/gh.nix) before every gh command, and refuses `gh pr create`
+# from a commit with no review by someone other than its author. `run` is
+# called as codex-review-run and claude-review-run (see
+# nix/lib/helpers/codex-review-gate.nix).
 #
-# The author is the agent whose hook calls `check`: Claude Code's hook passes
-# claude (the default), Codex's passes codex. A worker of either kind opens its
-# own PR, so the session asking to open it is the one that wrote the code, and
-# a review by that same model is what this gate exists to keep from counting.
-# A record from before reviewers were recorded is empty: it was Codex's.
+# The gate sits in front of gh rather than in each agent's hooks, so it holds
+# for any agent that opens a PR on this machine, in a work checkout whose CI
+# and branch protection are not ours to change as much as in our own, and a
+# new agent needs no hook of its own. Matching argv also leaves nothing to
+# parse: however the command is spelt — quoted, continued, behind `bash -c` —
+# it reaches gh as words.
+#
+# The author is the nearest agent among gh's ancestors, by process name. Claude
+# needs Codex's review and Codex needs Claude's; any other agent may have
+# either, since both are another vendor to it. With no agent among them a
+# person typed the command, and the gate stays out of the way. The nearest one
+# rather than an environment variable, which nested agents inherit from the
+# outer one. A record from before reviewers were recorded is empty: it was
+# Codex's.
 #
 # What is recorded is a commit, not the bare fact that some review ran
 # somewhere. One marker shared by every project was opened by a review in any
@@ -26,18 +35,12 @@
 # earlier version marked on the codex-review skill being invoked, and the Skill
 # tool returns at load time, so the gate opened before any review had run.
 #
-# The commit checked is the one the PR is opened from, not the session's
-# working directory. Agents work in a worktree by prefixing `cd <worktree> &&`,
-# while the hook payload's `cwd` stays on the main checkout; checking `cwd`
-# compared a commit that was never being opened as a PR.
-#
 # What this does not stop, so that the gate is not mistaken for more than it is.
 # Each of these takes knowing the gate is there and going around it, which is a
 # different thing from forgetting to review:
 #
 #   - opening the PR through the API instead, `gh api .../pulls -f title=x`.
-#   - spelling the command so the words never start a command: building it from
-#     variables, `bash -c '...'`, or decoding it.
+#   - calling the real gh by its store path.
 #   - writing a marker file by hand.
 #   - reading the review's output and ignoring it. The marker says a review ran
 #     to completion over this commit, not that it found nothing.
@@ -60,6 +63,21 @@ reviewed_by_other() {
   [ -f "$file" ] || return 1
   by=$(head -n 1 "$file")
   [ "${by:-codex}" != "$author" ]
+}
+
+# The nearest agent among this process's ancestors: claude, codex, other (an
+# agent of another vendor), or nothing when a person ran gh.
+caller_agent() {
+  local pid=$PPID name
+  while [ "${pid:-0}" -gt 1 ]; do
+    name=$(ps -o comm= -p "$pid" 2>/dev/null) || return
+    case "${name##*/}" in
+    claude) echo claude && return ;;
+    codex) echo codex && return ;;
+    grok | agy | antigravity | gemini | cursor-agent | opencode | kiro-cli | pi) echo other && return ;;
+    esac
+    pid=$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')
+  done
 }
 
 case "$mode" in
@@ -183,106 +201,48 @@ S1 [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>"
   exit 0
   ;;
 
-check)
-  author=claude
-  if [ "${2:-}" = "--author" ]; then author=${3:-claude}; fi
-  input=$(cat)
-  cwd=$(printf '%s' "$input" | jq -r '.cwd // ""' 2>/dev/null)
-
-  # An unreadable payload used to be a free pass: jq printed nothing, nothing
-  # matched, and the command went through with no marker anywhere. Refusing
-  # outright would refuse every Bash command in the session, so the raw text is
-  # searched for the words instead. Nothing below applies to it: the raw text is
-  # JSON, so the command sits inside quotes, and dropping quoted text would
-  # drop the command.
-  if ! cmd=$(printf '%s' "$input" | jq -er '.tool_input.command' 2>/dev/null); then
-    if printf '%s' "${input//\\$'\n'/}" | tr -s '[:space:]' ' ' | grep -q 'gh pr create'; then
-      echo 'BLOCKED: The hook payload could not be read, and it names the PR command, so the gate stays shut.' >&2
-      exit 2
-    fi
-    exit 0
+pr)
+  shift
+  author=""
+  if [ "${1:-}" = "--author" ]; then
+    author=${2:-}
+    shift 2
   fi
+  [ "${1:-}" = "--" ] && shift
 
-  # Heredoc bodies are data handed to another program, not commands this shell
-  # runs. A prompt that merely mentioned the words was blocked because of them.
-  # Dropped line by line, before the lines are joined.
-  cmd=$(printf '%s\n' "$cmd" | awk '
-    in_body { if ($0 ~ "^[\t ]*" tag "[\t ]*$") in_body = 0; next }
-    {
-      print
-      if (match($0, /<<-?[\t ]*["'\'']?[A-Za-z_][A-Za-z0-9_]*/)) {
-        tag = substr($0, RSTART, RLENGTH)
-        sub(/^<<-?[\t ]*["'\'']?/, "", tag)
-        in_body = 1
-      }
-    }')
+  # The first two words that are not flags name the command. -R/--repo is the
+  # one global flag that takes a value.
+  words=()
+  ref=HEAD
+  while [ $# -gt 0 ]; do
+    case "$1" in
+    -R | --repo) shift ;;
+    -H | --head) [ ${#words[@]} -ge 2 ] && ref=${2:-HEAD} && shift ;;
+    --head=*) ref=${1#--head=} ;;
+    -*) ;;
+    *) words+=("$1") ;;
+    esac
+    shift
+  done
+  [ "${words[0]:-}" = pr ] || exit 0
+  case "${words[1]:-}" in create | new) ;; *) exit 0 ;; esac
 
-  # Join continued lines the way the shell does: the backslash would otherwise
-  # sit between the words and keep the spelling from matching.
-  cmd=${cmd//\\$'\n'/}
+  [ -n "$author" ] || author=$(caller_agent)
+  case "$author" in "" | none) exit 0 ;; esac
 
-  # Squeeze every run of whitespace, newlines included, to one space, so that
-  # the spelling is all that has to be matched afterwards.
-  cmd=$(printf '%s' "$cmd" | tr -s '[:space:]' ' ')
-
-  # A quoted path after cd is still a path: unquote it while it has no spaces,
-  # before quoted text is dropped.
-  cmd=$(printf '%s' "$cmd" | sed -E "s/(^|[ ;&|(])cd ([\"'])([^\"' ]+)\\2/\\1cd \\3/g")
-
-  # Quoted text is an argument, not a command: a commit message or a prompt that
-  # names the command is not the command.
-  cmd=$(printf '%s' "$cmd" | sed -E "s/'[^']*'/ /g; s/\"([^\"\\\\]|\\\\.)*\"/ /g")
-
-  # One command per line: split where the shell starts a new command.
-  segments=$(printf '%s' "$cmd" | sed -E 's/&&|\|\||[;|(){}`]/\n/g')
-
-  dir=$cwd
-  found=0
-  blocked=0
-  while IFS= read -r seg; do
-    seg=$(printf '%s' "$seg" | sed -E 's/^ +//; s/ +$//')
-    # Assignments and wrappers in front of a command do not change which
-    # command it is.
-    seg=$(printf '%s' "$seg" | sed -E ':a
-s/^([A-Za-z_][A-Za-z0-9_]*=[^ ]* +|env +|command +|exec +|time +|nohup +)//
-ta')
-
-    if [[ $seg =~ ^cd\ +([^ ]+) ]]; then
-      target=${BASH_REMATCH[1]}
-      case "$target" in
-      /*) dir=$target ;;
-      *) dir="$dir/$target" ;;
-      esac
-      continue
-    fi
-
-    [[ $seg =~ ^gh\ +pr\ +create(\ |$) ]] || continue
-    found=1
-
-    ref=HEAD
-    if [[ $seg =~ (^|\ )--head[=\ ]([^ ]+) ]]; then
-      ref=${BASH_REMATCH[2]}
-    fi
-
-    sha=""
-    if [ -n "$dir" ] && [ -d "$dir" ]; then
-      sha=$(commit_of "$dir" "$ref")
-      [ -n "$sha" ] || sha=$(commit_of "$dir" "origin/$ref")
-    fi
-    if [ -z "$sha" ] || ! reviewed_by_other "$sha"; then
-      blocked=1
-    fi
-  done <<<"$segments"
-
-  [ "$found" -eq 1 ] || exit 0
-  [ "$blocked" -eq 0 ] && exit 0
+  sha=$(commit_of . "$ref")
+  [ -n "$sha" ] || sha=$(commit_of . "origin/$ref")
+  [ -n "$sha" ] && reviewed_by_other "$sha" && exit 0
 
   # Nothing is consumed on the way through: while the commit stays put the
   # review still covers the tree, and a second PR off it is as reviewed as the
   # first.
-  other=codex
-  [ "$author" = codex ] && other=claude
-  echo "BLOCKED: No completed review by $other covers the commit this PR would be opened from; code $author wrote is reviewed by $other. Run \"$other-review-run --base <branch>\" (or \"--commit <sha>\") in that worktree and let it finish, then open the PR from there. If you change directory first, give cd a literal path so the gate can find the worktree." >&2
+  case "$author" in
+  claude) need="codex-review-run (Codex reviews what Claude wrote)" ;;
+  codex) need="claude-review-run (Claude reviews what Codex wrote)" ;;
+  *) need="codex-review-run or claude-review-run" ;;
+  esac
+  echo "BLOCKED: No completed review by another vendor's model covers the commit this PR would be opened from. Run $need with --base <branch> (or --commit <sha>) in this checkout and let it finish, then open the PR from here." >&2
   exit 2
   ;;
 esac

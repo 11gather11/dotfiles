@@ -9,7 +9,7 @@
       # let through unnoticed once, so its behaviour is asserted here rather
       # than confirmed by hand.
       #
-      # The gate under test is the wrapped derivation the hook actually runs,
+      # The gate under test is the wrapped derivation the gh wrapper actually runs,
       # not the bare script — see nix/lib/helpers/codex-review-gate.nix.
       checks.codex-review-gate =
         localPkgs.runCommand "codex-review-gate-test"

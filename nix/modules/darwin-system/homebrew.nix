@@ -38,6 +38,9 @@
       "discord"
       "ghostty"
       "google-chrome"
+      # xAI's agent app: its bots work on a cloud computer of their own and
+      # can be started from Slack, GitHub and the phone. Updates itself.
+      "grok-bot"
       # herdr's official desktop app, on trial. Updates itself (auto_updates).
       "herdr-app"
       "karabiner-elements"

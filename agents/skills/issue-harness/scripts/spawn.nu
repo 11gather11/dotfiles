@@ -261,9 +261,9 @@ PR and the review:
   and before you finish.
 - When you finish: commit everything, and make the last commit's message
   carry a `Decisions:` and a `Deferred:` section \(the harness copies them
-  into the spec's PR\). Then run `($review) --base ($branch)` and let it
-  finish \(it takes minutes\). Fix what it finds that is this ticket's,
-  commit, and run it again; what belongs elsewhere goes under `Deferred:`.
+  into the spec's PR\). Then review with the `review-loop` skill,
+  `--base ($branch)`, whose rounds run `($review)`, and keep to its budget;
+  what belongs elsewhere goes under `Deferred:`.
   The harness integrates only a commit that review has covered, so run it
   last. A merge of `($branch)` that needed no hand-made change after it does
   not need another.

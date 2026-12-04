@@ -37,8 +37,8 @@ nix shell nixpkgs#nushell --command <skill-dir>/scripts/spawn.nu kn-415 issue-41
 
 `--spec` cuts the branch from the local `spec-412` and briefs the worker not
 to push, to merge `spec-412` when asked, to have its last commit reviewed by
-the other vendor (`codex-review-run --base spec-412`, `claude-review-run` for
-a Codex worker), and to end with `DONE`. Machine capacity applies as for any
+the other vendor with the `review-loop` skill against `spec-412`, and to end
+with `DONE`. Machine capacity applies as for any
 worker.
 
 ## 3. Integrate each ticket that ends with DONE
@@ -112,7 +112,8 @@ holds the integration branch.
 
 ## 7. The PR gate's review
 
-In the integration worktree, `codex-review-run --base main`. `gh pr create`
+In the integration worktree, review with the `review-loop` skill,
+`--base main`. `gh pr create`
 refuses a commit it has not covered, so nothing may be committed after it;
 that is why the regeneration in 6 comes first. You open this PR, so the gate
 asks for a Codex review whoever wrote the tickets; the per-ticket reviews

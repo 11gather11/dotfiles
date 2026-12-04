@@ -52,9 +52,12 @@ When you finish:
 - Before you open the PR, have Codex review the branch against the
   repository's standards and the issue:
   `nix shell nixpkgs#nushell --command <skill-dir>/scripts/review.nu <issue>`,
-  in the background (it takes minutes). Fix what is this PR's to fix. Then run
-  `codex-review-run --base <base branch>`: `gh pr create` refuses a commit it
-  has not covered, so run it last, after your final commit.
+  in the background (it takes minutes). Fix what is this PR's to fix. Then
+  review the branch with the `review-loop` skill, `--base <base branch>`, and
+  keep to its budget and stopping rule: a loop run until no finding is left
+  only trades one finding for the next. `gh pr create` refuses a commit its
+  rounds have not covered, so run it last, after your final commit. Where the
+  skill leaves a stuck item to the user, ask the harness.
 - If the author has to decide or verify something before it lands (a choice
   you made that the issue left to them; a look on screen, on real hardware,
   in production), list it in its own section of the PR body and put

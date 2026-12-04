@@ -271,7 +271,7 @@ def finish [spec: int]: nothing -> record {
         spec: $spec
         head: (git-out $wt [rev-parse HEAD])
         worktree: $wt
-        next: $"in ($wt): codex-review-run --base ($s.base) \(the PR gate; fix and integrate anything it finds, then finish again\), then spec.nu push ($spec)"
+        next: $"in ($wt): the review-loop skill with --base ($s.base) \(the PR gate; fix and integrate what it finds within its budget, then finish again\), then spec.nu push ($spec)"
     }
 }
 
@@ -303,6 +303,6 @@ def push [spec: int]: nothing -> record {
         tickets: $tickets
         human: $human
         commits: $notes
-        next: $"from ($wt): regenerate what CI makes if the spec changes it, then `codex-review-run --base ($s.base)`, then gh pr create --base ($s.base) --head ($s.branch), the body in the repository's PR format with each ticket's Decisions and Deferred \(from the commits file\) and ending with `closes`; file the Deferred items as issues; then queue.nu add <pr>($human_note) \(references/spec.md 6–8\)"
+        next: $"from ($wt): regenerate what CI makes if the spec changes it, then the review-loop skill with `--base ($s.base)`, then gh pr create --base ($s.base) --head ($s.branch), the body in the repository's PR format with each ticket's Decisions and Deferred \(from the commits file\) and ending with `closes`; file the Deferred items as issues; then queue.nu add <pr>($human_note) \(references/spec.md 6–8\)"
     }
 }

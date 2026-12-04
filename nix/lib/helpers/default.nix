@@ -12,6 +12,14 @@
   # The codex-review gate (requires pkgs to be passed)
   codexReviewGate = pkgs: import ./codex-review-gate.nix { inherit pkgs; };
 
+  # gh behind that gate (requires pkgs to be passed)
+  gatedGh =
+    pkgs:
+    import ./gated-gh.nix {
+      inherit pkgs;
+      codexReviewGate = import ./codex-review-gate.nix { inherit pkgs; };
+    };
+
   # writers.writeNu with the script checked at build time (requires pkgs)
   writeNu = pkgs: import ./write-nu.nix { inherit pkgs; };
 

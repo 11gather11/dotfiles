@@ -193,9 +193,15 @@ let
 in
 {
   home = {
-    # Claude Code package from overlay
     packages = [
-      pkgs.claude-code
+      # The overlay's package puts a plain gh first on Claude Code's PATH, in
+      # front of the profile's, so the gated one goes there instead.
+      (pkgs.claude-code.override {
+        additionalPaths = [
+          "${helpers.gatedGh pkgs}/bin"
+          "${pkgs.poppler-utils}/bin"
+        ];
+      })
       codexReviewRun
       claudeReviewRun
     ];

@@ -365,11 +365,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795998802,
-        "narHash": "sha256-o3kYXzR1nhOTeSTM5jGHIm9A1d+D801UHqFi/UMyDZE=",
+        "lastModified": 1796120114,
+        "narHash": "sha256-Dpq+uUq7NZr8lfG56nLPMQWov+533/VLtNsfoKLmP8s=",
         "owner": "ryoppippi",
         "repo": "nix-bun",
-        "rev": "c2d1d5373f62b381ebd4c4b7cc6eff821f2e9520",
+        "rev": "26661ef0f6493e19791db061d219e5cd1677b77f",
         "type": "github"
       },
       "original": {

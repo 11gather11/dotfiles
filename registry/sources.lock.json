@@ -138,16 +138,16 @@
 		"pins": {
 			"agent-browser": {
 				"branch": "main",
-				"hash": "sha256-YfmDjQQIY/KXbrbEModw/c5ZjGZWK99jT83Y0T3Bj/A=",
+				"hash": "sha256-S/GW3l08GiQftwWmQGUVG5C1mLmGs/nW9Lz7sB4D82E=",
 				"repository": {
 					"owner": "vercel-labs",
 					"repo": "agent-browser",
 					"type": "GitHub"
 				},
-				"revision": "0d418bb0eb2a9b581670bd6ac69f1d0d5e237554",
+				"revision": "f5457eab66a1f086deb6a0052bad0df7003a9b96",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/vercel-labs/agent-browser/archive/0d418bb0eb2a9b581670bd6ac69f1d0d5e237554.tar.gz"
+				"url": "https://github.com/vercel-labs/agent-browser/archive/f5457eab66a1f086deb6a0052bad0df7003a9b96.tar.gz"
 			},
 			"ast-grep": {
 				"branch": "main",
@@ -190,29 +190,29 @@
 			},
 			"mattpocock": {
 				"branch": "main",
-				"hash": "sha256-tYJ765Nncko2rgfh5UR1+mOMZTC1VCZCXsMXNBxJTk4=",
+				"hash": "sha256-nfoE6Ln3GUQe/+L4xl2GcPo+1ARXD05MtlVMKDvfRm8=",
 				"repository": {
 					"owner": "mattpocock",
 					"repo": "skills",
 					"type": "GitHub"
 				},
-				"revision": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+				"revision": "c31e1691f9d22911b0819d8bf8e4624fdf190a9f",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/mattpocock/skills/archive/f72828b1963140a33111a18bb3c4c64ebac305bc.tar.gz"
+				"url": "https://github.com/mattpocock/skills/archive/c31e1691f9d22911b0819d8bf8e4624fdf190a9f.tar.gz"
 			},
 			"pstack": {
 				"branch": "main",
-				"hash": "sha256-vZ8sVGa+HczjaJXboAmR9tuO5XlJxCytwboMfFZUfug=",
+				"hash": "sha256-tYYR3ui64hmYiXH7XYnkg/TkqXgs2Az7UxGl39gjRyw=",
 				"repository": {
 					"owner": "cursor",
 					"repo": "plugins",
 					"type": "GitHub"
 				},
-				"revision": "a19705b938adff9da71d626b13e8c7901370f8ef",
+				"revision": "ab87fbc2134ca71833bfb23e44ac4cb398960053",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/cursor/plugins/archive/a19705b938adff9da71d626b13e8c7901370f8ef.tar.gz"
+				"url": "https://github.com/cursor/plugins/archive/ab87fbc2134ca71833bfb23e44ac4cb398960053.tar.gz"
 			},
 			"t3-limits": {
 				"branch": "main",

@@ -65,6 +65,7 @@ Artifact のページは毎回その回の結果に差し替わる。だから�
 | 2026-12-03 | herdr（TUI）                    | 削除      | 日々の作業は herdr-app（herdr-core）に移り、TUI は使っていなかった。モジュール・プラグイン7つ・nvim 連携・herdr skill・Claude/Codex の統合フックを外し、issue-harness は hc だけで動かす。herdr-app の mod は残す                                                                                                                                                                                |
 | 2026-12-04 | issue-harness・ask-gather       | 削除      | 並列作業は T3 Code の子スレッドと mattpocock の /implement-spec に寄せる。herdr-app は仕事用に当面残すが、いずれ T3 Code に完全に移すので作り込まない（Harness パネル・一覧・Overview だけ外し、名前は直さない）。並べて動かす子への決まりは t3-delegate に移した                                                                                                                                |
 | 2026-12-07 | tdd ほか自作スキル 9 本         | 削除      | 自作を減らして上流に寄せる。tdd は mattpocock の /implement が素の名前で呼ぶため自作が先に当たっていた。60 日間起動ゼロの 6 本（empirical-prompt-tuning・japanese-summary・address-pr-review・fix-ci・report-upstream-bug・react-server-components）も外し、missing-tools と nix-github-rate-limit は agents/shared/nix.md の数行にした                                                          |
+| 2026-12-07 | typescript・useeffect           | 削除      | 60 日間起動ゼロ。説明文で起動されない規則は、プロンプトではなく各リポジトリの lint（kirinuki など）で強制する。中身はこのコミットの親で読める                                                                                                                                                                                                                                                    |
 
 ## 採用数
 

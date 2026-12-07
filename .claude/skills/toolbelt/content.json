@@ -1672,14 +1672,6 @@
 							"desc": "このリポジトリの既定スクリプト言語。新しいスクリプトを書くとき"
 						},
 						{
-							"name": "typescript",
-							"desc": "<code>satisfies</code> で型を確かめ、<code>as</code> を避ける TypeScript の書き方"
-						},
-						{
-							"name": "useeffect",
-							"desc": "不要な useEffect を react.dev の基準で洗う"
-						},
-						{
 							"name": "vitest",
 							"desc": "振る舞いを確かめる Vitest のテストを書く。snapshot は使わない"
 						}
@@ -1944,6 +1936,11 @@
 							"name": "missing-tools・nix-github-rate-limit",
 							"desc": "手順ではなく事実なので、スキルをやめて全エージェント共通の指示に移した",
 							"expand": "→ agents/shared/nix.md"
+						},
+						{
+							"name": "typescript・useeffect",
+							"desc": "60 日間で一度も起動されなかった。<code>satisfies</code> を使う・不要な <code>useEffect</code> を避ける、はリポジトリの lint で強制する",
+							"expand": "→ 各リポジトリの lint"
 						}
 					]
 				}

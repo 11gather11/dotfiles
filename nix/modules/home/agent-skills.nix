@@ -161,7 +161,7 @@ in
 
   # mattpocock/skills as the Claude Code plugin it ships as, not as skills
   # picked one by one. A plugin's skills are namespaced — /mattpocock-skills:tdd,
-  # /mattpocock-skills:code-review — so they sit beside the local tdd and the
+  # /mattpocock-skills:code-review — so they sit beside pstack's tdd and the
   # built-in /code-review instead of fighting them for the name, and all of them
   # come, which the ask-matt router assumes. Claude Code loads a plugin
   # directory placed under skills/. The repository is the one the registry pins,

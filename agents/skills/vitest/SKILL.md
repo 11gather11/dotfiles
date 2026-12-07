@@ -5,7 +5,7 @@ description: Vitest conventions for assertions, snapshots, and fixtures. Use whe
 
 # Vitest Testing
 
-Whether a test is worth writing is the `tdd` skill's call; this covers the
+What makes a test worth writing is `mattpocock-skills:tdd`'s call; this covers the
 shape of Vitest tests. Each test should read as one behaviour, top to bottom,
 without jumping to shared context.
 

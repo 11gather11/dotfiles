@@ -50,6 +50,12 @@ than switching to a CLI or another provider without the user asking.
      Start the task with: run `wt-local-files "$PWD" "<main checkout>"`,
      giving this checkout's main worktree
      (`git rev-parse --path-format=absolute --git-common-dir`, minus `/.git`).
+   - Children that edit run side by side on this machine and share its CI.
+     Tell each to run whole-machine checks (the full suite, stories, e2e, the
+     pre-PR check) under one lock so only one runs at a time —
+     `lockf -k -t 300 ~/.local/state/heavy.lock <command>`, where exit 75
+     means the wait ran out and it should run again — and to push once, when
+     its PR is ready: every push runs every job.
    - `mode: "wait"` when the answer gates your next step; otherwise
      `"async"`, and let the completion wake you instead of polling.
    - A fresh, stable `clientRequestId` per round, so retries don't duplicate.

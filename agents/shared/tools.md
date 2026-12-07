@@ -15,7 +15,7 @@ Use these tools instead of their standard alternatives:
 | `jq`             | -        | JSON processor      |
 | `gh`             | -        | GitHub operations   |
 
-For code pattern searches (constructs, structure, not plain text), use the `ast-grep` skill rather than `rg`.
+For code pattern searches (constructs, structure, not plain text), use `ast-grep` (see `ast-grep --help`) rather than `rg`.
 
 ## Shell
 

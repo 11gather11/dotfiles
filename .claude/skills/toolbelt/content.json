@@ -1736,17 +1736,6 @@
 					]
 				},
 				{
-					"title": "cloudflare/skills",
-					"src": "flake input",
-					"note": "13 件のうち 1 件。Workers 関係は wrangler CLI 経由なのでそれだけ。",
-					"items": [
-						{
-							"name": "wrangler",
-							"desc": "Workers / KV / R2 / D1 / Queues などの CLI。<b>事前学習より Cloudflare のドキュメント参照を優先する</b>と明記されている"
-						}
-					]
-				},
-				{
 					"title": "ツール同梱",
 					"src": "各パッケージの source",
 					"note": "ツール本体と<b>バージョンが必ず一致</b>する。",
@@ -1754,18 +1743,6 @@
 						{
 							"name": "agent-browser",
 							"desc": "ブラウザ操作。フォーム・スクショ・スクレイピング・Electron アプリ"
-						},
-						{
-							"name": "ast-grep",
-							"desc": "構文木でコードを検索する。素の grep より構造に強い"
-						},
-						{
-							"name": "hunk-review",
-							"desc": "開いている hunk のセッションを <code>hunk session</code> 経由で操作する。エージェントが自分で差分を開くのではなく、ユーザーが見ている画面に相乗りする",
-							"tag": {
-								"kind": "t-new",
-								"text": "新"
-							}
 						}
 					]
 				}
@@ -1941,6 +1918,11 @@
 							"name": "typescript・useeffect",
 							"desc": "60 日間で一度も起動されなかった。<code>satisfies</code> を使う・不要な <code>useEffect</code> を避ける、はリポジトリの lint で強制する",
 							"expand": "→ 各リポジトリの lint"
+						},
+						{
+							"name": "wrangler・ast-grep・t3-limits・gh-stack・suiko・hunk-review（スキル）",
+							"desc": "外から入れたスキル。60 日間で一度も起動されなかった。ツール本体は残し、使い方は各ツールの <code>--help</code> に任せる",
+							"expand": "→ ツール本体のみ"
 						}
 					]
 				}

@@ -17,9 +17,8 @@
     tirith
     # Search & file utilities
     ripgrep
-    # Structural search, which rg cannot do. The skill for it was installed
-    # without this, so the rule that says to prefer it over grep pointed at a
-    # command that was not there.
+    # Structural search, which rg cannot do. agents/shared/tools.md sends
+    # agents to it, so it has to be on PATH rather than fetched on demand.
     ast-grep
     fd
     fzf

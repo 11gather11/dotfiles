@@ -60,7 +60,7 @@ Background: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/be
 - Local skills in `agents/skills/<name>/` are enabled automatically by
   `nix/modules/home/agent-skills.nix` and deployed to `~/.agents/skills/` and
   `~/.config/claude/skills/`. For packages or a transform, add them under
-  `skills.explicit.<name>`, as `ast-grep` does.
+  `skills.explicit.<name>`, as `agent-browser` does.
 - Renaming a skill means updating every reference:
   `rg -n '<old-name>' --hidden -g '!.git'`, including other skills,
   `agents/shared/`, and the `.claude/skills/` pages and records.

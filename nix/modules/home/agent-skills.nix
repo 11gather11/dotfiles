@@ -27,24 +27,8 @@ in
   programs.agent-skills = {
     enable = true;
 
-    # Pinned sources come from the registry; the rest are paths this
-    # configuration already has — a package's own skills, or this repository.
+    # Pinned sources come from the registry; the one path is this repository.
     sources = registrySources // {
-      # External: hunk's own skill, shipped inside the package. It tells an
-      # agent to drive a review the user already has open through `hunk
-      # session`, rather than opening its own — which is the difference
-      # between reviewing together and reviewing twice.
-      hunk = {
-        path = pkgs.hunk;
-        subdir = "share/skills/hunk";
-      };
-      # External: suiko's own skill, shipped inside the repository the package
-      # is built from. It carries the writing workflow the CLI is one step of —
-      # decide the reader, write, check, converge — rather than only the flags.
-      suiko = {
-        path = pkgs.suiko.src;
-        subdir = "skills";
-      };
       # Local: skills from this dotfiles repo
       local = {
         path = local-skills;
@@ -61,65 +45,6 @@ in
       # which the source's idPrefix produces and the module happily lays out —
       # nests them one level down, where they are simply never found.
       explicit = {
-        wrangler = {
-          from = "cloudflare";
-          path = "wrangler";
-        };
-
-        ast-grep = {
-          from = "ast-grep";
-          path = "ast-grep";
-          packages = [ pkgs.ast-grep ];
-          transform =
-            { original, dependencies }:
-            let
-              patched =
-                builtins.replaceStrings
-                  [ "| ast-grep " "ast-grep scan " "ast-grep run " ]
-                  [ "| ./ast-grep " "./ast-grep scan " "./ast-grep run " ]
-                  original;
-            in
-            ''
-              ${patched}
-
-              ${dependencies}
-            '';
-        };
-
-        # Its commands call the `t3-limits` binary that ai-tools.nix installs.
-        t3-limits = {
-          from = "t3-limits";
-          path = "t3-limits";
-        };
-
-        # Stacked PRs: the skill drives the gh-stack extension from gh.nix.
-        gh-stack = {
-          from = "gh-stack";
-          path = "gh-stack";
-        };
-
-        # The skill tells an agent to `cargo install suiko` when the CLI is
-        # missing, which here would build a second copy beside the one in the
-        # store — and fail in any sandbox, having no network.
-        suiko = {
-          from = "suiko";
-          path = "suiko";
-          packages = [ pkgs.suiko ];
-          transform =
-            { original, ... }:
-            builtins.replaceStrings
-              [ "CLI が見つからない場合（`suiko --version` が失敗する場合）は、次の順で自分で導入する。" ]
-              [ "CLI は Nix で入っている。`suiko --version` が失敗する場合は導入を試みず、その旨を報告する。" ]
-              original;
-        };
-
-        # Registering the source is not installing the skill; each one is named
-        # here or it stays in the store. hunk ships exactly one.
-        hunk-review = {
-          from = "hunk";
-          path = "hunk-review";
-        };
-
         agent-browser =
           let
             agentBrowserBin = lib.getExe pkgs.llm-agents.agent-browser;

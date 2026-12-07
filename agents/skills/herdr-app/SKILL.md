@@ -31,8 +31,3 @@ copies them over whatever was edited in place. So:
 
 A shipped mod is Herdr's and is replaced on update: clone it into
 `herdr-app/mods/` under a new name and point the layout at the clone.
-
-## Harness workers
-
-issue-harness drives its workers through its own `worker.nu`; use that skill
-for them rather than `hc` directly.

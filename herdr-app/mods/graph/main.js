@@ -8,7 +8,7 @@
 // In place of rabeeh-ta/herdr-git-graph, whose lane layout it borrows
 // (lanes.js): that mod is mostly actions (checkout, rebase, push, a
 // repository list), and here the graph is only for reading what the
-// harness's workers did.
+// work on a branch did.
 import { div, PathBuilder, View } from 'gpui-kit';
 import { h_flex, Scrollbar, v_virtual_list } from 'gpui-base';
 import { shared, theme } from 'herdr';

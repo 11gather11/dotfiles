@@ -85,7 +85,7 @@ def mid-operation []: nothing -> bool {
 
 # Hooks live in the common git dir, so every linked worktree runs them too.
 # Applying anywhere but main would switch the machine to configuration that has
-# not been merged yet, as an issue-harness worker's commit once did. A detached
+# not been merged yet, as a parallel worker's commit once did. A detached
 # HEAD has no branch and is skipped the same way.
 def apply-implied [range: string, occasion: string = '']: nothing -> nothing {
     if (^git branch --show-current | str trim) != 'main' { return }

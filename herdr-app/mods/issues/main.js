@@ -1,10 +1,6 @@
-// The GitHub issues of the repository being worked in, each marked with what
-// its harness is doing about it: a worker on it, the spec it belongs to, a
-// ticket waiting on another, landed. A click shows the issue in the pane
-// beside the terminals (mods/issue), where it can be handed to the harness.
-//
-// The marks come from the snapshots harness-list shares (harness.snaps), so
-// this panel reads only GitHub, and only while it is shown.
+// The GitHub issues of the repository being worked in. A click shows the
+// issue in the pane beside the terminals (mods/issue). The panel reads
+// GitHub only while it is shown.
 import { View, div } from 'gpui-kit';
 import { v_flex, h_flex, Input, InputState } from 'gpui-base';
 import { exec, theme, shared } from 'herdr';
@@ -31,42 +27,10 @@ const SYNC_MS = 30000;
 const LIMIT = 100;
 const FIELDS = 'number,title,labels,assignees,updatedAt,comments';
 
-/**
- * What a repository's harness is doing about an issue, from its shared
- * snapshot (see harness-list): the text of the mark and its tone.
- *
- * @param {any} snap
- * @param {number} n the issue's number
- * @returns {{ text: string, tone: 'working' | 'blocked' | 'done' | 'accent' | 'neutral' } | null}
- */
-export function harnessMark(snap, n) {
-	if (!snap) return null;
-	const w = snap.workers?.find((x) => x.ticket === n);
-	if (w) {
-		const tone = {
-			working: 'working',
-			busy: 'working',
-			blocked: 'blocked',
-			'api-error': 'blocked',
-			stuck: 'blocked',
-		}[w.state];
-		return { text: w.pr ? `${w.name} · #${w.pr.number}` : w.name, tone: tone ?? 'done' };
-	}
-	for (const s of snap.specs ?? []) {
-		if (s.spec === n) return { text: s.done ? 'spec · all in' : 'spec', tone: 'accent' };
-		if (s.integrated.includes(n)) return { text: 'landed', tone: 'done' };
-		if (s.running.includes(n)) return { text: 'running', tone: 'working' };
-		if (s.ready.some((r) => r.ticket === n)) return { text: 'ready', tone: 'accent' };
-		const wait = s.waiting.find((x) => x.number === n);
-		if (wait) return { text: `waits ${wait.on.map((m) => `#${m}`).join(' ')}`, tone: 'neutral' };
-	}
-	return null;
-}
-
 export default class Issues extends View {
 	init(_props, cx) {
 		this.where = null;
-		this.root = null; // the main checkout, which the harness is labelled with
+		this.root = null; // the main checkout
 		this.on = null;
 		this.repo = null; // owner/name
 		this.issues = [];
@@ -172,8 +136,7 @@ export default class Issues extends View {
 		});
 	}
 
-	issueRow(t, issue, snap, shown) {
-		const mark = harnessMark(snap, issue.number);
+	issueRow(t, issue, shown) {
 		const selected = shown?.repo === this.repo && shown?.number === issue.number;
 		return row(t, `i-${issue.number}`, { selected, tall: true, onClick: () => this.show(issue) })
 			.child(
@@ -191,7 +154,6 @@ export default class Issues extends View {
 							.gap(SPACE.xs)
 							.text_size(TEXT.meta)
 							.text_color(t.dim)
-							.when(Boolean(mark), (e) => e.child(badge(t, mark.text, mark.tone)))
 							.children(issue.labels.map((l) => this.label(t, l)))
 							.child(div().child(ago(Date.parse(issue.updatedAt))))
 							.when(issue.comments?.length > 0, (e) =>
@@ -216,7 +178,6 @@ export default class Issues extends View {
 		const { folder, on } = focusedPlace();
 		if (JSON.stringify([folder, on, this.state, this.mine]) !== this.where && showing('issues'))
 			this.refresh(cx);
-		const snap = this.root ? shared('harness.snaps')?.[this.root] : null;
 		const shown = shared('issue.target');
 		const q = this.query;
 		const list = q
@@ -295,7 +256,7 @@ export default class Issues extends View {
 						),
 				),
 			)
-			.children(list.map((i) => this.issueRow(t, i, snap, shown)));
+			.children(list.map((i) => this.issueRow(t, i, shown)));
 		return panel(t, 'issues-body', head, body);
 	}
 }

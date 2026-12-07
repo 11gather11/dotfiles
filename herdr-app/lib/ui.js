@@ -278,8 +278,8 @@ export function chip(t, id, color, text, onClick) {
 
 /**
  * The card a side panel is drawn in: rounded, bordered, its children
- * stacked. Every panel of the layout's right stack (Changes, Harness,
- * Graph) is one; `panel` fills it the usual way.
+ * stacked. Every panel of the layout's right stack (Changes, Graph,
+ * Issues) is one; `panel` fills it the usual way.
  *
  * @param {Record<string, string>} t
  */

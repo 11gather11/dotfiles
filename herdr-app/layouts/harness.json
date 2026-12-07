@@ -48,16 +48,6 @@
 							}
 						},
 						{
-							"id": "harnesses",
-							"type": "block",
-							"size": {
-								"px": 30
-							},
-							"content": {
-								"mod": "harness-list"
-							}
-						},
-						{
 							"id": "agents",
 							"type": "block",
 							"size": {
@@ -164,13 +154,6 @@
 											"type": "block",
 											"content": {
 												"mod": "issues"
-											}
-										},
-										{
-											"id": "harness",
-											"type": "block",
-											"content": {
-												"mod": "harness"
 											}
 										}
 									]

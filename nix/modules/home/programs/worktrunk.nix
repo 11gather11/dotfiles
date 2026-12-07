@@ -27,11 +27,6 @@ let
       command -v herdr-app >/dev/null || exit 0
       case "$1" in
         open)
-          # issue-harness opens a worker's space itself, with Claude as its
-          # only terminal; a space opened here would add a shell beside it.
-          if [ -n "''${HARNESS_WORKER:-}" ]; then
-            exit 0
-          fi
           path="$2"
           branch="$3"
           # space.new selects the space it makes; the worktree should appear

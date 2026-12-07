@@ -119,7 +119,7 @@ run)
 
   # What the reviewer is told, built from the flags, so both vendors and every
   # round of review-loop get the same brief. The scope is spelled as
-  # `codex exec review` took it, which the skills and the issue harness type.
+  # `codex exec review` took it, which the skills type.
   # The brief is review-loop's rather than Codex's built-in review prompt: it
   # asks for a verdict and graded findings, and later rounds carry the ledger.
   what="the uncommitted changes: git diff HEAD, and git status --short for untracked files"

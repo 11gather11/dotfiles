@@ -1,5 +1,5 @@
-// Where the person is working: the folder the panels (files, harness,
-// finder) follow. Copied into each mod that imports it; see markdown.js.
+// Where the person is working: the folder the panels (files, finder)
+// follow. Copied into each mod that imports it; see markdown.js.
 import { spaces, panes, focused } from 'herdr';
 
 /**

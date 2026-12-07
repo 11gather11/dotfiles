@@ -29,10 +29,8 @@
             touch "$out"
           '';
 
-      # The Nushell tests nothing ran: issue-harness's queue and spec rules, and
-      # the flake updater's first-parent walk. Each test prints a line per case
-      # and exits non-zero on a failure. The harness tests `use` their rules
-      # module by a relative path, so they run from their own directory.
+      # The flake updater's first-parent walk, in Nushell. The test prints a line
+      # per case and exits non-zero on a failure.
       checks.nushell-tests =
         localPkgs.runCommand "nushell-tests"
           {
@@ -44,10 +42,6 @@
           ''
             export HOME="$TMPDIR/home"
             mkdir -p "$HOME"
-
-            cd ${../../agents/skills/issue-harness/scripts}
-            nu --no-config-file queue-test.nu
-            nu --no-config-file spec-test.nu
 
             NU_LIB_DIRS=${../../.github/actions} \
               nu --no-config-file ${../../.github/actions/flake-inputs.test.nu}

@@ -31,7 +31,7 @@ let
     font = "PlemolJP Console NF";
     font_size = 12;
 
-    # The panels' text too (sidebars, tab bar, the harness panel), so the
+    # The panels' text too (sidebars, tab bar, side panels), so the
     # window has one typeface rather than Geist around a PlemolJP terminal.
     # Each mod still sets its own text sizes.
     ui_font = "PlemolJP Console NF";
@@ -43,19 +43,6 @@ let
   };
 
   mergeConfig = helpers.mergeConfig pkgs;
-
-  # What the harness panel (herdr-app/mods/harness) runs: issue-harness's own
-  # snapshot of a repository, so the panel draws the scripts' verdicts rather
-  # than reimplementing them in JavaScript. The scripts are taken from this
-  # repository at build time, the same files the installed skill carries, and
-  # nushell is named here because it is not on PATH.
-  harnessStatus = pkgs.writeShellApplication {
-    name = "harness-status";
-    runtimeInputs = [ pkgs.nushell ];
-    text = ''
-      exec nu ${../../../agents/skills/issue-harness/scripts}/status.nu "$@"
-    '';
-  };
 
   # herdr-core with Claude Code's per-session variables removed from what it
   # is started with. Whatever first runs `hc` starts the core when none is
@@ -138,64 +125,23 @@ let
 
       # Terminals at a shell prompt, not in a program the person is using. A
       # shell by name rather than the argv the terminal started with: one
-      # started with a command (the harness button, a worker) gets a login
-      # shell back in its place, not that command.
+      # started with a command gets a login shell back in its place, not that
+      # command.
       hc ls --json | jq -r '
         (if type == "array" then . else .terminals end)[]
         | select(.state == "live" and (.agent | IN("fish", "zsh", "bash", "sh")))
         | .address' |
         while read -r terminal; do
           # hc ls leaves labels out; hc get of one terminal has them.
-          # The session, and the repository when it was its harness.
-          read -r id harness < <(hc get "$terminal" --json | jq -r '
+          read -r id < <(hc get "$terminal" --json | jq -r '
             (.labels // {}) as $l
             | select(($l["claude.session"] // "") != "" and $l["claude.resumed"] != $l["claude.session"])
-            | "\($l["claude.session"]) \($l["harness"] // "")"') || true
+            | $l["claude.session"]') || true
           [ -n "''${id:-}" ] || continue
           hc label "$terminal" "claude.resumed=$id" >/dev/null
-          # A harness comes back as one: its label stayed (only the person
-          # ending it removes it, see hc-session.sh), and Remote Control is
-          # turned on again under the name `harness` gives it, so the phone
-          # finds the same session.
-          if [ -n "''${harness:-}" ]; then
-            hc send "$terminal" "claude --resume $id --remote-control \"$(basename "$harness") harness\"" >/dev/null
-          else
-            hc send "$terminal" "claude --resume $id" >/dev/null
-          fi
+          hc send "$terminal" "claude --resume $id" >/dev/null
           echo "$terminal $id"
         done
-    '';
-  };
-
-  # Starts the harness's Claude with Remote Control, so the Claude app on the
-  # phone can talk to it: ask how the workers are doing, hand it an issue,
-  # answer what it brings to the person. Only the harness is reachable; the
-  # workers stay local and are reached through it, so the phone's session list
-  # holds one session per repository rather than one per worker.
-  #
-  # Named after the repository, which is what tells two harnesses apart in that
-  # list. Words after `harness` become the opening request to /issue-harness.
-  harness = pkgs.writeShellApplication {
-    name = "harness";
-    runtimeInputs = [ pkgs.git ];
-    #
-    # In a herdr-core terminal it labels the terminal harness=<repository>,
-    # which is how the panels tell a harness from any other Claude, whatever
-    # started it: the terminal's own command is the shell when `harness` is
-    # typed into one. The label stays until the person ends the session
-    # (hc-session.sh), so a harness lost to a stopped core or a restart is
-    # resumed as one (claude-resume).
-    text = ''
-      root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
-      repo=$(basename "$root")
-      if [ -n "''${HC_TERMINAL_ID:-}" ]; then
-        hc label "$HC_TERMINAL_ID" "harness=$root" >/dev/null 2>&1 || true
-      fi
-      if [ $# -gt 0 ]; then
-        claude --remote-control "$repo harness" "/issue-harness $*"
-      else
-        claude --remote-control "$repo harness"
-      fi
     '';
   };
 
@@ -391,8 +337,6 @@ in
   home.packages = [
     herdrCore
     claudeResume
-    harness
-    harnessStatus
     herdrAppSync
     mdAsset
   ];

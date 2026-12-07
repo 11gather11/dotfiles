@@ -27,7 +27,6 @@ const PANELS = {
 	changes: { label: 'Changes', icon: 'mods/changes/changes.svg' },
 	graph: { label: 'Graph', icon: 'mods/workspace-chrome/git-branch.svg' },
 	issues: { label: 'Issues', icon: 'mods/workspace-chrome/circle-check.svg' },
-	harness: { label: 'Harness', icon: 'mods/harness/harness.svg' },
 };
 /**
  * An agent pane's title without the status glyph Claude Code puts in front

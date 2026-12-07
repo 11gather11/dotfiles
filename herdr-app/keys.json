@@ -57,8 +57,7 @@
 		"ctrl-7": "space.select:7",
 		"ctrl-8": "space.select:8",
 		"ctrl-9": "space.select:9",
-		"cmd-shift-f": "mod.open:finder",
-		"cmd-shift-o": "mod.open:overview"
+		"cmd-shift-f": "mod.open:finder"
 	},
 	"terminal": {
 		"cmd-f": "terminal.search",
@@ -71,8 +70,5 @@
 		"cmd-left": "send:\u0001",
 		"cmd-right": "send:\u0005",
 		"cmd-backspace": "send:\u0015"
-	},
-	"layout:harness": {
-		"cmd-shift-h": "harness-tabs.harness"
 	}
 }

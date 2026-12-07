@@ -154,15 +154,6 @@ let
   # review. Codex splits a `zsh -lc '…'` script into its commands and checks
   # each one, so these need no form for the wrapped call.
   execRules = pkgs.writeText "codex-nix.rules" ''
-    prefix_rule(
-        pattern = [
-            "gh-nix", "nix", "shell", "nixpkgs#nushell", "--command",
-            "${config.home.homeDirectory}/.config/claude/skills/issue-harness/scripts/review.nu",
-            "--by", "claude",
-        ],
-        decision = "allow",
-        justification = "Owner-approved: send the diff to Claude for code review",
-    )
     prefix_rule(pattern = ["claude-review-run"], decision = "allow")
   '';
 in

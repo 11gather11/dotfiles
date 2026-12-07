@@ -22,8 +22,8 @@ Each round is one command, run from the worktree whose commit is reviewed:
 
 Both send the same brief: review only, findings graded blocker / should / nit,
 and a `VERDICT:` line. It lives in
-`nix/modules/home/programs/claude-code/codex-review-gate.sh`, so the issue
-harness's workers get the same one. Omit `--model`: the configured default
+`nix/modules/home/programs/claude-code/codex-review-gate.sh`, so a delegated
+child that calls the command gets the same one. Omit `--model`: the configured default
 applies, and the choice is made and explained in
 `nix/modules/home/programs/codex.nix`. Pass `--model` only when the user names
 one.

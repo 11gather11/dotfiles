@@ -13,47 +13,21 @@ This skill owns where things go and which rules they follow. How to word them
 — pointers, completion criteria, leading words, pruning — is
 `mattpocock-skills:writing-for-agents`; read it for the prose itself.
 
-## Principles
+## Rules Here
 
-- Write intent and judgement, not rule lists. Narrow micro-rules get followed to
-  the letter and gamed at the edges; a stated purpose generalises. Before adding
-  a rule after one bad outcome, look for its cause: missing context, a
-  misleading instruction, or a missing tool.
 - Prefer tooling to prose. A rule a lint, hook, formatter, or script can enforce
   belongs there; delete the sentence.
 - One home per fact. Link another skill by name instead of copying it, and never
   restate the global instructions in a skill.
-- Point at sources of truth — docs URLs, `<tool> --help`,
-  `node_modules/<package>/README.md`, repo files by path — instead of
-  transcribing them. Copies go stale.
-- Leave out what the model already knows. A skill states what to do and what
-  not to do; explanations, rationale, how-to steps and example code an agent
-  can work out by thinking or reading the code dilute those decisions.
-
-## Skills
-
-- The `name` (and directory) is the word the user would use: `commit`,
-  `web-fetch`, `merge-main`, not `helper`. Lowercase and hyphens, at
-  most 64 characters.
+- The `name` is the word the user would use (`commit`, `merge-main`, not
+  `helper`).
 - The `description` says what the skill does, then when to use it in the words
-  the user types. For an action agents also take unasked (commit, open a PR,
-  post a comment), name the action itself, not only the request:
-  `Creates atomic Conventional Commits. Use before any commit, whether the user
-asks to commit or the task calls for one.` For a keyword trigger, write
-  `Trigger this if the user says '<keyword>'.` Agents match the request against
-  the name and description alone, so an abstract situation misses.
-- Keep `SKILL.md` a short workflow. Move detail only some runs need into
-  `references/<topic>.md`, linked directly from `SKILL.md` with the condition for
-  reading it.
-- Put deterministic, fragile, or repeated operations in `scripts/` and write
-  "Run `scripts/<name>`"; only their output costs context.
-- `` !`command` `` injects live state (current branch, PR checks) when the
-  skill loads: https://code.claude.com/docs/en/skills#inject-dynamic-context
+  the user types. For an action agents also take unasked (commit, open a PR),
+  name the action itself: `Use before any commit, whether the user asks to
+commit or the task calls for one.`
 - Add a skill only for repeated work that needs specialised steps or local
-  facts; otherwise extend an existing one. Delete a skill that no longer earns
-  its trigger.
-
-Background: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices
+  facts; otherwise extend an existing one. Delete one that no longer earns its
+  trigger.
 
 ## In This Repository
 

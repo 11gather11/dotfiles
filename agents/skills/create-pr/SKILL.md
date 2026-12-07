@@ -21,13 +21,10 @@ independent work into separate PRs; stack only work that depends on another PR.
    mechanism:
    - ❌ `perf(server): negotiate permessage-deflate on the websocket`
    - ✅ `perf(server): cut websocket frame size by 70%+ with gzipping`
-4. Body, in proportion to the change: open with the problem as the user saw it,
-   then the root cause and why this fix; never lead with an inventory of edits.
-   Add a Testing section only for tests actually run. Pass multi-line bodies
-   with `--body-file -`.
-5. For a visible change, attach real screenshots or short videos with
-   `gh pr create --attach` (see `gh pr create --help`); never invent media.
-6. Publish:
+4. Body: the repository's PR template where it has one, otherwise
+   `mattpocock-skills:pr`. Pass it with `--body-file -`, and attach real
+   screenshots or videos with `gh pr create --attach`.
+5. Publish:
    - Ordinary PR: `git push -u origin <branch>` and `gh pr create --base <target-branch>`
      using the requested target, or the repository default when unspecified.
      If GraphQL is rate limited, use
@@ -35,5 +32,5 @@ independent work into separate PRs; stack only work that depends on another PR.
    - Stacked PRs (when asked, or the branch is already stacked): use the
      `gh stack` extension (`gh stack --help`), verifying parent-child ancestry, and report every PR URL
      from bottom to top.
-7. Report the PR URL. Don't call it ready until checks and review feedback have
+6. Report the PR URL. Don't call it ready until checks and review feedback have
    been looked at.

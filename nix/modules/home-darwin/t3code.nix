@@ -114,6 +114,35 @@ let
           homePath = "${config.home.homeDirectory}/.codex";
         };
       };
+      # Its limits come from `agy usage` run on the instance's sign-in, which
+      # T3 Code opens only with usage access allowed; without it Limits stays
+      # empty. Gemini's allowance is shared with kirinuki, so delegation needs
+      # to see it.
+      antigravity = {
+        driver = "antigravity";
+        enabled = true;
+        displayName = "Antigravity";
+        usageAccess = "allowed";
+        # agy 1.5.23+ keeps a Google sign-in in the shared macOS Keychain
+        # whenever it is unlocked, ignoring the variables T3 Code sets, so the
+        # instance has no sign-in file and Limits reports it signed out. This
+        # is the variable agy now reads; drop it once T3 Code sets it itself
+        # (pingdotgg/t3code#41973, #49713).
+        environment = [
+          {
+            name = "AGY_CLI_FORCE_FILE_TOKEN_STORAGE";
+            value = "1";
+          }
+        ];
+        config.binaryPath = "${profileBin}/agy";
+      };
+      # Grok Build runs through the Cursor SDK and needs no CLI; T3 Code still
+      # names its driver `cursor`.
+      cursor = {
+        driver = "cursor";
+        enabled = true;
+        displayName = "Grok Build";
+      };
     };
   };
 

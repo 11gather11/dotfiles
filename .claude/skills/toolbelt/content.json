@@ -1885,11 +1885,6 @@
 							"expand": "→ t3-delegate / implement-spec"
 						},
 						{
-							"name": "ask-gather",
-							"desc": "ask-matt とこのマシンの流れの違い。違いの大半が issue-harness だった",
-							"expand": "→ mattpocock-skills:ask-matt"
-						},
-						{
 							"name": "tdd",
 							"desc": "自作の Red-Green-Refactor。mattpocock の /implement と /implement-spec が素の名前 tdd で呼ぶため、同名の自作が先に当たり、上流の流れ（seam は ticket で合意、Refactor はレビューへ）が崩れていた",
 							"expand": "→ mattpocock-skills:tdd"

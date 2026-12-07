@@ -1644,10 +1644,6 @@
 					"note": "このリポジトリで書いたもの。<code>enableAll</code> なので、ディレクトリを置けば入る。",
 					"items": [
 						{
-							"name": "address-pr-review",
-							"desc": "PR のレビューコメント（inline のものも）を取ってきて対応する"
-						},
-						{
 							"name": "ask-codex",
 							"desc": "実装方針やレビューについて Codex に第二意見を求める"
 						},
@@ -1668,36 +1664,12 @@
 							"desc": "スキルと指示文の置き場所と書き方。コレクション全体の監査もここ"
 						},
 						{
-							"name": "empirical-prompt-tuning",
-							"desc": "指示文をバイアス無しの実行者に回して、両面から測って改善する"
-						},
-						{
-							"name": "fix-ci",
-							"desc": "CI が赤いとき、gh でログを取って原因を追い、直す"
-						},
-						{
-							"name": "japanese-summary",
-							"desc": "セッションを日本語で要約する。残作業の引き継ぎも含む"
-						},
-						{
 							"name": "merge-main",
 							"desc": "main を今のブランチに取り込む"
 						},
 						{
-							"name": "missing-tools",
-							"desc": "コマンドが無いときに、入れずに動かす道を探す"
-						},
-						{
 							"name": "nushell",
 							"desc": "このリポジトリの既定スクリプト言語。新しいスクリプトを書くとき"
-						},
-						{
-							"name": "react-server-components",
-							"desc": "<code>'use client'</code> の位置を Next.js / React の文書に照らして監査"
-						},
-						{
-							"name": "tdd",
-							"desc": "execute-inspect-adjust と t-wada 流 Red-Green-Refactor。<b>テストランナーを実行時に検出する</b>ので、回す側はこちら"
 						},
 						{
 							"name": "typescript",
@@ -1947,6 +1919,31 @@
 							"name": "ask-gather",
 							"desc": "ask-matt とこのマシンの流れの違い。違いの大半が issue-harness だった",
 							"expand": "→ mattpocock-skills:ask-matt"
+						},
+						{
+							"name": "tdd",
+							"desc": "自作の Red-Green-Refactor。mattpocock の /implement と /implement-spec が素の名前 tdd で呼ぶため、同名の自作が先に当たり、上流の流れ（seam は ticket で合意、Refactor はレビューへ）が崩れていた",
+							"expand": "→ mattpocock-skills:tdd"
+						},
+						{
+							"name": "empirical-prompt-tuning・japanese-summary",
+							"desc": "60 日間で一度も起動されなかった",
+							"expand": "→ pstack:reflect / pstack:ketchup"
+						},
+						{
+							"name": "address-pr-review・fix-ci",
+							"desc": "60 日間で一度も起動されなかった。PR を緑にするまでの面倒見は pstack の Babysit が持つ",
+							"expand": "→ pstack:poteto-mode"
+						},
+						{
+							"name": "report-upstream-bug・react-server-components",
+							"desc": "60 日間で一度も起動されなかった。RSC を使うリポジトリも手元に無い",
+							"expand": "→ 削除"
+						},
+						{
+							"name": "missing-tools・nix-github-rate-limit",
+							"desc": "手順ではなく事実なので、スキルをやめて全エージェント共通の指示に移した",
+							"expand": "→ agents/shared/nix.md"
 						}
 					]
 				}

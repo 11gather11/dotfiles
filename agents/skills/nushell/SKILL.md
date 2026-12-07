@@ -47,5 +47,5 @@ boundary requires UTC.
   `version:`; see `.github/workflows/update-overlays.yaml`.
 - Standalone scripts live beside their consumer, e.g.
   `.claude/skills/toolbelt/generate.nu`.
-- `nu` and `nufmt` are not on the interactive PATH; use the `missing-tools`
-  skill.
+- `nu` and `nufmt` are not on the interactive PATH; run them through comma
+  (`, nu`).

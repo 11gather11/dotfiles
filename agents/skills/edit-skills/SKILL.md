@@ -33,7 +33,7 @@ This skill owns where things go and which rules they follow. How to word them
 ## Skills
 
 - The `name` (and directory) is the word the user would use: `commit`,
-  `web-fetch`, `fix-ci`, not `helper`. Lowercase and hyphens, at
+  `web-fetch`, `merge-main`, not `helper`. Lowercase and hyphens, at
   most 64 characters.
 - The `description` says what the skill does, then when to use it in the words
   the user types. For an action agents also take unasked (commit, open a PR,

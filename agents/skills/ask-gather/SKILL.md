@@ -47,10 +47,10 @@ you chose rather than mixing them.
 
 ## The user's policy
 
-- **Work code** never goes to Gemini or Grok, and gets no third-party bot on
-  its repository: review it locally with `review-loop`. Work still runs in
-  herdr-app until it moves to T3 Code.
-- **Personal code** may use any provider and bot.
+- **Any provider** may see work and personal code alike.
+- **Review** runs locally with `review-loop`, for both: work repositories
+  cannot take a GitHub bot, and personal ones are mostly private, where a bot
+  costs extra. Work still runs in herdr-app until it moves to T3 Code.
 - **Parallel work** goes to T3 Code children through `t3-delegate`, not to
   hand-run terminals; check a provider's quota with `t3-limits` first.
 - **Commits and PRs** go through the `commit` and `create-pr` skills.

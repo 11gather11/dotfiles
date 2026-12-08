@@ -8,10 +8,10 @@ description: Reviews a change with the other vendor's model in a loop until it a
 Adapted from [t3dotgg/tstack](https://github.com/t3dotgg/tstack) `sol-loop`
 (MIT, see `LICENSE`).
 
-A review by the model and harness that wrote the change catches little, so
-send it to the other vendor's model and loop until it approves. Make the most
-minimal changes that answer the reviewer. Watch for scope creep and push back
-when a finding is wrong.
+A review in the session that wrote the change catches little, and a model
+shares its own blind spots, so send it to the other vendor's model and loop
+until it approves. Make the most minimal changes that answer the reviewer.
+Watch for scope creep and push back when a finding is wrong.
 
 ## Reviewer
 

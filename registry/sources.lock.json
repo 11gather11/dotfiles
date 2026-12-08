@@ -19,6 +19,25 @@
 			},
 			"subdir": "skills"
 		},
+		"hyperframes": {
+			"filter": {
+				"maxDepth": null,
+				"nameRegex": null
+			},
+			"idPrefix": null,
+			"pin": {
+				"at": null,
+				"branch": "main",
+				"owner": "heygen-com",
+				"preReleases": false,
+				"releasePrefix": null,
+				"repo": "hyperframes",
+				"submodules": false,
+				"type": "github",
+				"versionUpperBound": null
+			},
+			"subdir": "skills"
+		},
 		"mattpocock": {
 			"filter": {
 				"maxDepth": null,
@@ -62,42 +81,55 @@
 		"pins": {
 			"agent-browser": {
 				"branch": "main",
-				"hash": "sha256-m8MwxIvNzRJXWEXWDARc4gzTxgvnjk3wqd6zYxNNntQ=",
+				"hash": "sha256-P8g9Na8Cg1YIrxUFBgsL5GmxbnX8JZKM8wm6jl8e68I=",
 				"repository": {
 					"owner": "vercel-labs",
 					"repo": "agent-browser",
 					"type": "GitHub"
 				},
-				"revision": "72471a630e5bf22cdadcd496ec1869119e81e030",
+				"revision": "5e837c34b155d745e8d21b3e16726b53feded2b9",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/vercel-labs/agent-browser/archive/72471a630e5bf22cdadcd496ec1869119e81e030.tar.gz"
+				"url": "https://github.com/vercel-labs/agent-browser/archive/5e837c34b155d745e8d21b3e16726b53feded2b9.tar.gz"
+			},
+			"hyperframes": {
+				"branch": "main",
+				"hash": "sha256-K6CQ6Osqw2ldkvKKKDXXz7GREOG5cwvdeOgkBCuiG4A=",
+				"repository": {
+					"owner": "heygen-com",
+					"repo": "hyperframes",
+					"type": "GitHub"
+				},
+				"revision": "ca7744fd14c3d2ac246f9ddfa6e3e2c6af0df9ef",
+				"submodules": false,
+				"type": "Git",
+				"url": "https://github.com/heygen-com/hyperframes/archive/ca7744fd14c3d2ac246f9ddfa6e3e2c6af0df9ef.tar.gz"
 			},
 			"mattpocock": {
 				"branch": "main",
-				"hash": "sha256-FU/CPeAqkPG/uxgr5whV8KHBMIDeGlNlvnt8bJm4dt4=",
+				"hash": "sha256-s94/7q35fb6EYrElqOZpOhc2SgxzG1WYgCCIiya75yM=",
 				"repository": {
 					"owner": "mattpocock",
 					"repo": "skills",
 					"type": "GitHub"
 				},
-				"revision": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+				"revision": "9169c92c5e536f285f006f878095963b4afc675e",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/mattpocock/skills/archive/b2fb44151ea2afdfc7a15b5928eff495285e2dc4.tar.gz"
+				"url": "https://github.com/mattpocock/skills/archive/9169c92c5e536f285f006f878095963b4afc675e.tar.gz"
 			},
 			"pstack": {
 				"branch": "main",
-				"hash": "sha256-CZw9P9orLK/NmGcsWqzWPHIZMPUzGUshEBZindM4z5Q=",
+				"hash": "sha256-++V3ra4fkk8G9VwzqubRKvpZW/OGhr5mEDu4hLZ7ASc=",
 				"repository": {
 					"owner": "cursor",
 					"repo": "plugins",
 					"type": "GitHub"
 				},
-				"revision": "e47f6af1606775691aa53350127c70f156b16fd4",
+				"revision": "ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/cursor/plugins/archive/e47f6af1606775691aa53350127c70f156b16fd4.tar.gz"
+				"url": "https://github.com/cursor/plugins/archive/ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8.tar.gz"
 			}
 		},
 		"version": 8

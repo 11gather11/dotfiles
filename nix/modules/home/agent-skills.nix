@@ -66,7 +66,12 @@ in
                 ]
                 original;
           };
-      };
+      }
+      # HyperFrames' video skills: the four in use, not the whole set.
+      // lib.genAttrs [ "hyperframes" "hyperframes-cli" "hyperframes-registry" "media-use" ] (name: {
+        from = "hyperframes";
+        path = name;
+      });
     };
 
     # Deploy to standard skills directories

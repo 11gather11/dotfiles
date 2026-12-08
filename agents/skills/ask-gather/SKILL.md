@@ -12,7 +12,7 @@ The maps belong to their authors. Read both before answering, and the SKILL.md
 of any skill before saying what it does:
 
 - `~/.config/claude/skills/mattpocock-skills/skills/engineering/ask-matt/SKILL.md`
-- `~/.config/claude/skills/pstack/skills/poteto-help/SKILL.md`
+- `~/.config/claude/skills/t3-pstack/skills/poteto-help/SKILL.md`
 
 This page holds only what those maps cannot know: the user's own policy and
 this machine.
@@ -24,7 +24,7 @@ this machine.
   a `verify-*` skill, CI.
 - Whether Matt's setup has run (`docs/agents/`, an `## Agent skills` section in
   CLAUDE.md or AGENTS.md, `GLOSSARY.md`) and whether pstack's has
-  (`~/.config/claude/rules/pstack-models.md`).
+  (`~/.config/t3-pstack/models.md`).
 - Inside T3 Code or not: `T3CODE_THREAD_ID` is set inside.
 
 ## Choose
@@ -35,9 +35,9 @@ result. The user's leaning, from building on both, is:
 - The idea or scope is still fuzzy, or the work spans sessions: Matt's main
   flow, from `/mattpocock-skills:grill-with-docs`.
 - The goal is clear and a check can pass or fail — a bug, performance, a PR to
-  get green and land, a diff to break with other models: `/pstack:poteto-mode`.
+  get green and land, a diff to break with other models: `/t3-pstack:poteto-mode`.
 - No way to prove a change exists yet: say so first. Creating one
-  (`/pstack:create-verification-skill`, or tests through
+  (`/t3-pstack:create-verification-skill`, or tests through
   `/mattpocock-skills:tdd`) comes before the feature.
 - One small, known step: the single skill, without a flow.
 
@@ -52,8 +52,8 @@ you chose rather than mixing them.
 - **Parallel work** goes to T3 Code children through `t3-delegate`, not to
   hand-run terminals; check a provider's quota with `t3-limits` first.
 - **Commits and PRs** go through the `commit` and `create-pr` skills.
-- pstack is written for Cursor: steps needing a Cursor-only feature are
-  skipped, per its Claude Code adapter.
+- pstack here is t3-pstack, which runs only inside T3 Code. Outside it,
+  say so instead of recommending a pstack skill.
 
 ## Answer
 

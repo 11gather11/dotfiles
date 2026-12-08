@@ -2,7 +2,7 @@
 # https://github.com/Kyure-A/agent-skills-nix
 #
 # Skills are deployed to ~/.agents (standard location, which Codex reads) and
-# ~/.config/claude/skills. mattpocock/skills and pstack are the exceptions:
+# ~/.config/claude/skills. mattpocock/skills and t3-pstack are the exceptions:
 # Claude Code loads each whole as a plugin, and Codex does not get them.
 {
   pkgs,
@@ -22,6 +22,27 @@ let
     manifestsDir = ../../../registry/sources;
     lockFile = ../../../registry/sources.lock.json;
   };
+
+  t3PstackPlugin = "${registrySources."t3-pstack".path}/plugins/pstack";
+  # agy reads a plugin's hooks from hooks.json at its root, which the plugin
+  # ships in Devin's form; t3-pstack's installer writes this one into each
+  # agy copy instead (tools/install/antigravity.mjs).
+  t3PstackAgy = pkgs.runCommand "t3-pstack-antigravity" { } ''
+    cp -r ${t3PstackPlugin} $out
+    chmod -R u+w $out
+    cat > $out/hooks.json <<'JSON'
+    {
+      "t3-pstack": {
+        "SessionStart": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/session-start.sh antigravity"
+          }
+        ]
+      }
+    }
+    JSON
+  '';
 in
 {
   programs.agent-skills = {
@@ -91,35 +112,39 @@ in
 
   # mattpocock/skills as the Claude Code plugin it ships as, not as skills
   # picked one by one. A plugin's skills are namespaced — /mattpocock-skills:tdd,
-  # /mattpocock-skills:code-review — so they sit beside pstack's tdd and the
+  # /mattpocock-skills:code-review — so they sit beside t3-pstack's tdd and the
   # built-in /code-review instead of fighting them for the name, and all of them
   # come, which the ask-matt router assumes. Claude Code loads a plugin
   # directory placed under skills/. The repository is the one the registry pins,
   # so skills-sources-lock still moves it.
   xdg.configFile."claude/skills/mattpocock-skills".source = registrySources.mattpocock.path;
 
-  # The same skills for Codex and agy, which have no plugins and read
-  # ~/.agents/skills. Claude Code does not read that directory, so it keeps
-  # the plugin alone. The set is the one the plugin manifest ships, not every
-  # folder in the repository, which also holds unfinished ones.
+  # t3-pstack: poteto's pstack with its Cursor mechanics rewritten for T3
+  # Code, so its subagents, panels and PR watches run as T3 child threads on
+  # any provider, and reviews can go to another vendor's model. It runs only
+  # inside T3 Code. Claude Code loads it as a plugin directory, like the one
+  # above, as /t3-pstack:<name>.
+  xdg.configFile."claude/skills/t3-pstack".source = t3PstackPlugin;
+
   home.file =
     let
-      root = registrySources.mattpocock.path;
-      manifest = builtins.fromJSON (builtins.readFile "${root}/.claude-plugin/plugin.json");
+      mattRoot = registrySources.mattpocock.path;
+      mattManifest = builtins.fromJSON (builtins.readFile "${mattRoot}/.claude-plugin/plugin.json");
     in
+    # Matt's skills for Codex and agy, which have no plugins and read
+    # ~/.agents/skills. Claude Code does not read that directory, so it keeps
+    # the plugin alone. The set is the one the plugin manifest ships, not every
+    # folder in the repository, which also holds unfinished ones.
     lib.listToAttrs (
       map (skill: {
         name = ".agents/skills/${baseNameOf skill}";
-        value.source = "${root}/${skill}";
-      }) manifest.skills
-    );
-
-  # pstack the same way, for the work where it goes deeper than mattpocock:
-  # performance (perf-issue, hillclimb, benchmark-checklist) and hard bugs,
-  # through /pstack:poteto-mode. Most of its skills are user-invoked, so they
-  # stay out of the way until called. The Claude Code plugin is the tree its
-  # repository generates under harness/, not pstack/ itself, which is the
-  # Cursor plugin.
-  xdg.configFile."claude/skills/pstack".source =
-    "${registrySources.pstack.path}/harness/pstack/claude-code";
+        value.source = "${mattRoot}/${skill}";
+      }) mattManifest.skills
+    )
+    // {
+      # T3 Code starts agy with a profile of its own, named by the SHA-256 of
+      # the instance ID, and agy finds plugins only under that profile.
+      ".t3/userdata/providers/antigravity/${builtins.hashString "sha256" "antigravity"}/config/plugins/t3-pstack".source =
+        t3PstackAgy;
+    };
 }

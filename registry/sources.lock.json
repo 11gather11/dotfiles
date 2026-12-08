@@ -57,24 +57,24 @@
 			},
 			"subdir": "skills"
 		},
-		"pstack": {
+		"t3-pstack": {
 			"filter": {
 				"maxDepth": null,
 				"nameRegex": null
 			},
-			"idPrefix": "pstack",
+			"idPrefix": "t3-pstack",
 			"pin": {
 				"at": null,
 				"branch": "main",
-				"owner": "cursor",
+				"owner": "chhoumann",
 				"preReleases": false,
 				"releasePrefix": null,
-				"repo": "plugins",
+				"repo": "t3-pstack",
 				"submodules": false,
 				"type": "github",
 				"versionUpperBound": null
 			},
-			"subdir": "harness/pstack/claude-code/skills"
+			"subdir": "plugins/pstack/skills"
 		}
 	},
 	"npins": {
@@ -118,18 +118,18 @@
 				"type": "Git",
 				"url": "https://github.com/mattpocock/skills/archive/9169c92c5e536f285f006f878095963b4afc675e.tar.gz"
 			},
-			"pstack": {
+			"t3-pstack": {
 				"branch": "main",
-				"hash": "sha256-++V3ra4fkk8G9VwzqubRKvpZW/OGhr5mEDu4hLZ7ASc=",
+				"hash": "sha256-Y9jpNz6QQmHYJbxMtxrNegU5rNaCNJ/nbSI39Tq1Zas=",
 				"repository": {
-					"owner": "cursor",
-					"repo": "plugins",
+					"owner": "chhoumann",
+					"repo": "t3-pstack",
 					"type": "GitHub"
 				},
-				"revision": "ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8",
+				"revision": "049a19ea382e5709036553407e18d9c74a41da06",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/cursor/plugins/archive/ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8.tar.gz"
+				"url": "https://github.com/chhoumann/t3-pstack/archive/049a19ea382e5709036553407e18d9c74a41da06.tar.gz"
 			}
 		},
 		"version": 8

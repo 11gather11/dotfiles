@@ -53,11 +53,16 @@ let
   mergeConfig = helpers.mergeConfig pkgs;
 in
 {
-  # Google's Antigravity agent in the terminal, as `agy`. From llm-agents
-  # rather than nixpkgs, which carries the same CLI several releases behind.
-  home.packages = [ pkgs.llm-agents.antigravity-cli ];
+  home = {
+    # Google's Antigravity agent in the terminal, as `agy`. From llm-agents
+    # rather than nixpkgs, which carries the same CLI several releases behind.
+    packages = [ pkgs.llm-agents.antigravity-cli ];
 
-  home.activation.writeAgySettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    $DRY_RUN_CMD ${mergeConfig} ${lib.escapeShellArg agySettings} ${jsonFormat.generate "agy-settings.json" settings}
-  '';
+    # agy reads AGENTS.md only in the project; its user-level file is GEMINI.md.
+    file.".gemini/GEMINI.md".text = helpers.globalInstructions [ ];
+
+    activation.writeAgySettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      $DRY_RUN_CMD ${mergeConfig} ${lib.escapeShellArg agySettings} ${jsonFormat.generate "agy-settings.json" settings}
+    '';
+  };
 }

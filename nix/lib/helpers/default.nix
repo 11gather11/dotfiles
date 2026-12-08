@@ -6,6 +6,9 @@
   # Colour scheme names, one spelling per tool
   theme = import ./theme.nix { inherit lib; };
 
+  # agents/AGENTS.md with its imports inlined, plus per-agent text
+  globalInstructions = import ./global-instructions.nix { inherit lib; };
+
   # User configuration (requires config to be passed)
   mkUser = config: import ./user.nix { inherit config; };
 

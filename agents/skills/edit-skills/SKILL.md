@@ -23,8 +23,8 @@ This skill owns where things go and which rules they follow. How to word them
   `helper`).
 - The `description` says what the skill does, then when to use it in the words
   the user types. For an action agents also take unasked (commit, open a PR),
-  name the action itself: `Use before any commit, whether the user asks to
-commit or the task calls for one.`
+  name the action itself: "Use before any commit, whether the user asks to
+  commit or the task calls for one."
 - Add a skill only for repeated work that needs specialised steps or local
   facts; otherwise extend an existing one. Delete one that no longer earns its
   trigger.

@@ -53,102 +53,102 @@ marker_dir="${XDG_STATE_HOME:-$HOME/.local/state}/claude-codex-review"
 # Prints the commit a ref names inside a directory, or nothing. Callers treat
 # nothing as "no review".
 commit_of() {
-  git -C "$1" rev-parse --verify -q "$2^{commit}" 2>/dev/null
+	git -C "$1" rev-parse --verify -q "$2^{commit}" 2>/dev/null
 }
 
 # Whether the commit was reviewed by someone other than the author. A record
 # holds its reviewer's name; an empty one predates that and was Codex's.
 reviewed_by_other() {
-  local file="$marker_dir/$1" by
-  [ -f "$file" ] || return 1
-  by=$(head -n 1 "$file")
-  [ "${by:-codex}" != "$author" ]
+	local file="$marker_dir/$1" by
+	[ -f "$file" ] || return 1
+	by=$(head -n 1 "$file")
+	[ "${by:-codex}" != "$author" ]
 }
 
 # The nearest agent among this process's ancestors: claude, codex, other (an
 # agent of another vendor), or nothing when a person ran gh.
 caller_agent() {
-  local pid=$PPID name
-  while [ "${pid:-0}" -gt 1 ]; do
-    name=$(ps -o comm= -p "$pid" 2>/dev/null) || return
-    case "${name##*/}" in
-    claude) echo claude && return ;;
-    codex) echo codex && return ;;
-    grok | agy | antigravity | gemini | cursor-agent | opencode | kiro-cli | pi) echo other && return ;;
-    esac
-    pid=$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')
-  done
+	local pid=$PPID name
+	while [ "${pid:-0}" -gt 1 ]; do
+		name=$(ps -o comm= -p "$pid" 2>/dev/null) || return
+		case "${name##*/}" in
+		claude) echo claude && return ;;
+		codex) echo codex && return ;;
+		grok | agy | antigravity | gemini | cursor-agent | opencode | kiro-cli | pi) echo other && return ;;
+		esac
+		pid=$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')
+	done
 }
 
 case "$mode" in
 run)
-  shift
-  by=codex
-  if [ "${1:-}" = "--by" ]; then
-    by=${2:-}
-    shift 2
-  fi
-  [ "${1:-}" = "--" ] && shift
-  case "$by" in
-  codex | claude) ;;
-  *)
-    echo "review-run: --by is codex or claude, not '$by'" >&2
-    exit 64
-    ;;
-  esac
+	shift
+	by=codex
+	if [ "${1:-}" = "--by" ]; then
+		by=${2:-}
+		shift 2
+	fi
+	[ "${1:-}" = "--" ] && shift
+	case "$by" in
+	codex | claude) ;;
+	*)
+		echo "review-run: --by is codex or claude, not '$by'" >&2
+		exit 64
+		;;
+	esac
 
-  # Decide what this review covers before it runs: commits added while it runs
-  # were not part of what it read.
-  covered=""
-  prev=""
-  for arg in "$@"; do
-    case "$prev" in
-    --commit) covered=$(commit_of . "$arg") ;;
-    --base) covered=$(commit_of . HEAD) ;;
-    esac
-    case "$arg" in
-    --commit=*) covered=$(commit_of . "${arg#--commit=}") ;;
-    --base=*) covered=$(commit_of . HEAD) ;;
-    esac
-    prev=$arg
-  done
+	# Decide what this review covers before it runs: commits added while it runs
+	# were not part of what it read.
+	covered=""
+	prev=""
+	for arg in "$@"; do
+		case "$prev" in
+		--commit) covered=$(commit_of . "$arg") ;;
+		--base) covered=$(commit_of . HEAD) ;;
+		esac
+		case "$arg" in
+		--commit=*) covered=$(commit_of . "${arg#--commit=}") ;;
+		--base=*) covered=$(commit_of . HEAD) ;;
+		esac
+		prev=$arg
+	done
 
-  # A reviewer's shell would otherwise enter the project's dev environment
-  # (zsh/zshenv), whose shellHook may install dependencies into the worktree.
-  export SKIP_DIRENV=1
+	# A reviewer's shell would otherwise enter the project's dev environment
+	# (zsh/zshenv), whose shellHook may install dependencies into the worktree.
+	export SKIP_DIRENV=1
 
-  # What the reviewer is told, built from the flags, so both vendors and every
-  # round of review-loop get the same brief. The scope is spelled as
-  # `codex exec review` took it, which the skills type.
-  # The brief is review-loop's rather than Codex's built-in review prompt: it
-  # asks for a verdict and graded findings, and later rounds carry the ledger.
-  what="the uncommitted changes: git diff HEAD, and git status --short for untracked files"
-  intent=""
-  ledger=""
-  focus=""
-  model=()
-  while [ $# -gt 0 ]; do
-    case "$1" in
-    --base) what="the changes on this branch: git diff ${2:-}...HEAD and git log ${2:-}..HEAD" && shift ;;
-    --base=*) what="the changes on this branch: git diff ${1#--base=}...HEAD and git log ${1#--base=}..HEAD" ;;
-    --commit) what="the commit ${2:-}: git show ${2:-}" && shift ;;
-    --commit=*) what="the commit ${1#--commit=}: git show ${1#--commit=}" ;;
-    --uncommitted) ;;
-    --intent) intent=${2:-} && shift ;;
-    --ledger)
-      ledger=$(cat "${2:-}") || exit 66
-      shift
-      ;;
-    -m | --model) model=(--model "${2:-}") && shift ;;
-    -*)
-      echo "review-run: unknown flag '$1'" >&2
-      exit 64
-      ;;
-    *) focus=$1 ;;
-    esac
-    shift
-  done
-  brief="Review only. Do not edit, commit, push, comment on pull requests, or start subagents.
+	# What the reviewer is told, built from the flags, so both vendors and every
+	# round of review-loop get the same brief. The scope is spelled as
+	# `codex exec review` took it, which the skills type.
+	# The brief is review-loop's rather than Codex's built-in review prompt: it
+	# asks for a verdict and graded findings, and later rounds carry the ledger.
+	what="the uncommitted changes: git diff HEAD, and git status --short for untracked files"
+	intent=""
+	ledger=""
+	focus=""
+	model=()
+	while [ $# -gt 0 ]; do
+		case "$1" in
+		--base) what="the changes on this branch: git diff ${2:-}...HEAD and git log ${2:-}..HEAD" && shift ;;
+		--base=*) what="the changes on this branch: git diff ${1#--base=}...HEAD and git log ${1#--base=}..HEAD" ;;
+		--commit) what="the commit ${2:-}: git show ${2:-}" && shift ;;
+		--commit=*) what="the commit ${1#--commit=}: git show ${1#--commit=}" ;;
+		--uncommitted) ;;
+		--intent) intent=${2:-} && shift ;;
+		--ledger)
+			ledger=$(cat "${2:-}") || exit 66
+			shift
+			;;
+		-m | --model) model=(--model "${2:-}") && shift ;;
+		-*)
+			echo "review-run: unknown flag '$1'" >&2
+			exit 64
+			;;
+		*) focus=$1 ;;
+		esac
+		shift
+	done
+	brief="Review only. Do not edit, commit, push, comment on pull requests, or start subagents.
 Repository: $PWD
 Review: $what
 Intent: ${intent:-not given; take it from the commits}
@@ -165,86 +165,86 @@ Reply in this form, keeping each finding's id from round to round:
 VERDICT: APPROVE or CHANGES
 S1 [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>"
 
-  if [ "$by" = codex ]; then
-    # Closed stdin: run in the background, codex otherwise waits for more input
-    # on a stdin nobody will close, and never starts.
-    # Read-only, as Claude's review below is: Codex's default sandbox may write
-    # the worktree, and a login shell's direnv hook then reinstalls
-    # dependencies without network, leaving node_modules emptied.
-    codex exec --sandbox read-only "${model[@]}" "$brief" </dev/null
-    status=$?
-  else
-    # --allowedTools only spares the listed tools a prompt, and the settings'
-    # auto mode would let any other through, so --tools narrows what exists and
-    # manual mode refuses whatever the list does not name.
-    claude -p "$brief" "${model[@]}" \
-      --tools Read Grep Glob Bash --permission-mode manual \
-      --allowedTools "Read" "Grep" "Glob" "Bash(git diff:*)" "Bash(git log:*)" "Bash(git show:*)" "Bash(git status:*)" </dev/null
-    status=$?
-  fi
+	if [ "$by" = codex ]; then
+		# Closed stdin: run in the background, codex otherwise waits for more input
+		# on a stdin nobody will close, and never starts.
+		# Read-only, as Claude's review below is: Codex's default sandbox may write
+		# the worktree, and a login shell's direnv hook then reinstalls
+		# dependencies without network, leaving node_modules emptied.
+		codex exec --sandbox read-only "${model[@]}" "$brief" </dev/null
+		status=$?
+	else
+		# --allowedTools only spares the listed tools a prompt, and the settings'
+		# auto mode would let any other through, so --tools narrows what exists and
+		# manual mode refuses whatever the list does not name.
+		claude -p "$brief" "${model[@]}" \
+			--tools Read Grep Glob Bash --permission-mode manual \
+			--allowedTools "Read" "Grep" "Glob" "Bash(git diff:*)" "Bash(git log:*)" "Bash(git show:*)" "Bash(git status:*)" </dev/null
+		status=$?
+	fi
 
-  if [ "$status" -ne 0 ]; then
-    exit "$status"
-  fi
-  if [ -z "$covered" ]; then
-    # --uncommitted and a free-form prompt cover no commit a PR could be opened
-    # from, so they are not a review of one.
-    echo "$by-review-run: this scope covers no commit, so it does not open the PR gate. Use --base <branch> or --commit <sha>." >&2
-    exit 0
-  fi
-  if mkdir -p "$marker_dir" && printf '%s\n' "$by" >"$marker_dir/$covered"; then
-    echo "$by-review-run: recorded a review of $covered" >&2
-  fi
-  # A marker older than this belongs to a tree nobody is still opening a PR for,
-  # and the directory otherwise grows one file per reviewed commit.
-  find "$marker_dir" -type f -mtime +30 -delete 2>/dev/null || true
-  exit 0
-  ;;
+	if [ "$status" -ne 0 ]; then
+		exit "$status"
+	fi
+	if [ -z "$covered" ]; then
+		# --uncommitted and a free-form prompt cover no commit a PR could be opened
+		# from, so they are not a review of one.
+		echo "$by-review-run: this scope covers no commit, so it does not open the PR gate. Use --base <branch> or --commit <sha>." >&2
+		exit 0
+	fi
+	if mkdir -p "$marker_dir" && printf '%s\n' "$by" >"$marker_dir/$covered"; then
+		echo "$by-review-run: recorded a review of $covered" >&2
+	fi
+	# A marker older than this belongs to a tree nobody is still opening a PR for,
+	# and the directory otherwise grows one file per reviewed commit.
+	find "$marker_dir" -type f -mtime +30 -delete 2>/dev/null || true
+	exit 0
+	;;
 
 pr)
-  shift
-  author=""
-  if [ "${1:-}" = "--author" ]; then
-    author=${2:-}
-    shift 2
-  fi
-  [ "${1:-}" = "--" ] && shift
+	shift
+	author=""
+	if [ "${1:-}" = "--author" ]; then
+		author=${2:-}
+		shift 2
+	fi
+	[ "${1:-}" = "--" ] && shift
 
-  # The first two words that are not flags name the command. -R/--repo is the
-  # one global flag that takes a value.
-  words=()
-  ref=HEAD
-  while [ $# -gt 0 ]; do
-    case "$1" in
-    -R | --repo) shift ;;
-    -H | --head) [ ${#words[@]} -ge 2 ] && ref=${2:-HEAD} && shift ;;
-    --head=*) ref=${1#--head=} ;;
-    -*) ;;
-    *) words+=("$1") ;;
-    esac
-    shift
-  done
-  [ "${words[0]:-}" = pr ] || exit 0
-  case "${words[1]:-}" in create | new) ;; *) exit 0 ;; esac
+	# The first two words that are not flags name the command. -R/--repo is the
+	# one global flag that takes a value.
+	words=()
+	ref=HEAD
+	while [ $# -gt 0 ]; do
+		case "$1" in
+		-R | --repo) shift ;;
+		-H | --head) [ ${#words[@]} -ge 2 ] && ref=${2:-HEAD} && shift ;;
+		--head=*) ref=${1#--head=} ;;
+		-*) ;;
+		*) words+=("$1") ;;
+		esac
+		shift
+	done
+	[ "${words[0]:-}" = pr ] || exit 0
+	case "${words[1]:-}" in create | new) ;; *) exit 0 ;; esac
 
-  [ -n "$author" ] || author=$(caller_agent)
-  case "$author" in "" | none) exit 0 ;; esac
+	[ -n "$author" ] || author=$(caller_agent)
+	case "$author" in "" | none) exit 0 ;; esac
 
-  sha=$(commit_of . "$ref")
-  [ -n "$sha" ] || sha=$(commit_of . "origin/$ref")
-  [ -n "$sha" ] && reviewed_by_other "$sha" && exit 0
+	sha=$(commit_of . "$ref")
+	[ -n "$sha" ] || sha=$(commit_of . "origin/$ref")
+	[ -n "$sha" ] && reviewed_by_other "$sha" && exit 0
 
-  # Nothing is consumed on the way through: while the commit stays put the
-  # review still covers the tree, and a second PR off it is as reviewed as the
-  # first.
-  case "$author" in
-  claude) need="codex-review-run (Codex reviews what Claude wrote)" ;;
-  codex) need="claude-review-run (Claude reviews what Codex wrote)" ;;
-  *) need="codex-review-run or claude-review-run" ;;
-  esac
-  echo "BLOCKED: No completed review by another vendor's model covers the commit this PR would be opened from. Run $need with --base <branch> (or --commit <sha>) in this checkout and let it finish, then open the PR from here." >&2
-  exit 2
-  ;;
+	# Nothing is consumed on the way through: while the commit stays put the
+	# review still covers the tree, and a second PR off it is as reviewed as the
+	# first.
+	case "$author" in
+	claude) need="codex-review-run (Codex reviews what Claude wrote)" ;;
+	codex) need="claude-review-run (Claude reviews what Codex wrote)" ;;
+	*) need="codex-review-run or claude-review-run" ;;
+	esac
+	echo "BLOCKED: No completed review by another vendor's model covers the commit this PR would be opened from. Run $need with --base <branch> (or --commit <sha>) in this checkout and let it finish, then open the PR from here." >&2
+	exit 2
+	;;
 esac
 
 exit 0

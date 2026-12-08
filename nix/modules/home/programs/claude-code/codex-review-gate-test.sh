@@ -34,44 +34,44 @@ failures=0
 # committing the same empty tree with the same author and message land on the
 # same SHA, and the cross-repository case would then pass for the wrong reason.
 mkrepo() {
-  git -C "$work" init -q "$1"
-  echo "$1" >"$work/$1/marker"
-  git -C "$work/$1" add marker
-  git -C "$work/$1" -c user.email=t@example -c user.name=t commit -q -m "init $1"
+	git -C "$work" init -q "$1"
+	echo "$1" >"$work/$1/marker"
+	git -C "$work/$1" add marker
+	git -C "$work/$1" -c user.email=t@example -c user.name=t commit -q -m "init $1"
 }
 
 commit() {
-  echo "$2" >>"$work/$1/marker"
-  git -C "$work/$1" add marker
-  git -C "$work/$1" -c user.email=t@example -c user.name=t commit -q -m "$2"
+	echo "$2" >>"$work/$1/marker"
+	git -C "$work/$1" add marker
+	git -C "$work/$1" -c user.email=t@example -c user.name=t commit -q -m "$2"
 }
 
 # Runs a review in a directory, the way codex-review-run does.
 review() {
-  local dir=$1
-  shift
-  (cd "$dir" && PATH="$fakebin:$PATH" bash "$gate" run "$@" >/dev/null 2>&1)
+	local dir=$1
+	shift
+	(cd "$dir" && PATH="$fakebin:$PATH" bash "$gate" run "$@" >/dev/null 2>&1)
 }
 
 # Runs the gate as the gh wrapper does, from a directory, for the gh
 # arguments given (`pr create --fill` by default) as `author` (claude by
 # default). Echoes the exit status so a blocked call does not abort the run.
 check() {
-  local dir=$1 author=${2:-claude}
-  shift 2 2>/dev/null || shift
-  [ $# -gt 0 ] || set -- pr create --fill
-  (cd "$dir" 2>/dev/null && bash "$gate" pr --author "$author" -- "$@" >/dev/null 2>&1)
-  echo $?
+	local dir=$1 author=${2:-claude}
+	shift 2 2>/dev/null || shift
+	[ $# -gt 0 ] || set -- pr create --fill
+	(cd "$dir" 2>/dev/null && bash "$gate" pr --author "$author" -- "$@" >/dev/null 2>&1)
+	echo $?
 }
 
 expect() {
-  local label=$1 want=$2 got=$3
-  if [ "$want" = "$got" ]; then
-    echo "ok    $label"
-  else
-    echo "FAIL  $label (want exit $want, got $got)"
-    failures=$((failures + 1))
-  fi
+	local label=$1 want=$2 got=$3
+	if [ "$want" = "$got" ]; then
+		echo "ok    $label"
+	else
+		echo "FAIL  $label (want exit $want, got $got)"
+		failures=$((failures + 1))
+	fi
 }
 
 mkrepo repo_a
@@ -143,12 +143,12 @@ expect "an unknown reviewer is refused" 64 "$?"
 # intent and the ledger of earlier rounds have to reach it in the brief.
 printf 'S1 fixed: guard added\n' >"$work/ledger"
 for by in codex claude; do
-  FAKE_ARGS="$work/args" review "$work/repo_d" --by "$by" --base main --intent "fix the parser" --ledger "$work/ledger"
-  grep -q 'git diff main...HEAD' "$work/args" &&
-    grep -q '^Intent: fix the parser$' "$work/args" &&
-    grep -q '^S1 fixed: guard added$' "$work/args" &&
-    grep -q '^VERDICT: APPROVE or CHANGES$' "$work/args"
-  expect "the $by brief carries the scope, intent, ledger and reply form" 0 "$?"
+	FAKE_ARGS="$work/args" review "$work/repo_d" --by "$by" --base main --intent "fix the parser" --ledger "$work/ledger"
+	grep -q 'git diff main...HEAD' "$work/args" &&
+		grep -q '^Intent: fix the parser$' "$work/args" &&
+		grep -q '^S1 fixed: guard added$' "$work/args" &&
+		grep -q '^VERDICT: APPROVE or CHANGES$' "$work/args"
+	expect "the $by brief carries the scope, intent, ledger and reply form" 0 "$?"
 done
 
 (cd "$work/repo_d" && PATH="$fakebin:$PATH" bash "$gate" run --by codex --base main --ledger "$work/missing" >/dev/null 2>&1)
@@ -167,7 +167,7 @@ expect "a review of the main checkout does not open a PR from the worktree" 2 "$
 review "$work/repo_b_wt" --base main
 expect "a review of the worktree opens a PR from the worktree" 0 "$(check "$work/repo_b_wt")"
 expect "--head names the branch whose commit is checked" 0 \
-  "$(check "$work/repo_b" claude pr create --head feature --fill)"
+	"$(check "$work/repo_b" claude pr create --head feature --fill)"
 expect "--head= names it too" 0 "$(check "$work/repo_b" claude pr create --head=feature --fill)"
 expect "-R before the command does not hide it" 2 "$(check "$work/plain" claude -R x/y pr create --fill)"
 expect "gh pr new is gh pr create" 2 "$(check "$work/plain" claude pr new --fill)"
@@ -202,15 +202,15 @@ expect "a gate with its refusal removed stops refusing" 0 "$?"
 lenient="$work/lenient-gate"
 sed 's/reviewed_by_other "\$sha" \&\& exit 0/exit 0/' "$gate" >"$lenient"
 if cmp -s "$gate" "$lenient"; then
-  expect "the lenient mutation was applied" changed unchanged
+	expect "the lenient mutation was applied" changed unchanged
 fi
 (cd "$work/repo_c" && bash "$lenient" pr --author codex -- pr create >/dev/null 2>&1)
 expect "a gate that ignores missing reviews stops refusing unreviewed commits" 0 "$?"
 
 echo
 if [ "$failures" -eq 0 ]; then
-  echo "all passed"
+	echo "all passed"
 else
-  echo "$failures failed"
-  exit 1
+	echo "$failures failed"
+	exit 1
 fi

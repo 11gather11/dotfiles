@@ -34,9 +34,9 @@ head -c 20000 -- "$file" | grep -qP '[\x{3040}-\x{30ff}]' || exit 0
 # bullet is a house style in several ADRs here, while a forbidden phrase —
 # `深掘りする` and its relatives — is the kind that reads as machine-written.
 findings=$(suiko lint --genre tech --fail-on warn -- "$file" 2>&1) || {
-  printf 'suiko が %s の日本語に指摘を出した。直すか、意図した文体として残すかを判断する。\n\n%s\n' \
-    "$file" "$findings" >&2
-  exit 2
+	printf 'suiko が %s の日本語に指摘を出した。直すか、意図した文体として残すかを判断する。\n\n%s\n' \
+		"$file" "$findings" >&2
+	exit 2
 }
 
 exit 0

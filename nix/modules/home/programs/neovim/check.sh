@@ -15,8 +15,8 @@ LAZY_LOCK="$NVIM_DOTFILES_DIR/lazy-lock.json"
 LAZY_LOCK_TIMESTAMP="$LAZY_DIR/.lazy-lock-timestamp"
 
 if [[ ! -f $LAZY_LOCK ]]; then
-  echo "No lazy-lock.json at $LAZY_LOCK, nothing to do."
-  exit 0
+	echo "No lazy-lock.json at $LAZY_LOCK, nothing to do."
+	exit 0
 fi
 
 # Point Neovim at the checkout rather than at ~/.config/nvim. On this machine
@@ -31,9 +31,9 @@ echo "📦 Running Lazy! $ACTION..."
 # rewritten with the old revisions, undoing the update that was just pulled.
 # A restore must never change the lock, so keep a copy to put back.
 if [[ $ACTION == restore ]]; then
-  LOCK_BEFORE="$(mktemp)"
-  trap 'rm -f "$LOCK_BEFORE"' EXIT
-  cp "$LAZY_LOCK" "$LOCK_BEFORE"
+	LOCK_BEFORE="$(mktemp)"
+	trap 'rm -f "$LOCK_BEFORE"' EXIT
+	cp "$LAZY_LOCK" "$LOCK_BEFORE"
 fi
 
 "$NVIM_BIN" --headless "+Lazy! $ACTION" +qa
@@ -45,15 +45,15 @@ fi
 # `cq` is the headless way to exit non-zero. Warnings the config prints on the
 # way (nvim-treesitter has no CLI in CI, say) leave this assertion alone.
 "$NVIM_BIN" --headless \
-  -c 'lua local ok, lazy = pcall(require, "lazy"); if not ok or #lazy.plugins() == 0 then vim.cmd("cq") end' \
-  -c 'qa'
+	-c 'lua local ok, lazy = pcall(require, "lazy"); if not ok or #lazy.plugins() == 0 then vim.cmd("cq") end' \
+	-c 'qa'
 
 # Leave the timestamp untouched, so the lock stays newer than it and the next
 # switch tries the restore again.
 if [[ $ACTION == restore ]] && ! cmp -s "$LOCK_BEFORE" "$LAZY_LOCK"; then
-  cp "$LOCK_BEFORE" "$LAZY_LOCK"
-  echo "⚠️  Lazy! restore did not reach the revisions in lazy-lock.json; kept the lock and will retry on the next switch." >&2
-  exit 0
+	cp "$LOCK_BEFORE" "$LAZY_LOCK"
+	echo "⚠️  Lazy! restore did not reach the revisions in lazy-lock.json; kept the lock and will retry on the next switch." >&2
+	exit 0
 fi
 
 mkdir -p "$LAZY_DIR"

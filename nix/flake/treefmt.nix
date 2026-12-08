@@ -57,13 +57,7 @@
             package = localPkgs.nixfmt-rfc-style;
           };
           stylua.enable = true;
-          # Pinned rather than left to treefmt-nix, which stopped passing any
-          # flags by default; shfmt alone indents with tabs.
-          shfmt = {
-            enable = true;
-            indent_size = 2;
-            simplify = true;
-          };
+          shfmt.enable = true;
           # Workflow linters. They change nothing, but treefmt is where the
           # pre-commit hook and the flake check both already look, and they
           # only ever match .github/workflows/.

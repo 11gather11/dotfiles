@@ -135,7 +135,7 @@ let
     };
   };
 
-  darwinSettings = lib.optionalAttrs pkgs.stdenv.isDarwin {
+  darwinSettings = lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
     # Which conversation each herdr-core terminal holds, so claude-resume can
     # bring it back. Darwin
     # only, as herdr-core is installed only there (herdr-app.nix).

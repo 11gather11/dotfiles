@@ -98,6 +98,22 @@ in
   # so skills-sources-lock still moves it.
   xdg.configFile."claude/skills/mattpocock-skills".source = registrySources.mattpocock.path;
 
+  # The same skills for Codex and agy, which have no plugins and read
+  # ~/.agents/skills. Claude Code does not read that directory, so it keeps
+  # the plugin alone. The set is the one the plugin manifest ships, not every
+  # folder in the repository, which also holds unfinished ones.
+  home.file =
+    let
+      root = registrySources.mattpocock.path;
+      manifest = builtins.fromJSON (builtins.readFile "${root}/.claude-plugin/plugin.json");
+    in
+    lib.listToAttrs (
+      map (skill: {
+        name = ".agents/skills/${baseNameOf skill}";
+        value.source = "${root}/${skill}";
+      }) manifest.skills
+    );
+
   # pstack the same way, for the work where it goes deeper than mattpocock:
   # performance (perf-issue, hillclimb, benchmark-checklist) and hard bugs,
   # through /pstack:poteto-mode. Most of its skills are user-invoked, so they

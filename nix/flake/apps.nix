@@ -51,7 +51,7 @@
             "AI_AGENT"
         ]
         let nom = if ($agent_vars | any {|name| $env | get --optional $name | is-not-empty }) {
-            ["--no-nom"]
+            ["--no-rom"]
         } else {
             []
         }

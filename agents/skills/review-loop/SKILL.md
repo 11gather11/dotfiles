@@ -104,9 +104,9 @@ resolved or still open.
   both sides in 2-3 lines each; the user decides. Budget end is not approval.
 
 Do not push during the loop. Push afterwards only if the user asked to push,
-ship, or update the PR. When the work ends in a PR, add
-`Reviewed with review-loop: <N> rounds with <model>. Verdict: <verdict>.` to
-its description.
+ship, or update the PR. Leave the review out of the PR, its commits and its
+comments: name no model or review run there. The gate's local record is the
+trace.
 
 Report: rounds, model, what the review changed, diff size before and after,
 fixed and declined findings with reasons, and whether you pushed.

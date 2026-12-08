@@ -60,6 +60,12 @@ in
 
     # agy reads AGENTS.md only in the project; its user-level file is GEMINI.md.
     file.".gemini/GEMINI.md".text = helpers.globalInstructions [ ];
+    # agy reads ~/.agents/skills on its own, but T3 Code starts it with a
+    # profile of its own and links in only ~/.gemini's config/skills and
+    # antigravity-cli/skills, so in T3 the skills come through here. agy
+    # outside T3 still lists each skill once.
+    file.".gemini/config/skills".source =
+      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.agents/skills";
 
     activation.writeAgySettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       $DRY_RUN_CMD ${mergeConfig} ${lib.escapeShellArg agySettings} ${jsonFormat.generate "agy-settings.json" settings}

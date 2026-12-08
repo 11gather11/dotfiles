@@ -6,7 +6,9 @@
 	},
 	labels: ['dependencies', 'renovate'],
 	platformAutomerge: true,
-	dependencyDashboard: false,
+	dependencyDashboard: {
+		enabled: false,
+	},
 	automerge: true,
 	branchConcurrentLimit: 0,
 	minimumReleaseAge: '3 days',

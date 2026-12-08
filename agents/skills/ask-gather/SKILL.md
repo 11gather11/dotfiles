@@ -19,7 +19,6 @@ this machine.
 
 ## Read the situation
 
-- Work or personal: a checkout under `~/ghq-work/` is work.
 - `git status --short`, the branch, and whether it has a PR (`gh pr view`).
 - How the repository lets an agent prove a change: its test and check commands,
   a `verify-*` skill, CI.
@@ -47,10 +46,9 @@ you chose rather than mixing them.
 
 ## The user's policy
 
-- **Any provider** may see work and personal code alike.
-- **Review** runs locally with `review-loop`, for both: work repositories
-  cannot take a GitHub bot, and personal ones are mostly private, where a bot
-  costs extra. Work still runs in herdr-app until it moves to T3 Code.
+- **Any provider** may see the code.
+- **Review** runs locally with `review-loop`, not a GitHub bot: the
+  repositories are mostly private, where a bot costs extra.
 - **Parallel work** goes to T3 Code children through `t3-delegate`, not to
   hand-run terminals; check a provider's quota with `t3-limits` first.
 - **Commits and PRs** go through the `commit` and `create-pr` skills.

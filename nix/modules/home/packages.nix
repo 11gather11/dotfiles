@@ -6,7 +6,6 @@
   home.packages = with pkgs; [
     # Essentials
     curl
-    htop
     fish
     # VCS
     git
@@ -36,15 +35,12 @@
     vivid
     trash-cli
     # Development languages & package managers
-    devenv
     nodejs_24
     # Upstream's own build, not nixpkgs'. See nix/flake/shared.nix for why the
     # newer bun is added under its own name instead of replacing nixpkgs'.
     bun-upstream
     pnpm
     uv
-    # Misc utilities
-    fixjson
     #LSP
     nixd
   ];

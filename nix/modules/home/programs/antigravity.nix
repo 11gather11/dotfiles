@@ -14,18 +14,14 @@ let
   # Everything else in settings.json — the trusted workspaces, anything set
   # from /config later — is left as agy wrote it.
   settings = {
-    # agy's terminal sandbox cannot run anything here. Its Seatbelt profile
-    # denies everything and then allows reads and execs under a built-in list —
-    # /Applications, /opt/homebrew, the system paths — with no setting to add
-    # to it, and every shell and tool on this machine lives in /nix/store. The
-    # shell itself fails to start, so under proceed-in-sandbox every command
-    # fell through to an approval prompt.
-    enableTerminalSandbox = false;
+    # As Claude Code's defaultMode and Codex's auto_review: routine actions go
+    # through and a model's review decides the rest.
+    agentMode = "auto";
 
-    # So commands ask, as Claude Code does for what its classifier stops, and
-    # the ones that only read go through unasked. A rule matches a command line
-    # by prefix and never a chained one: `git status && ...` still asks.
-    toolPermission = "request-review";
+    # The commands that go through unasked wherever agy would ask, and the
+    # whole of what gemini-review-run's plan-mode reviewer may run: a headless
+    # run denies the rest. A rule matches a command line by prefix and never a
+    # chained one: `git status && ...` still asks.
     # The list is owned whole: rules added from agy's own prompts are replaced
     # at the next switch, so a rule worth keeping belongs here.
     permissions.allow = map (command: "command(${command})") [

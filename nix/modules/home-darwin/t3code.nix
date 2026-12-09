@@ -21,11 +21,17 @@ let
         }
       ];
     };
-    # When Claude's limit runs out, the thread carries on with Codex, at the
-    # model codex.nix chooses for its own sessions.
+    # When Claude's limit runs out, the thread carries on with Gemini, at the
+    # model and level gemini-review-run reviews with.
     fallbackModelSelection = {
-      instanceId = "codex";
-      model = "gpt-6.2-sol";
+      instanceId = "antigravity";
+      model = "gemini-4-neon";
+      options = [
+        {
+          id = "thought_level";
+          value = "high";
+        }
+      ];
     };
     # One step below T3 Code's default of full-access: each provider's own
     # review approves routine actions and still asks before risky ones, as

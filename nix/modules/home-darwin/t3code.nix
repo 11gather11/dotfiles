@@ -87,6 +87,8 @@ let
     enableDeviceSupport = true;
     enableAgentDeviceAccess = true;
 
+    defaultTheme = "catppuccin";
+
     # Labs betas; linking needs `linkedEnvironmentsEnabled` on at both ends.
     guestSharingEnabled = true;
     linkedEnvironmentsEnabled = true;
@@ -223,5 +225,8 @@ in
     $DRY_RUN_CMD ${mergeConfig} ${lib.escapeShellArg "${userdata}/client-settings.json"} ${json "client-settings.json" clientSettings}
     $DRY_RUN_CMD ${mergeConfig} ${lib.escapeShellArg "${userdata}/desktop-settings.json"} ${json "desktop-settings.json" desktopSettings}
     $DRY_RUN_CMD ${lib.getExe mergeKeybindings} ${lib.escapeShellArg "${userdata}/keybindings.json"} ${json "keybindings.json" keybindings}
+    $DRY_RUN_CMD mkdir -p ${lib.escapeShellArg "${userdata}/themes"}
+    $DRY_RUN_CMD install -m 644 ${./t3code-catppuccin.json} ${lib.escapeShellArg "${userdata}/themes/catppuccin.json.tmp"}
+    $DRY_RUN_CMD mv -f ${lib.escapeShellArg "${userdata}/themes/catppuccin.json.tmp"} ${lib.escapeShellArg "${userdata}/themes/catppuccin.json"}
   '';
 }

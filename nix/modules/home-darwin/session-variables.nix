@@ -31,9 +31,13 @@ let
   );
 in
 {
-  # 1Password SSH Agent socket, published to launchd alongside the rest of
-  # home.sessionVariables so GUI apps and agents started from them sign with it.
-  home.sessionVariables.SSH_AUTH_SOCK = "${config.home.homeDirectory}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock";
+  # 1Password SSH Agent socket and login shell, published to launchd alongside
+  # the rest of home.sessionVariables so GUI apps and agents started from them
+  # pick up both without waiting for a macOS logout.
+  home.sessionVariables = {
+    SSH_AUTH_SOCK = "${config.home.homeDirectory}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock";
+    SHELL = lib.getExe pkgs.zsh;
+  };
 
   # home-manager reloads an agent whose plist changed, and the script's store
   # path is in the plist, so a changed variable is published by the switch that

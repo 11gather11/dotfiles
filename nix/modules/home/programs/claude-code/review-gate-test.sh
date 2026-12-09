@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for codex-review-gate.sh. Runs as a flake check; see nix/flake/checks.nix.
+# Tests for review-gate.sh. Runs as a flake check; see nix/flake/checks.nix.
 #
 # The first case is the one that matters most: it is the failure that was
 # actually observed first — a review in one repository opening the gate for a PR
@@ -10,22 +10,24 @@
 
 set -uo pipefail
 
-gate=${1:?usage: codex-review-gate-test.sh <path to codex-review-gate.sh>}
+gate=${1:?usage: review-gate-test.sh <path to review-gate.sh>}
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 export XDG_STATE_HOME="$work/state"
 
-# A stand-in for codex. The gate only needs to know whether the review ran to
-# completion, which is its exit status.
+# Stand-ins for agy and claude. The gate only needs to know whether the review
+# ran to a verdict: its exit status, and a VERDICT line unless FAKE_NO_VERDICT
+# is set.
 fakebin="$work/bin"
 mkdir -p "$fakebin"
 # With FAKE_ARGS set, each also writes the arguments it was given there, one
 # per line, for the cases that check what the reviewer is told.
-printf '#!/bin/sh\n[ -n "${FAKE_ARGS:-}" ] && printf "%%s\\n" "$@" >"$FAKE_ARGS"\nexit "${FAKE_CODEX_STATUS:-0}"\n' >"$fakebin/codex"
-printf '#!/bin/sh\n[ -n "${FAKE_ARGS:-}" ] && printf "%%s\\n" "$@" >"$FAKE_ARGS"\nexit "${FAKE_CLAUDE_STATUS:-0}"\n' >"$fakebin/claude"
-chmod +x "$fakebin/codex" "$fakebin/claude"
+for fake in agy:FAKE_AGY_STATUS claude:FAKE_CLAUDE_STATUS; do
+	printf '#!/bin/sh\n[ -n "${FAKE_ARGS:-}" ] && printf "%%s\\n" "$@" >"$FAKE_ARGS"\n[ -n "${FAKE_NO_VERDICT:-}" ] || echo "VERDICT: APPROVE"\nexit "${%s:-0}"\n' "${fake#*:}" >"$fakebin/${fake%%:*}"
+	chmod +x "$fakebin/${fake%%:*}"
+done
 
 failures=0
 
@@ -46,10 +48,12 @@ commit() {
 	git -C "$work/$1" -c user.email=t@example -c user.name=t commit -q -m "$2"
 }
 
-# Runs a review in a directory, the way codex-review-run does.
+# Runs a review in a directory, the way gemini-review-run does unless --by
+# names another reviewer.
 review() {
 	local dir=$1
 	shift
+	[ "${1:-}" = --by ] || set -- --by gemini "$@"
 	(cd "$dir" && PATH="$fakebin:$PATH" bash "$gate" run "$@" >/dev/null 2>&1)
 }
 
@@ -98,8 +102,12 @@ expect "a cwd that is not a repository is refused" 2 "$(check "$work/plain")"
 # The record is written when a review ends. Asking for one is not a review: the
 # earlier gate opened on the skill loading, before anything had been read.
 mkrepo repo_c
-FAKE_CODEX_STATUS=1 review "$work/repo_c" --base main
+FAKE_AGY_STATUS=1 review "$work/repo_c" --base main
 expect "a review that failed does not open the gate" 2 "$(check "$work/repo_c")"
+
+# agy ends with status 0 and no reply when a tool it reached for was denied.
+FAKE_NO_VERDICT=1 review "$work/repo_c" --base main
+expect "a review that ended without a verdict does not open the gate" 2 "$(check "$work/repo_c")"
 
 review "$work/repo_c" --uncommitted
 expect "a review of uncommitted changes does not open the gate" 2 "$(check "$work/repo_c")"
@@ -115,19 +123,20 @@ expect "a review of an older commit does not open the gate for HEAD" 2 "$(check 
 review "$work/repo_c" --commit HEAD
 expect "a review of the HEAD commit opens the gate" 0 "$(check "$work/repo_c")"
 
-# A review counts only when someone other than the author made it: Codex's
-# for what Claude wrote, Claude's for what Codex wrote. Without the author, a
-# Codex worker reviewing its own code with Codex opened the gate.
+# A review counts only when someone other than the author made it: Gemini's
+# for what Claude wrote, Claude's for what Gemini wrote. Without the author, a
+# worker reviewing its own code with its own model opened the gate.
 mkrepo repo_d
 review "$work/repo_d" --by claude --base main
 expect "a Claude review does not open the gate for Claude's own PR" 2 "$(check "$work/repo_d")"
-expect "a Claude review opens the gate for a PR Codex wrote" 0 "$(check "$work/repo_d" codex)"
-commit repo_d by-codex
-review "$work/repo_d" --by codex --base main
-expect "a Codex review does not open the gate for Codex's own PR" 2 "$(check "$work/repo_d" codex)"
-expect "a Codex review opens the gate for a PR Claude wrote" 0 "$(check "$work/repo_d")"
+expect "a Claude review opens the gate for a PR Gemini wrote" 0 "$(check "$work/repo_d" gemini)"
+commit repo_d by-gemini
+review "$work/repo_d" --by gemini --base main
+expect "a Gemini review does not open the gate for Gemini's own PR" 2 "$(check "$work/repo_d" gemini)"
+expect "a Gemini review opens the gate for a PR Claude wrote" 0 "$(check "$work/repo_d")"
+expect "a Gemini review opens the gate for a PR Codex wrote" 0 "$(check "$work/repo_d" codex)"
 FAKE_CLAUDE_STATUS=1 review "$work/repo_d" --by claude --base main
-expect "a Claude review that failed leaves the earlier record as it was" 2 "$(check "$work/repo_d" codex)"
+expect "a Claude review that failed leaves the earlier record as it was" 2 "$(check "$work/repo_d" gemini)"
 
 # Records from before reviewers were named are empty files, all of them Codex
 # reviews: they keep opening the gate for Claude, and only for Claude.
@@ -136,13 +145,13 @@ commit repo_d legacy
 expect "an unnamed record still opens the gate for Claude" 0 "$(check "$work/repo_d")"
 expect "an unnamed record does not open the gate for Codex" 2 "$(check "$work/repo_d" codex)"
 
-(cd "$work/repo_d" && bash "$gate" run --by gemini --base main >/dev/null 2>&1)
+(cd "$work/repo_d" && bash "$gate" run --by codex --base main >/dev/null 2>&1)
 expect "an unknown reviewer is refused" 64 "$?"
 
 # Each round of review-loop is one run: the reviewer has no history, so the
 # intent and the ledger of earlier rounds have to reach it in the brief.
 printf 'S1 fixed: guard added\n' >"$work/ledger"
-for by in codex claude; do
+for by in gemini claude; do
 	FAKE_ARGS="$work/args" review "$work/repo_d" --by "$by" --base main --intent "fix the parser" --ledger "$work/ledger"
 	grep -q 'git diff main...HEAD' "$work/args" &&
 		grep -q '^Intent: fix the parser$' "$work/args" &&
@@ -151,9 +160,9 @@ for by in codex claude; do
 	expect "the $by brief carries the scope, intent, ledger and reply form" 0 "$?"
 done
 
-(cd "$work/repo_d" && PATH="$fakebin:$PATH" bash "$gate" run --by codex --base main --ledger "$work/missing" >/dev/null 2>&1)
+(cd "$work/repo_d" && PATH="$fakebin:$PATH" bash "$gate" run --by gemini --base main --ledger "$work/missing" >/dev/null 2>&1)
 expect "a ledger that cannot be read stops the run" 66 "$?"
-(cd "$work/repo_d" && PATH="$fakebin:$PATH" bash "$gate" run --by codex --bsae main >/dev/null 2>&1)
+(cd "$work/repo_d" && PATH="$fakebin:$PATH" bash "$gate" run --by gemini --bsae main >/dev/null 2>&1)
 expect "an unknown flag is refused rather than reviewing something else" 64 "$?"
 
 # The PR is opened from the checkout gh runs in, or from the branch --head
@@ -178,8 +187,8 @@ expect "another agent is refused without a review" 2 "$(check "$work/repo_e" oth
 review "$work/repo_e" --by claude --base main
 expect "another agent passes with Claude's review" 0 "$(check "$work/repo_e" other)"
 commit repo_e more
-review "$work/repo_e" --by codex --base main
-expect "another agent passes with Codex's review" 0 "$(check "$work/repo_e" other)"
+review "$work/repo_e" --by gemini --base main
+expect "another agent passes with Gemini's review" 0 "$(check "$work/repo_e" other)"
 expect "a person is not gated" 0 "$(check "$work/plain" none)"
 
 # Every other gh command goes straight through.

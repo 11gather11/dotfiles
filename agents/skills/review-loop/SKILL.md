@@ -17,16 +17,14 @@ Watch for scope creep and push back when a finding is wrong.
 
 Each round is one command, run from the worktree whose commit is reviewed:
 
-- From Claude Code: `codex-review-run`. Never start a nested Claude.
-- From Codex (Desktop or CLI): `claude-review-run`. Never start a nested Codex.
+- From Claude Code: `gemini-review-run`. Never start a nested Claude.
+- From agy (Gemini), Codex or any other agent: `claude-review-run`.
 
 Both send the same brief: review only, findings graded blocker / should / nit,
 and a `VERDICT:` line. It lives in
-`nix/modules/home/programs/claude-code/codex-review-gate.sh`, so a delegated
-child that calls the command gets the same one. Omit `--model`: the configured default
-applies, and the choice is made and explained in
-`nix/modules/home/programs/codex.nix`. Pass `--model` only when the user names
-one.
+`nix/modules/home/programs/claude-code/review-gate.sh`, so a delegated
+child that calls the command gets the same one, and so does the default model.
+Pass `--model` only when the user names one.
 
 A run takes minutes: run it in the background and read the result when it
 ends. Timeout, error or no reply is not approval. If the reviewer cannot be
@@ -63,7 +61,7 @@ covering checks: do not send code this change breaks.
 ## 2. Round 1
 
 ```bash
-codex-review-run --base main --intent "<intent>. Out of scope: <scope>. Checks: <results>"
+gemini-review-run --base main --intent "<intent>. Out of scope: <scope>. Checks: <results>"
 ```
 
 ## 3. Answer findings
@@ -92,7 +90,7 @@ to a file, one line per id (`S1 fixed: <how>`, `S2 disagree: <evidence>`,
 `S3 declined: <why>`), and pass it with the same scope and intent:
 
 ```bash
-codex-review-run --base main --intent "<intent>" --ledger <ledger file>
+gemini-review-run --base main --intent "<intent>" --ledger <ledger file>
 ```
 
 The reviewer then looks only at open ids and changed code, marking each old id

@@ -1,14 +1,14 @@
 # gh, behind two checks that apply to every agent and shell on this machine:
-# 1. `gh pr create` goes through the PR gate (codex-review-gate.sh).
+# 1. `gh pr create` goes through the PR gate (review-gate.sh).
 # 2. GH_TOKEN is resolved for the account that owns the current directory
 #    (~/ghq-work/* -> ~/.gitconfig.work, everywhere else -> global git config),
 #    unless `gh auth` is invoked or GH_TOKEN is already set.
 #
 # A helper rather than a let in gh.nix because Claude Code needs the same one:
 # its package puts gh first on its own PATH (claude-code/default.nix).
-{ pkgs, codexReviewGate }:
+{ pkgs, reviewGate }:
 let
-  gate = pkgs.lib.getExe codexReviewGate;
+  gate = pkgs.lib.getExe reviewGate;
   gh = pkgs.lib.getExe pkgs.gh;
   git = pkgs.lib.getExe pkgs.git;
 in

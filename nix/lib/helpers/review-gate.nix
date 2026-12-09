@@ -1,5 +1,5 @@
 # The gate that keeps `gh pr create` behind a completed review by the other
-# vendor's model: Codex for what Claude wrote, Claude for what Codex wrote.
+# vendor's model: Gemini for what Claude wrote, Claude for what Gemini wrote.
 #
 # Defined here rather than beside the gh wrapper that calls it so the flake
 # check in nix/flake/checks.nix tests the very derivation that ships. Testing
@@ -12,16 +12,17 @@
 # script with a status other than the refusal.
 { pkgs }:
 pkgs.writeShellApplication {
-  name = "claude-codex-review-gate";
+  name = "agent-review-gate";
   runtimeInputs = with pkgs; [
     git
     ps
     coreutils
     findutils
+    gnugrep
   ];
   bashOptions = [
     "nounset"
     "pipefail"
   ];
-  text = builtins.readFile ../../modules/home/programs/claude-code/codex-review-gate.sh;
+  text = builtins.readFile ../../modules/home/programs/claude-code/review-gate.sh;
 }

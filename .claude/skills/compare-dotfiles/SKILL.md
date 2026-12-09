@@ -73,7 +73,7 @@ disable-model-invocation: true
 `agents/skills/` は ryoppippi から derive したもので、こちらが手を入れたのは一部だけ。
 差分を見つけたら、**既定は向こうに揃える**。残すのは次の両方を満たすときだけ:
 
-1. こちらにしか無いものを指している — herdr-app、worktrunk（`wt`）、hunk、`codex-review-gate`、
+1. こちらにしか無いものを指している — herdr-app、worktrunk（`wt`）、hunk、`review-gate`、
    `nix run .#<app>`、公開リポジトリ方針、Nushell 既定、`gh-nix`、`merge-config`、
    このリポジトリのパス、こちらのモデル選択
 2. **その理由が commit メッセージか `decisions.md` に記録されている**

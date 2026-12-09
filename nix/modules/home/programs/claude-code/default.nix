@@ -14,7 +14,7 @@ let
   nu = lib.getExe pkgs.nushell;
   statuslineScript = ./statusline.nu;
 
-  codexReviewGate = lib.getExe (helpers.codexReviewGate pkgs);
+  reviewGate = lib.getExe (helpers.reviewGate pkgs);
 
   # Same shape as the gate above: the wrapper is where PATH is decided, and a
   # hook whose jq is missing fails open — which for this one would mean silently
@@ -54,15 +54,15 @@ let
   );
   mergeConfig = helpers.mergeConfig pkgs;
 
-  # The names agents type to review: codex-review-run for what Claude wrote,
-  # claude-review-run for what Codex wrote. They are the same binary as the
+  # The names agents type to review: gemini-review-run for what Claude wrote,
+  # claude-review-run for what Gemini wrote. They are the same binary as the
   # gate, so the record a review writes and the record the gate reads cannot
   # drift apart.
-  codexReviewRun = pkgs.writeShellScriptBin "codex-review-run" ''
-    exec ${codexReviewGate} run --by codex "$@"
+  geminiReviewRun = pkgs.writeShellScriptBin "gemini-review-run" ''
+    exec ${reviewGate} run --by gemini "$@"
   '';
   claudeReviewRun = pkgs.writeShellScriptBin "claude-review-run" ''
-    exec ${codexReviewGate} run --by claude "$@"
+    exec ${reviewGate} run --by claude "$@"
   '';
 
   jsonFormat = pkgs.formats.json { };
@@ -170,7 +170,7 @@ let
       allow = [
         "Bash(jq -r:*)"
         "Bash(codex exec:*)"
-        "Bash(codex-review-run:*)"
+        "Bash(gemini-review-run:*)"
         "Bash(claude-review-run:*)"
         "Bash(codex debug:*)"
       ];
@@ -202,7 +202,7 @@ in
           "${pkgs.poppler-utils}/bin"
         ];
       })
-      codexReviewRun
+      geminiReviewRun
       claudeReviewRun
     ];
 

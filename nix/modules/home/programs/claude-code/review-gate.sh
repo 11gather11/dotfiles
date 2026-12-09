@@ -2,13 +2,13 @@
 # Keeps `gh pr create` behind a review of the tree the PR is opened from, by
 # the other vendor's model than the one that wrote it.
 #
-# `run --by codex|claude` runs that model's review, one round of the
-# review-loop skill, and, when it finishes successfully, records the commit it
+# `run --by gemini|claude` runs that model's review, one round of the
+# review-loop skill, and, when it finishes with a verdict, records the commit it
 # covered and who reviewed it. `pr -- <gh arguments>` is called by the `gh`
 # wrapper (programs/gh.nix) before every gh command, and refuses `gh pr create`
 # from a commit with no review by someone other than its author. `run` is
-# called as codex-review-run and claude-review-run (see
-# nix/lib/helpers/codex-review-gate.nix).
+# called as gemini-review-run and claude-review-run (see
+# nix/lib/helpers/review-gate.nix).
 #
 # The gate sits in front of gh rather than in each agent's hooks, so it holds
 # for any agent that opens a PR on this machine, in a work checkout whose CI
@@ -18,8 +18,8 @@
 # it reaches gh as words.
 #
 # The author is the nearest agent among gh's ancestors, by process name. Claude
-# needs Codex's review and Codex needs Claude's; any other agent may have
-# either, since both are another vendor to it. With no agent among them a
+# needs Gemini's review and Gemini needs Claude's; any other agent, Codex
+# included, may have either, since both are another vendor to it. With no agent among them a
 # person typed the command, and the gate stays out of the way. The nearest one
 # rather than an environment variable, which nested agents inherit from the
 # outer one. A record from before reviewers were recorded is empty: it was
@@ -43,7 +43,7 @@
 #   - calling the real gh by its store path.
 #   - writing a marker file by hand.
 #   - reading the review's output and ignoring it. The marker says a review ran
-#     to completion over this commit, not that it found nothing.
+#     to a verdict over this commit, not that the verdict was APPROVE.
 
 set -uo pipefail
 
@@ -65,16 +65,17 @@ reviewed_by_other() {
 	[ "${by:-codex}" != "$author" ]
 }
 
-# The nearest agent among this process's ancestors: claude, codex, other (an
-# agent of another vendor), or nothing when a person ran gh.
+# The nearest agent among this process's ancestors: claude, gemini, codex,
+# other (an agent of another vendor), or nothing when a person ran gh.
 caller_agent() {
 	local pid=$PPID name
 	while [ "${pid:-0}" -gt 1 ]; do
 		name=$(ps -o comm= -p "$pid" 2>/dev/null) || return
 		case "${name##*/}" in
 		claude) echo claude && return ;;
+		agy | antigravity | gemini) echo gemini && return ;;
 		codex) echo codex && return ;;
-		grok | agy | antigravity | gemini | cursor-agent | opencode | kiro-cli | pi) echo other && return ;;
+		grok | cursor-agent | opencode | kiro-cli | pi) echo other && return ;;
 		esac
 		pid=$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')
 	done
@@ -83,16 +84,16 @@ caller_agent() {
 case "$mode" in
 run)
 	shift
-	by=codex
+	by=""
 	if [ "${1:-}" = "--by" ]; then
 		by=${2:-}
 		shift 2
 	fi
 	[ "${1:-}" = "--" ] && shift
 	case "$by" in
-	codex | claude) ;;
+	gemini | claude) ;;
 	*)
-		echo "review-run: --by is codex or claude, not '$by'" >&2
+		echo "review-run: --by is gemini or claude, not '$by'" >&2
 		exit 64
 		;;
 	esac
@@ -118,10 +119,8 @@ run)
 	export SKIP_DIRENV=1
 
 	# What the reviewer is told, built from the flags, so both vendors and every
-	# round of review-loop get the same brief. The scope is spelled as
-	# `codex exec review` took it, which the skills type.
-	# The brief is review-loop's rather than Codex's built-in review prompt: it
-	# asks for a verdict and graded findings, and later rounds carry the ledger.
+	# round of review-loop get the same brief. It asks for a verdict and graded
+	# findings, and later rounds carry the ledger.
 	what="the uncommitted changes: git diff HEAD, and git status --short for untracked files"
 	intent=""
 	ledger=""
@@ -154,7 +153,7 @@ Review: $what
 Intent: ${intent:-not given; take it from the commits}
 ${focus:+Focus: $focus
 }
-Read the repository's CLAUDE.md or AGENTS.md for its standards, and the code around the change. Find bugs, broken callers, fixes that treat a symptom instead of its cause, and mismatch with the intent. Skip style unless it hides a bug. Hold the change to the smallest that meets the intent: flag code, tests or guards it does not need. Other paths, rare cases, small costs and extra compatibility are nits.
+Read the repository's CLAUDE.md or AGENTS.md for its standards, and the code around the change. Read files with your file tools, and run one read-only command per call (git diff, git log, git show, git status, rg), never joined with &&, ; or |: anything else is refused and ends the review. Find bugs, broken callers, fixes that treat a symptom instead of its cause, and mismatch with the intent. Skip style unless it hides a bug. Hold the change to the smallest that meets the intent: flag code, tests or guards it does not need. Other paths, rare cases, small costs and extra compatibility are nits.
 blocker = the intended case is wrong. should = a real bug callers will hit, within the intent. nit = the rest.
 ${ledger:+
 Earlier rounds, and how each finding was answered:
@@ -165,26 +164,34 @@ Reply in this form, keeping each finding's id from round to round:
 VERDICT: APPROVE or CHANGES
 S1 [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>"
 
-	if [ "$by" = codex ]; then
-		# Closed stdin: run in the background, codex otherwise waits for more input
-		# on a stdin nobody will close, and never starts.
-		# Read-only, as Claude's review below is: Codex's default sandbox may write
-		# the worktree, and a login shell's direnv hook then reinstalls
-		# dependencies without network, leaving node_modules emptied.
-		codex exec --sandbox read-only "${model[@]}" "$brief" </dev/null
-		status=$?
+	out=$(mktemp)
+	if [ "$by" = gemini ]; then
+		[ ${#model[@]} -gt 0 ] || model=(--model "Gemini 4 Neon (High)")
+		# Plan mode is what makes this read-only: print mode otherwise approves
+		# every write and command unasked, and in plan mode a headless run denies
+		# whatever antigravity.nix's permissions.allow does not name. A denial
+		# ends the run with no reply and status 0, hence the verdict check below.
+		agy -p "$brief" --mode plan "${model[@]}" </dev/null | tee "$out"
+		status=${PIPESTATUS[0]}
 	else
 		# --allowedTools only spares the listed tools a prompt, and the settings'
 		# auto mode would let any other through, so --tools narrows what exists and
 		# manual mode refuses whatever the list does not name.
 		claude -p "$brief" "${model[@]}" \
 			--tools Read Grep Glob Bash --permission-mode manual \
-			--allowedTools "Read" "Grep" "Glob" "Bash(git diff:*)" "Bash(git log:*)" "Bash(git show:*)" "Bash(git status:*)" </dev/null
-		status=$?
+			--allowedTools "Read" "Grep" "Glob" "Bash(git diff:*)" "Bash(git log:*)" "Bash(git show:*)" "Bash(git status:*)" </dev/null | tee "$out"
+		status=${PIPESTATUS[0]}
 	fi
 
+	grep -Eq '^[*#> ]*VERDICT:[* ]*(APPROVE|CHANGES)' "$out"
+	verdict=$?
+	rm -f "$out"
 	if [ "$status" -ne 0 ]; then
 		exit "$status"
+	fi
+	if [ "$verdict" -ne 0 ]; then
+		echo "$by-review-run: the reviewer ended without a VERDICT line, so this is not a review." >&2
+		exit 65
 	fi
 	if [ -z "$covered" ]; then
 		# --uncommitted and a free-form prompt cover no commit a PR could be opened
@@ -238,9 +245,9 @@ pr)
 	# review still covers the tree, and a second PR off it is as reviewed as the
 	# first.
 	case "$author" in
-	claude) need="codex-review-run (Codex reviews what Claude wrote)" ;;
-	codex) need="claude-review-run (Claude reviews what Codex wrote)" ;;
-	*) need="codex-review-run or claude-review-run" ;;
+	claude) need="gemini-review-run (Gemini reviews what Claude wrote)" ;;
+	gemini) need="claude-review-run (Claude reviews what Gemini wrote)" ;;
+	*) need="gemini-review-run or claude-review-run" ;;
 	esac
 	echo "BLOCKED: No completed review by another vendor's model covers the commit this PR would be opened from. Run $need with --base <branch> (or --commit <sha>) in this checkout and let it finish, then open the PR from here." >&2
 	exit 2

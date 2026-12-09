@@ -64,12 +64,6 @@ in
   programs.starship = {
     enable = true;
 
-    # This configuration writes fish's init by hand in fish/config.fish rather
-    # than through programs.fish, so the generated integration snippet has
-    # nowhere to land. The fish module generates
-    # `starship init fish` into conf.d itself.
-    enableFishIntegration = false;
-
     # Merged by home-manager at build time, with `settings` layered on top.
     presets = [ presetName ];
 

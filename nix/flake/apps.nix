@@ -159,7 +159,7 @@
                 # symlinks point at a tree that can be edited afterwards.
                 cd "${checkout}"
                 run-switch
-                print "Done! Open a new terminal, or run `exec fish`."
+                print "Done! Open a new terminal, or run `exec zsh`."
             }
           ''
         );

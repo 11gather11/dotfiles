@@ -58,7 +58,7 @@ keep it outside `nix/modules/`.
    Home Manager on Linux. The account must be `11gather11` on macOS and
    `gather` on Linux.
 
-3. Open a new terminal, or reload the shell with `exec fish`.
+3. Open a new terminal, or reload the shell with `exec zsh`.
 
 ### Daily Usage
 
@@ -102,7 +102,7 @@ All dotfiles are managed via Home Manager's `home.file` with symlinks to the rep
 ### Managed by Nix
 
 - **AI Development Tools**: claude-code, codex, herdr-app
-- **Core Tools**: git, neovim, fish, ripgrep, fd, fzf, bat, eza, and more
+- **Core Tools**: git, neovim, zsh, ripgrep, fd, fzf, bat, eza, and more
 - **Development**: Node.js, Bun, pnpm, uv, nixd
 - **System Configuration** (macOS): Touch ID for sudo, Homebrew integration
 

@@ -6,7 +6,6 @@
 
       # Package executables, resolved via lib.getExe so the binary name comes
       # from each package's meta.mainProgram instead of being hand-written.
-      fishIndent = lib.getExe' localPkgs.fish "fish_indent";
       gitleaks = lib.getExe localPkgs.gitleaks;
       # nufmt, refusing any change that leaves a file Nushell no longer
       # parses. It has dropped parentheses it took to be redundant: inside
@@ -103,11 +102,6 @@
                 ".direnv/**"
                 "nix/packages/node/**/package-lock.json"
               ];
-            };
-            fish-indent = {
-              command = fishIndent;
-              options = [ "--write" ];
-              includes = [ "*.fish" ];
             };
             nufmt = {
               command = nufmt;

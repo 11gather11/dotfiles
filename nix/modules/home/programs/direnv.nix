@@ -4,6 +4,9 @@
 
   programs.direnv = {
     enable = true;
+    # direnv-instant owns the interactive zsh hook (guarded by SKIP_DIRENV in
+    # programs/zsh.nix); disable the plain direnv hook so it cannot fire twice.
+    enableZshIntegration = false;
     # direnv-instant applies its cached environment on revisit; nix-direnv's
     # gcroots are what keep the store paths in that cache from being collected.
     nix-direnv.enable = true;
@@ -19,11 +22,8 @@
   };
 
   # Runs direnv in a daemon so the prompt returns before a slow .envrc
-  # finishes.
-  # Only the package comes from here. the fish module generates its own hook into
-  # conf.d, and programs.fish is not enabled, so the module's shell
-  # integrations would have nowhere to go — and turning them on would also
-  # force off direnv's hooks for shells this configuration does not manage.
+  # finishes. The zsh hook is sourced from programs/zsh.nix behind a
+  # SKIP_DIRENV guard so code-review shell snapshots stay out of shellHooks.
   programs.direnv-instant = {
     enable = true;
     enableBashIntegration = false;

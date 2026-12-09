@@ -64,7 +64,7 @@ let
   # What every home-manager module in this tree may ask for by name. Modules are
   # listed in `imports` and the module system hands them these, so nothing is
   # threaded down through the intermediate default.nix files. `inputs` covers the
-  # flake inputs a module reaches directly — fish-na, tgrab, the two external
+  # flake inputs a module reaches directly — tgrab, the two external
   # skill sources — so adding one no longer means editing every file between here
   # and the module that wants it.
   homeSpecialArgs = homedir: {

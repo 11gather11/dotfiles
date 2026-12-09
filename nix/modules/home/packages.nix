@@ -1,4 +1,5 @@
 {
+  lib,
   pkgs,
   ...
 }:
@@ -6,11 +7,14 @@
   home.packages = with pkgs; [
     # Essentials
     curl
-    fish
     # VCS
     git
     git-lfs
     ghq
+    (writeShellScriptBin "ghq-work" ''
+      export GHQ_ROOT="$HOME/ghq-work"
+      exec ${lib.getExe ghq} "$@"
+    '')
     lazygit
     # Security
     tirith

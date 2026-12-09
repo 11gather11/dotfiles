@@ -19,10 +19,9 @@ For code pattern searches (constructs, structure, not plain text), use `ast-grep
 
 ## Shell
 
-Fish bootstraps the environment; it is not necessarily the syntax shell.
+`zsh` is the login shell; `home.sessionVariables` (published to launchd on macOS) and `~/.zshenv` provide the Nix PATH and non-interactive direnv for both humans and agents.
 
-- Claude Code: run commands directly. Its zsh already has the Nix PATH, and `zsh/zshenv` loads direnv. Use `fish -lc '<command>'` only when a tool is on Fish's PATH but not found here.
-- Codex: use `zsh -lc '<command>'`, which loads direnv. If a tool is only on Fish's PATH, resolve it with `fish -lc 'command -v <tool>'` and call the absolute path.
+- Run commands directly. Use `zsh -lc '<command>'` only when a runner starts without login-shell PATH.
 - Commands already start in the working directory, so don't add a redundant `cd <path> &&`. For another directory, use the harness's working-directory parameter where it has one, or the command's own option (`git -C`, `nix --flake`, `pnpm -C`); tools that read config or direnv from the working directory need one of these, not just absolute paths.
 - For complex multi-line commands, prefer an existing script, or create one with the right shebang and invoke it with the appropriate interpreter.
 

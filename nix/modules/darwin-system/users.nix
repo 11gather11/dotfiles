@@ -11,10 +11,10 @@
   # Define user
   users.users.${username} = {
     home = homedir;
-    shell = pkgs.fish;
+    shell = pkgs.zsh;
     ignoreShellProgramCheck = true;
   };
 
-  # Add fish to system shells
-  environment.shells = [ pkgs.fish ];
+  # Add zsh to system shells
+  environment.shells = [ pkgs.zsh ];
 }

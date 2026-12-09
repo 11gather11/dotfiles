@@ -31,6 +31,10 @@ let
   );
 in
 {
+  # 1Password SSH Agent socket, published to launchd alongside the rest of
+  # home.sessionVariables so GUI apps and agents started from them sign with it.
+  home.sessionVariables.SSH_AUTH_SOCK = "${config.home.homeDirectory}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock";
+
   # home-manager reloads an agent whose plist changed, and the script's store
   # path is in the plist, so a changed variable is published by the switch that
   # changes it, not only at the next login.

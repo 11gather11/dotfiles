@@ -1,6 +1,6 @@
 { pkgs, username, ... }:
 let
-  fishPath = pkgs.lib.getExe pkgs.fish;
+  zshPath = pkgs.lib.getExe pkgs.zsh;
 in
 {
   system = {
@@ -58,8 +58,8 @@ in
     # with the one declared here, resetting every other shortcut changed in
     # System Settings. activateSettings applies it without a logout.
     activationScripts.postActivation.text = ''
-      echo "Setting login shell to fish..."
-      sudo chsh -s ${fishPath} ${username} || true
+      echo "Setting login shell to zsh..."
+      sudo chsh -s ${zshPath} ${username} || true
 
       echo "Releasing ctrl+space from input source switching..."
       launchctl asuser "$(id -u -- ${username})" sudo --user=${username} -- \

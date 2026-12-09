@@ -32,7 +32,7 @@ configuration has been applied once.
   `claude/rules/` for Claude Code, `codex/AGENTS.md` for Codex.
 - `claude/` is symlinked to `~/.config/claude`, so edits there apply to the running
   Claude Code without a switch.
-- Per-directory docs are READMEs (`agents/README.md`, `fish/README.md`), not
+- Per-directory docs are READMEs (`agents/README.md`), not
   `CLAUDE.md`: they describe the directory rather than instruct an agent, and a
   nested `CLAUDE.md` would load itself into every session that touches the tree.
   `agents/AGENTS.md` and `codex/AGENTS.md` are the global instructions under the
@@ -44,7 +44,6 @@ configuration has been applied once.
 - **Nushell** — the default for any new script. Use the `nushell` skill.
 - **Bun Shell or Python** — needs libraries.
 - **Bash** — the environment is not ours: Nix build phases, `writeShellApplication`, bootstrap, git hooks.
-- **Fish** — interactive config only (`fish/functions/`, abbreviations, completions), never a new script.
 
 ## Git Workflow
 

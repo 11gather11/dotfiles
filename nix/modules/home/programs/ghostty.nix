@@ -16,7 +16,7 @@ let
 
     theme = helpers.theme.ghostty;
 
-    shell-integration = "fish";
+    shell-integration = "zsh";
     shell-integration-features = "no-cursor";
 
     cursor-style = "block";
@@ -40,7 +40,7 @@ in
   programs.ghostty = lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
     enable = true;
     package = pkgs.ghostty;
-    enableFishIntegration = true;
+    enableZshIntegration = true;
     settings = ghosttySettings;
   };
 

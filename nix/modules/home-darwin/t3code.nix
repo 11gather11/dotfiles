@@ -149,12 +149,24 @@ let
   };
 
   # Desktop-only preferences live apart from the server settings.
+  fontFamily = "PlemolJP Console NF";
   clientSettings = {
     confirmQuit = "direct";
     notificationMode = "notifications-and-sound";
     inAppNotificationsEnabled = true;
     sidebarWorkingShelfEnabled = true;
     boringSidebarMultilineRows = true;
+    language = "ja";
+    panelAnimationDurationMs = 0;
+    mathRenderingEnabled = true;
+    fontSizeInterface = 13;
+    fontSizePrompt = 12;
+    fontSizeCode = 13;
+    fontSizeTerminal = 12;
+    fontFamilySans = fontFamily;
+    fontFamilyComposer = fontFamily;
+    fontFamilyCode = fontFamily;
+    fontFamilyTerminal = fontFamily;
   };
 
   # The iPad and iPhone come in through Tailscale Serve, which gives the Mac an
@@ -205,28 +217,34 @@ let
   };
 in
 {
-  # T3 Code's own switches for its usage events and relay traces, beside the
-  # managed policy in darwin-system/t3code.nix. The policy already turns both
-  # off for the server and the desktop app; these keep them off for a server
-  # or `t3` CLI started outside the app, which reads only its environment.
-  # session-variables.nix also publishes them to launchd, where the app,
-  # started from the Dock, picks them up.
-  home.sessionVariables = {
-    T3CODE_TELEMETRY_ENABLED = "false";
-    T3CODE_OTEL_SDK_DISABLED = "true";
-    DO_NOT_TRACK = "1";
-  };
+  home = {
+    # Relay client for T3 Connect tunnels; declared here so T3 Code finds it on
+    # PATH instead of downloading its own binary.
+    packages = [ pkgs.cloudflared ];
 
-  # Merged rather than linked: the app rewrites these files itself (window
-  # bounds, and the same keys from its settings UI), which would replace a
-  # store symlink and break the next switch. Read when the app starts.
-  home.activation.writeT3codeSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    $DRY_RUN_CMD ${mergeConfig} ${lib.escapeShellArg "${userdata}/settings.json"} ${json "settings.json" settings}
-    $DRY_RUN_CMD ${mergeConfig} ${lib.escapeShellArg "${userdata}/client-settings.json"} ${json "client-settings.json" clientSettings}
-    $DRY_RUN_CMD ${mergeConfig} ${lib.escapeShellArg "${userdata}/desktop-settings.json"} ${json "desktop-settings.json" desktopSettings}
-    $DRY_RUN_CMD ${lib.getExe mergeKeybindings} ${lib.escapeShellArg "${userdata}/keybindings.json"} ${json "keybindings.json" keybindings}
-    $DRY_RUN_CMD mkdir -p ${lib.escapeShellArg "${userdata}/themes"}
-    $DRY_RUN_CMD install -m 644 ${./t3code-catppuccin.json} ${lib.escapeShellArg "${userdata}/themes/catppuccin.json.tmp"}
-    $DRY_RUN_CMD mv -f ${lib.escapeShellArg "${userdata}/themes/catppuccin.json.tmp"} ${lib.escapeShellArg "${userdata}/themes/catppuccin.json"}
-  '';
+    # T3 Code's own switches for its usage events and relay traces, beside the
+    # managed policy in darwin-system/t3code.nix. The policy already turns both
+    # off for the server and the desktop app; these keep them off for a server
+    # or `t3` CLI started outside the app, which reads only its environment.
+    # session-variables.nix also publishes them to launchd, where the app,
+    # started from the Dock, picks them up.
+    sessionVariables = {
+      T3CODE_TELEMETRY_ENABLED = "false";
+      T3CODE_OTEL_SDK_DISABLED = "true";
+      DO_NOT_TRACK = "1";
+    };
+
+    # Merged rather than linked: the app rewrites these files itself (window
+    # bounds, and the same keys from its settings UI), which would replace a
+    # store symlink and break the next switch. Read when the app starts.
+    activation.writeT3codeSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      $DRY_RUN_CMD ${mergeConfig} ${lib.escapeShellArg "${userdata}/settings.json"} ${json "settings.json" settings}
+      $DRY_RUN_CMD ${mergeConfig} ${lib.escapeShellArg "${userdata}/client-settings.json"} ${json "client-settings.json" clientSettings}
+      $DRY_RUN_CMD ${mergeConfig} ${lib.escapeShellArg "${userdata}/desktop-settings.json"} ${json "desktop-settings.json" desktopSettings}
+      $DRY_RUN_CMD ${lib.getExe mergeKeybindings} ${lib.escapeShellArg "${userdata}/keybindings.json"} ${json "keybindings.json" keybindings}
+      $DRY_RUN_CMD mkdir -p ${lib.escapeShellArg "${userdata}/themes"}
+      $DRY_RUN_CMD install -m 644 ${./t3code-catppuccin.json} ${lib.escapeShellArg "${userdata}/themes/catppuccin.json.tmp"}
+      $DRY_RUN_CMD mv -f ${lib.escapeShellArg "${userdata}/themes/catppuccin.json.tmp"} ${lib.escapeShellArg "${userdata}/themes/catppuccin.json"}
+    '';
+  };
 }

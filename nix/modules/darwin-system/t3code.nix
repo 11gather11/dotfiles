@@ -8,13 +8,20 @@ let
     # Required: without it T3 Code refuses to start. Settings it locks show
     # this name.
     organization = "11gather11";
+    # T3 Connect is on for the push notifications it alone delivers, and it
+    # exposes this Mac through T3's Cloudflare tunnel. By default any device
+    # signed in to the T3 account may connect, so whoever holds the account
+    # controls the agents here; requiring approval moves that trust to the
+    # devices already approved.
+    settings.requireConnectDeviceApproval = {
+      value = true;
+      locked = true;
+    };
     limits = {
       # Product events and relay traces sent to T3's services.
       telemetry = false;
-      # T3 Connect relays the session through T3's tunnel; the iPad and iPhone
-      # reach this Mac over Tailscale instead.
-      connect = false;
-      # Webhook deliveries go through that same relay.
+      # Webhook deliveries arrive through the T3 Connect relay and start
+      # agent work from outside; off until a task needs one.
       webhookTasks = false;
     };
   };

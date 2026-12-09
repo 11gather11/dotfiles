@@ -78,7 +78,9 @@ small cost is a nit, whatever label it came with.
 - Out of scope or nit: decline in one line and list it as a follow-up.
 
 Update the ledger, re-run the checks and `git diff --shortstat <base>`. If the
-review grew the diff, cut first. Do not agree just to end the loop. Commit the
+review grew the diff, cut first. When a second round finds new problems in the
+same addition, stop hardening it: take that addition out of this change and
+list it as a follow-up. Do not agree just to end the loop. Commit the
 fixes: the PR gate records the commit a round covered, so the round that
 approves has to be the one over the commit the PR comes from.
 

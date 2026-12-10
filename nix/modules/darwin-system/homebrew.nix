@@ -45,7 +45,6 @@
       "herdr-app"
       "karabiner-elements"
       "microsoft-teams"
-      "raycast"
       "shottr"
       "slack"
       "stats"
@@ -67,6 +66,7 @@
         name = "thiloreintjes/tinybar/tinybar";
         trusted = true;
       }
+      "tinycast"
       {
         name = "typewhisper/tap/typewhisper";
         trusted = true;

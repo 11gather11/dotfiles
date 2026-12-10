@@ -43,4 +43,4 @@ splayed inner thumbs allow. Regenerate the YAML after a keymap change.
 `hud: { width: 450 }` narrows the panel, and `ble:` holds the keyboard's
 CoreBluetooth peripheral UUID.
 
-`raycast/scripts/toggle-zmk-layer-hud.sh` shows and hides the panel.
+`tinycast/scripts/toggle-zmk-layer-hud.sh`, imported into Tinycast as a Raycast script command, shows and hides the panel.

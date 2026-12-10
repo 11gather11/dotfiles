@@ -12,7 +12,7 @@
 # Documentation:
 # @raycast.description Show or hide zmk-layer-hud for the Ergonaut One
 
-# Raycast runs scripts without the login shell's PATH, so the HUD is called by its full path
+# The launcher runs scripts without the login shell's PATH, so the HUD is called by its full path
 hud="$HOME/.local/bin/zmk-layer-hud"
 panel="$HOME/.local/share/zmk-layer-hud/host/macos/panel.py"
 

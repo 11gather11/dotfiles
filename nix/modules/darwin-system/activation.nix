@@ -1,6 +1,31 @@
 { pkgs, username, ... }:
 let
   zshPath = pkgs.lib.getExe pkgs.zsh;
+
+  # Symbolic hotkeys turned off, by id, with the key each one is bound to
+  # (character, key code, modifier mask), as System Settings writes it.
+  disabledSymbolicHotkeys = {
+    # ctrl+space, "select the previous input source"
+    "60" = [
+      32
+      49
+      262144
+    ];
+    # cmd+space, "show Spotlight search"
+    "64" = [
+      65535
+      49
+      1048576
+    ];
+  };
+
+  disableSymbolicHotkey = id: parameters: ''
+    launchctl asuser "$(id -u -- ${username})" sudo --user=${username} -- \
+      defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add ${id} \
+      '<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array>${
+        pkgs.lib.concatMapStrings (n: "<integer>${toString n}</integer>") parameters
+      }</array><key>type</key><string>standard</string></dict></dict>' || true
+  '';
 in
 {
   system = {
@@ -45,12 +70,14 @@ in
       fi
     '';
 
-    # Set the login shell, and release ctrl+space from macOS.
+    # Set the login shell, and release ctrl+space and cmd+space from macOS.
     #
     # Neovim binds ctrl+space (blink's manual completion, LazyVim's syntax-node
     # selection), and macOS takes it first for "select the previous input
     # source" (symbolic hotkey 60). Nothing is lost by turning
     # that off: Karabiner switches kana and eisuu on a tap of cmd instead.
+    # cmd+space opens Tinycast (home-darwin/tinycast.nix) in place of
+    # Spotlight (64).
     #
     # -dict-add rather than CustomUserPreferences. nix-darwin writes a custom
     # preference with `defaults write <domain> <key> <plist>`, which replaces
@@ -61,10 +88,8 @@ in
       echo "Setting login shell to zsh..."
       sudo chsh -s ${zshPath} ${username} || true
 
-      echo "Releasing ctrl+space from input source switching..."
-      launchctl asuser "$(id -u -- ${username})" sudo --user=${username} -- \
-        defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 60 \
-        '<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>262144</integer></array><key>type</key><string>standard</string></dict></dict>' || true
+      echo "Releasing ctrl+space and cmd+space from macOS..."
+      ${pkgs.lib.concatStrings (pkgs.lib.mapAttrsToList disableSymbolicHotkey disabledSymbolicHotkeys)}
       launchctl asuser "$(id -u -- ${username})" sudo --user=${username} -- \
         /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true
     '';

@@ -80,6 +80,10 @@
         trusted = true;
       }
     ];
+
+    masApps = {
+      Xcode = 497799835;
+    };
   };
 
   # Arto and zmk-battery-center are neither signed nor notarized, so

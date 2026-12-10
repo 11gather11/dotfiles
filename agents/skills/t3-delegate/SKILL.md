@@ -45,10 +45,10 @@ than switching to a CLI or another provider without the user asking.
      stays on disk long after the child finishes, so read-only children
      (review, research, verification) never get one.
    - A child's worktree gets the project's setup scripts only when this
-     thread runs in Full access, so below it the files git ignores
-     (`CLAUDE.local.md`, `.claude/settings.local.json`, `.env`) are missing.
-     Start the task with: run `wt-local-files "$PWD" "<main checkout>"`,
-     giving this checkout's main worktree
+     thread runs in Full access, so below it the `.envrc` stays blocked and
+     the files git ignores (`CLAUDE.local.md`, `.claude/settings.local.json`,
+     `.env`) are missing. Start the task with: run
+     `worktree-setup "$PWD" "<main checkout>"`, giving this checkout's main worktree
      (`git rev-parse --path-format=absolute --git-common-dir`, minus `/.git`).
    - Children that edit run side by side on this machine and share its CI.
      Tell each to run whole-machine checks (the full suite, stories, e2e, the

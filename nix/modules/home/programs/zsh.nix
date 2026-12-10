@@ -8,7 +8,6 @@ let
   toolHooks = pkgs.runCommand "zsh-tool-hooks.zsh" { } ''
     {
       ${lib.getExe pkgs.zoxide} init zsh
-      ${lib.getExe pkgs.worktrunk} config shell init zsh
       printf 'export LS_COLORS=%q\n' "$(${lib.getExe pkgs.vivid} generate catppuccin-mocha)"
     } > "$out"
   '';

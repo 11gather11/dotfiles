@@ -37,10 +37,10 @@ and anything that failed or was kept.
 
 For each main checkout in `ghq list -p` that has linked worktrees (its
 `git rev-parse --git-dir` equals its `--git-common-dir`), run
-`wt -C <checkout> step prune --dry-run`, then the same without `--dry-run`.
-It removes only worktrees and branches already integrated into the default
-branch, and skips any younger than a day, so a worker still running keeps its
-worktree. Report what it skipped and why.
+`git -C <checkout> worktree prune`, which drops only the records of worktrees
+whose directory is already gone. List the linked worktrees that remain outside
+`~/.t3/worktrees` with their branch and last commit date, and leave removing
+them to the user.
 
 T3 Code's storage cleanup owns `~/.t3/worktrees`; its policy is
 `storageCleanup` in `nix/modules/home-darwin/t3code.nix` of the dotfiles

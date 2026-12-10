@@ -70,16 +70,14 @@ let
     };
     worktreeCleanup = null;
 
-    # T3 Code makes a thread's worktree itself, without wt, so the files git
-    # ignores (CLAUDE.local.md, .claude/settings.local.json) are missing there
-    # and Claude starts without them. The same link wt's pre-start hook makes
-    # (programs/worktrunk.nix), before the agent starts. With
-    # projectSettingsFolded these apply to every project.
+    # T3 Code runs only the first script with runOnWorktreeCreate, so all of a
+    # new worktree's preparation is one script (home-darwin/worktree-setup.nix).
+    # With projectSettingsFolded it applies to every project.
     defaultProjectScripts = [
       {
-        id = "local-files";
-        name = "Link local files";
-        command = ''wt-local-files "$T3CODE_WORKTREE_PATH" "$T3CODE_PROJECT_ROOT"'';
+        id = "worktree-setup";
+        name = "Worktree setup";
+        command = ''worktree-setup "$T3CODE_WORKTREE_PATH" "$T3CODE_PROJECT_ROOT"'';
         icon = "configure";
         runOnWorktreeCreate = true;
         async = false;

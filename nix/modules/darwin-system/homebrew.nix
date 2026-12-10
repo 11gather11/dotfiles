@@ -11,6 +11,7 @@
       "arto-app/tap"
       "kamillobinski/thock"
       "kot149/tap"
+      "thiloreintjes/tinybar"
       "typewhisper/tap"
     ];
 
@@ -58,6 +59,12 @@
       # Typing sounds; taken over Klack for its importable sound packs.
       {
         name = "kamillobinski/thock/thock";
+        trusted = true;
+      }
+      # AI agents' usage limits in the menu bar; taken over CodexBar, which
+      # weighed on the machine, for being built without WebKit.
+      {
+        name = "thiloreintjes/tinybar/tinybar";
         trusted = true;
       }
       {

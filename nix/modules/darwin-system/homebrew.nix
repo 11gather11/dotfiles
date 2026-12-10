@@ -34,7 +34,6 @@
       "bambu-studio"
       "chatgpt"
       "claude"
-      "codexbar"
       "discord"
       "ghostty"
       "google-chrome"

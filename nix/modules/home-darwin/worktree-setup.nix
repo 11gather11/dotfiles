@@ -16,6 +16,11 @@ let
       primary="$2"
       [ "$worktree" != "$primary" ] || exit 0
 
+      # foundRC.allowed is 0 for allowed, 1 for not yet allowed, 2 for denied.
+      trusted() {
+        [ "$(cd "$1" && direnv status --json | jq '.state.foundRC.allowed')" = 0 ]
+      }
+
       # direnv records trust per path and content, so a new worktree's .envrc
       # is blocked even when it is byte for byte the one already allowed in the
       # primary checkout, and every shell opened there starts with an error.
@@ -25,9 +30,7 @@ let
       # `direnv allow` by hand.
       if [ -f "$worktree/.envrc" ] && [ -f "$primary/.envrc" ] \
         && cmp -s "$worktree/.envrc" "$primary/.envrc"; then
-        # foundRC.allowed is 0 for allowed, 1 for not yet allowed, 2 for denied.
-        allowed="$(cd "$primary" && direnv status --json | jq '.state.foundRC.allowed')" || allowed=""
-        if [ "$allowed" = 0 ]; then
+        if trusted "$primary"; then
           direnv allow "$worktree" || true
         fi
       fi
@@ -80,6 +83,16 @@ let
           | while IFS= read -r -d "" rel; do
             place copy "$rel" || true
           done
+      fi
+
+      # What a worktree needs beyond files, such as its dependencies, the
+      # repository prepares in its own tracked, executable .worktree-setup, run
+      # in the worktree's direnv environment. Only once direnv trusts that
+      # worktree: entering it already runs the branch's flake, so this trusts
+      # no code that direnv would not. A failure leaves a worktree worth having.
+      if [ -x "$worktree/.worktree-setup" ] && trusted "$worktree"; then
+        (cd "$worktree" && direnv exec . ./.worktree-setup) \
+          || echo "worktree-setup: .worktree-setup failed in $worktree" >&2
       fi
     '';
   };

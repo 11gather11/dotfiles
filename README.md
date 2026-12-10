@@ -101,7 +101,7 @@ All dotfiles are managed via Home Manager's `home.file` with symlinks to the rep
 
 ### Managed by Nix
 
-- **AI Development Tools**: claude-code, codex, herdr-app
+- **AI Development Tools**: claude-code, codex, grok, herdr-app
 - **Core Tools**: git, neovim, zsh, ripgrep, fd, fzf, bat, eza, and more
 - **Development**: Node.js, Bun, pnpm, uv, nixd
 - **System Configuration** (macOS): Touch ID for sudo, Homebrew integration

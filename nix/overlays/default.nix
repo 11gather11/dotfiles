@@ -3,7 +3,6 @@ let
   # Import all overlay files in this directory
   overlayFiles = [
     ./claude-code.nix
-    ./herdr-app.nix
     ./writing-tools.nix
   ];
 

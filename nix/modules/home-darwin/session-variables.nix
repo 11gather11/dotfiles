@@ -1,9 +1,9 @@
 # home.sessionVariables reach the shells through hm-session-vars.sh, which an
 # application started from the Dock or Finder never sources. Anything such an
 # application starts inherits the launchd session's environment instead, so a
-# variable declared for the shells was missing there: herdr-core, started by
-# Herdr.app, ran `hc run -- claude` without CLAUDE_CONFIG_DIR and Claude Code
-# came up logged out against an empty ~/.claude.
+# variable declared for the shells was missing there: an agent T3 Code starts
+# would run without CLAUDE_CONFIG_DIR, and Claude Code come up logged out
+# against an empty ~/.claude.
 #
 # This publishes every declared variable to the launchd session at login, so a
 # module declaring one does not also have to know that GUI processes exist.

@@ -18,7 +18,6 @@
 #   vivid     `vivid generate catppuccin-mocha` in programs/zsh.nix
 #   Neovim    nvim/lua/plugins/colorscheme.lua
 #   starship  the catppuccin-powerline preset, in programs/starship.nix
-#   herdr-app herdr-app/themes/catppuccin-mocha.json, Ghostty's palette
 #   t3code    nix/modules/home-darwin/t3code-catppuccin.json
 _: {
   # Ghostty's bundled theme, by display name.

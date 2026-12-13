@@ -44,7 +44,7 @@ boundary requires UTC.
 ## In this repository
 
 - CI steps use `shell: nu {0}` with `hustcer/setup-nu` and an explicit pinned
-  `version:`; see `.github/workflows/update-overlays.yaml`.
+  `version:`; see `.github/workflows/update-skill-sources.yaml`.
 - Standalone scripts live beside their consumer, e.g.
   `agents/skills/edit-skills/scripts/audit.nu`.
 - `nu` and `nufmt` are not on the interactive PATH; run them through comma

@@ -27,7 +27,7 @@ let
     features.terminal_theme = true;
   };
 
-  # config.toml cannot be generated whole the way herdr's is: grok writes its
+  # config.toml cannot be generated whole: grok writes its
   # own state into the same file — the privacy banner acknowledgement, whether
   # the official marketplace was already installed — and overwriting it would
   # replay those first-run steps on every switch. Nor is there another file to

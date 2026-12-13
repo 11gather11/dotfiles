@@ -41,8 +41,6 @@
       # xAI's agent app: its bots work on a cloud computer of their own and
       # can be started from Slack, GitHub and the phone. Updates itself.
       "grok-bot"
-      # herdr's official desktop app, on trial. Updates itself (auto_updates).
-      "herdr-app"
       "karabiner-elements"
       "microsoft-teams"
       "shottr"
@@ -51,7 +49,7 @@
       "steam"
       "tailscale-app"
       # A GUI that runs Claude Code and Codex threads, reachable from the iPad
-      # and iPhone apps; on trial beside herdr-app. Its policy is t3code.nix.
+      # and iPhone apps. Its policy is t3code.nix.
       # Nightly, as upstream: fixes and new providers land there before a
       # stable release, and the app updates itself.
       "t3-code@nightly"

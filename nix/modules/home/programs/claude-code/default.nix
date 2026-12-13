@@ -36,22 +36,6 @@ let
       text = builtins.readFile ./suiko-lint.sh;
     }
   );
-  # hc comes from PATH, not runtimeInputs: it is the wrapped herdr-core that
-  # herdr-app.nix installs, and the hook does nothing outside its terminals.
-  hcSession = lib.getExe (
-    pkgs.writeShellApplication {
-      name = "claude-hc-session";
-      runtimeInputs = with pkgs; [
-        jq
-        coreutils
-      ];
-      bashOptions = [
-        "nounset"
-        "pipefail"
-      ];
-      text = builtins.readFile ./hc-session.sh;
-    }
-  );
   mergeConfig = helpers.mergeConfig pkgs;
 
   # The names agents type to review, one per reviewer; the review-loop skill
@@ -139,35 +123,6 @@ let
   };
 
   darwinSettings = lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-    # Which conversation each herdr-core terminal holds, so claude-resume can
-    # bring it back. Darwin
-    # only, as herdr-core is installed only there (herdr-app.nix).
-    hooks = {
-      SessionStart = [
-        {
-          matcher = "*";
-          hooks = [
-            {
-              type = "command";
-              command = "${hcSession} start";
-              timeout = 10;
-            }
-          ];
-        }
-      ];
-      SessionEnd = [
-        {
-          matcher = "*";
-          hooks = [
-            {
-              type = "command";
-              command = "${hcSession} end";
-              timeout = 10;
-            }
-          ];
-        }
-      ];
-    };
     permissions = {
       defaultMode = "auto";
       allow = [

@@ -54,8 +54,11 @@ in
     # rather than nixpkgs, which carries the same CLI several releases behind.
     packages = [ pkgs.llm-agents.antigravity-cli ];
 
-    # agy reads AGENTS.md only in the project; its user-level file is GEMINI.md.
-    file.".gemini/GEMINI.md".text = helpers.globalInstructions [ ];
+    # agy reads AGENTS.md only in the project; its user-level file is GEMINI.md,
+    # with antigravity/GEMINI.md, which only agy needs, at the end.
+    file.".gemini/GEMINI.md".text = helpers.globalInstructions [
+      (builtins.readFile ../../../../antigravity/GEMINI.md)
+    ];
     # agy reads ~/.agents/skills on its own, but T3 Code starts it with a
     # profile of its own and links in only ~/.gemini's config/skills and
     # antigravity-cli/skills, so in T3 the skills come through here. agy

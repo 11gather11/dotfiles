@@ -7,7 +7,7 @@
 # only in the diff range, so they share one implementation.
 
 # Touching any of these means the configuration has to be applied again.
-const APPLIED_PATHS = '^(flake\.nix|flake\.lock|nix/|agents/|codex/AGENTS\.md)'
+const APPLIED_PATHS = '^(flake\.nix|flake\.lock|nix/|agents/|codex/AGENTS\.md|antigravity/GEMINI\.md)'
 
 # Paths from a NUL-separated git listing, so a path with a space or a newline
 # stays one path.

@@ -1,6 +1,6 @@
 # Agent Skills
 
-Shared skills for AI agents (Claude Code, Codex, etc.) managed via [agent-skills-nix](https://github.com/Kyure-A/agent-skills-nix).
+Shared skills for AI agents (Claude Code, Codex, agy) managed via [agent-skills-nix](https://github.com/Kyure-A/agent-skills-nix).
 
 ## Shared Instructions (`shared/`)
 
@@ -10,15 +10,16 @@ Shared skills for AI agents (Claude Code, Codex, etc.) managed via [agent-skills
 
 - **Claude Code**: reads `agents/AGENTS.md` as `~/.config/claude/CLAUDE.md`, a symlink, so edits apply without a switch (`nix/modules/home/programs/claude-code/default.nix`)
 - **Codex**: `~/.codex/AGENTS.md` (`$CODEX_HOME`) is generated at switch time from `agents/AGENTS.md`, with the imports replaced by the fragments' text and `codex/AGENTS.md` (Codex-only sections) appended (`nix/modules/home/programs/codex.nix`)
+- **agy**: `~/.gemini/GEMINI.md` is generated the same way, with `antigravity/GEMINI.md` (agy-only sections) appended (`nix/modules/home/programs/antigravity.nix`)
 
-Edit the fragments here, never the per-agent copies. Codex picks up changes only after `nix run .#switch`.
+Edit the fragments here, never the per-agent copies. Codex and agy pick up changes only after `nix run .#switch`.
 
 ## Configuration
 
 Skills are configured in `nix/modules/home/agent-skills.nix` and deployed to:
 
-- `~/.config/claude/skills/`
-- `~/.config/codex/skills/`
+- `~/.config/claude/skills/` (Claude Code)
+- `~/.agents/skills/` (Codex, and agy through `~/.gemini/config/skills`)
 
 ## Adding a New Skill
 

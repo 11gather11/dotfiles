@@ -6,7 +6,7 @@ description: Conventions for agent instructions and skills in this repository. U
 # Agent Instructions
 
 Global instructions (`agents/AGENTS.md`, `claude/rules/*.md`, `agents/shared/*.md`,
-`codex/AGENTS.md`) and every skill's name and description load into every
+`codex/AGENTS.md`, `antigravity/GEMINI.md`) and every skill's name and description load into every
 session; skill bodies load only when chosen. Every line has to earn that cost.
 
 This skill owns where things go and which rules they follow. How to word them
@@ -37,10 +37,11 @@ This skill owns where things go and which rules they follow. How to word them
   `skills.explicit.<name>`, as `agent-browser` does.
 - Renaming a skill means updating every reference:
   `rg -n '<old-name>' --hidden -g '!.git'`, including other skills,
-  `agents/shared/`, and the `.claude/skills/` pages and records.
+  `agents/shared/`, and the `.agents/skills/` pages and records.
 - A new `agents/shared/` fragment needs only an `@` import in `agents/AGENTS.md`:
-  Codex's AGENTS.md is built from those imports. A rule only Claude Code can act
-  on goes in `claude/rules/`, and one only Codex can in `codex/AGENTS.md`.
+  Codex's AGENTS.md and agy's GEMINI.md are built from those imports. A rule
+  only Claude Code can act on goes in `claude/rules/`, one only Codex can in
+  `codex/AGENTS.md`, and one only agy can in `antigravity/GEMINI.md`.
 - For a pointer to a repo file as the source of truth, `review-loop` is the
   model: it says the model choice "is made and explained in
   `nix/modules/home/programs/codex.nix`" rather than restating it.
@@ -79,10 +80,10 @@ inputs.
 ## Auditing the Collection
 
 1. From the repository root, run `agents/skills/edit-skills/scripts/audit.nu`
-   and `agents/skills/edit-skills/scripts/audit.nu .claude/skills` for SKILL.md
+   and `agents/skills/edit-skills/scripts/audit.nu .agents/skills` for SKILL.md
    lengths and frontmatter limits. Both directories hold skills.
 2. Read every name and description together —
-   `rg -N '^(name|description):' agents/skills/*/SKILL.md .claude/skills/*/SKILL.md` — and look for
+   `rg -N '^(name|description):' agents/skills/*/SKILL.md .agents/skills/*/SKILL.md` — and look for
    overlapping triggers (merge, or cross-link by name), descriptions that
    lack what the skill does or the words the user types, and names
    that are not the word the user would use.

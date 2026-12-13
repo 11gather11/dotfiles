@@ -26,17 +26,22 @@ configuration has been applied once.
   configuration: `home.*` and `programs.*` under `home*/`, anything nix-darwin owns
   under `darwin-system/`. `nix/lib/` is not modules.
 - `agents/AGENTS.md` is the global instructions for every agent: Claude Code reads
-  it as its user CLAUDE.md, and Codex's `AGENTS.md` is generated from it at switch
-  time with its `agents/shared/` imports inlined. Edit it and the fragments once;
-  never copy text between agents. Only what one agent alone can act on goes apart:
-  `claude/rules/` for Claude Code, `codex/AGENTS.md` for Codex.
+  it as its user CLAUDE.md, and Codex's `AGENTS.md` and agy's `GEMINI.md` are
+  generated from it at switch time with its `agents/shared/` imports inlined. Edit
+  it and the fragments once; never copy text between agents. Only what one agent
+  alone can act on goes apart: `claude/rules/` for Claude Code, `codex/AGENTS.md`
+  for Codex, `antigravity/GEMINI.md` for agy.
+- Skills reach every agent: `agents/skills/` for the user's own, plugins for
+  mattpocock/skills and t3-pstack (`nix/modules/home/agent-skills.nix`), and
+  `.agents/skills/` for this repository's, which Claude Code reads through the
+  `.claude/skills` symlink.
 - `claude/` is symlinked to `~/.config/claude`, so edits there apply to the running
   Claude Code without a switch.
 - Per-directory docs are READMEs (`agents/README.md`), not
   `CLAUDE.md`: they describe the directory rather than instruct an agent, and a
   nested `CLAUDE.md` would load itself into every session that touches the tree.
-  `agents/AGENTS.md` and `codex/AGENTS.md` are the global instructions under the
-  name their agents read, not directory docs. Read the relevant README before
+  `agents/AGENTS.md`, `codex/AGENTS.md` and `antigravity/GEMINI.md` are the global
+  instructions under the name their agents read, not directory docs. Read the relevant README before
   editing in its directory.
 
 ## Scripting Language Choice
@@ -75,5 +80,6 @@ with "the client" in place of its name.
 
 Editing a Nix file does not change the system until you switch. The pre-commit
 hook runs treefmt and the Nix linters; the post-commit hook runs `nix run .#switch`
-when `flake.nix`, `flake.lock`, `nix/`, `agents/` or `codex/AGENTS.md` changed. Run
+when `flake.nix`, `flake.lock`, `nix/`, `agents/`, `codex/AGENTS.md` or
+`antigravity/GEMINI.md` changed. Run
 `nix run .#switch` by hand when you need the change active before committing.

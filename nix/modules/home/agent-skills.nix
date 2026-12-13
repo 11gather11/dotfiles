@@ -3,10 +3,12 @@
 #
 # Skills are deployed to ~/.agents (standard location, which Codex reads) and
 # ~/.config/claude/skills. mattpocock/skills and t3-pstack are the exceptions:
-# Claude Code loads each whole as a plugin, and Codex does not get them.
+# Claude Code loads Matt's whole as a plugin, and t3-pstack loads only in the
+# agents T3 Code starts.
 {
   pkgs,
   lib,
+  config,
   inputs,
   local-skills,
   ...
@@ -23,26 +25,7 @@ let
     lockFile = ../../../registry/sources.lock.json;
   };
 
-  t3PstackPlugin = "${registrySources."t3-pstack".path}/plugins/pstack";
-  # agy reads a plugin's hooks from hooks.json at its root, which the plugin
-  # ships in Devin's form; t3-pstack's installer writes this one into each
-  # agy copy instead (tools/install/antigravity.mjs).
-  t3PstackAgy = pkgs.runCommand "t3-pstack-antigravity" { } ''
-    cp -r ${t3PstackPlugin} $out
-    chmod -R u+w $out
-    cat > $out/hooks.json <<'JSON'
-    {
-      "t3-pstack": {
-        "SessionStart": [
-          {
-            "type": "command",
-            "command": "sh ./hooks/session-start.sh antigravity"
-          }
-        ]
-      }
-    }
-    JSON
-  '';
+  t3Pstack = registrySources."t3-pstack".path;
 in
 {
   programs.agent-skills = {
@@ -119,13 +102,6 @@ in
   # so skills-sources-lock still moves it.
   xdg.configFile."claude/skills/mattpocock-skills".source = registrySources.mattpocock.path;
 
-  # t3-pstack: poteto's pstack with its Cursor mechanics rewritten for T3
-  # Code, so its subagents, panels and PR watches run as T3 child threads on
-  # any provider, and reviews can go to another vendor's model. It runs only
-  # inside T3 Code. Claude Code loads it as a plugin directory, like the one
-  # above, as /t3-pstack:<name>.
-  xdg.configFile."claude/skills/t3-pstack".source = t3PstackPlugin;
-
   home.file =
     let
       mattRoot = registrySources.mattpocock.path;
@@ -140,11 +116,46 @@ in
         name = ".agents/skills/${baseNameOf skill}";
         value.source = "${mattRoot}/${skill}";
       }) mattManifest.skills
-    )
-    // {
-      # T3 Code starts agy with a profile of its own, named by the SHA-256 of
-      # the instance ID, and agy finds plugins only under that profile.
-      ".t3/userdata/providers/antigravity/${builtins.hashString "sha256" "antigravity"}/config/plugins/t3-pstack".source =
-        t3PstackAgy;
-    };
+    );
+
+  # t3-pstack: poteto's pstack with its Cursor mechanics rewritten for T3
+  # Code, so its subagents, panels and PR watches run as T3 child threads on
+  # any provider, and reviews can go to another vendor's model. It works only
+  # inside T3, and loads only in the agents T3 starts: t3code.nix points each
+  # provider instance at it. The upstream installer lays it out for each of
+  # them, Codex's marketplace install and trusted hook and agy's profile copy
+  # included, from the pinned source with no fetch, and a second run changes
+  # nothing. It never writes T3's settings, so it runs after they are merged.
+  #
+  # The source it is given is a writable copy at a fixed path, not the store
+  # path. The installer copies agy's plugin with the source's permissions and
+  # then writes into the copy, which fails on read-only store files. And Codex
+  # records the path as its marketplace's source: the installer leaves a
+  # marketplace whose source moved as someone else's, so a store path that
+  # changes with each release would leave Codex on the old one.
+  #
+  # CLAUDE_CODE_PLUGIN_DIRS is T3's to set for its own Claude; a switch run
+  # from a T3 thread inherits it, and the installer refuses it as a leak.
+  home.activation.installT3Pstack =
+    let
+      source = "${config.home.homeDirectory}/.local/state/t3-pstack/source";
+    in
+    lib.hm.dag.entryAfter
+      [
+        "linkGeneration"
+        "writeCodexConfig"
+        "writeT3codeSettings"
+      ]
+      ''
+        $DRY_RUN_CMD rm -rf ${source}
+        $DRY_RUN_CMD mkdir -p "$(dirname ${source})"
+        $DRY_RUN_CMD cp -R ${t3Pstack} ${source}
+        $DRY_RUN_CMD chmod -R u+w ${source}
+        $DRY_RUN_CMD env -u CLAUDE_CODE_PLUGIN_DIRS \
+          PATH="${config.home.profileDirectory}/bin:$PATH" \
+          CLAUDE_CONFIG_DIR="${config.home.sessionVariables.CLAUDE_CONFIG_DIR}" \
+          CODEX_HOME="${config.home.sessionVariables.CODEX_HOME}" \
+          ${lib.getExe pkgs.nodejs} ${source}/tools/install.mjs install --source ${source} ||
+          echo "t3-pstack: install incomplete; see the checks above" >&2
+      '';
 }

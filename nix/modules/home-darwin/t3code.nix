@@ -9,6 +9,8 @@ let
   mergeConfig = helpers.mergeConfig pkgs;
   userdata = "${config.home.homeDirectory}/.t3/userdata";
   profileBin = "${config.home.profileDirectory}/bin";
+  # Where the t3-pstack installer keeps the copies T3's agents load.
+  t3PstackData = "${config.home.homeDirectory}/.local/share/t3-pstack";
 
   settings = {
     defaultModelSelection = {
@@ -110,6 +112,14 @@ let
           binaryPath = "${profileBin}/claude";
           homePath = config.home.sessionVariables.CLAUDE_CONFIG_DIR;
         };
+        # t3-pstack loads only in the agents T3 starts; the copy is laid out by
+        # agent-skills.nix's install step.
+        environment = [
+          {
+            name = "CLAUDE_CODE_PLUGIN_DIRS";
+            value = "${t3PstackData}/plugin";
+          }
+        ];
       };
       codex = {
         driver = "codex";
@@ -118,6 +128,8 @@ let
         config = {
           binaryPath = "${profileBin}/codex";
           homePath = "${config.home.homeDirectory}/.codex";
+          # Installed disabled, so it loads only here.
+          launchArgs = "-c plugins.t3-pstack@t3-pstack.enabled=true";
         };
       };
       # Its limits come from `agy usage` run on the instance's sign-in, which

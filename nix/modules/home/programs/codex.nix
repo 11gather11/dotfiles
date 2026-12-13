@@ -43,10 +43,8 @@ let
     agents = {
       max_concurrent_threads_per_session = 100;
       # The same model and depth the lead runs: a subagent reads the code the
-      # review is built on, and what it misses the lead never sees. Sol carries
-      # the depth that max used to buy on a weaker model, and these run up to a
-      # hundred at a time.
-      default_subagent_model = "gpt-6.2-sol";
+      # review is built on, and what it misses the lead never sees.
+      default_subagent_model = "gpt-6.3-astra";
       default_subagent_reasoning_effort = "medium";
     };
 
@@ -71,22 +69,18 @@ let
       ];
     };
 
-    # Codex here is mostly a reviewer, and a review misses what the model
-    # cannot see. Luna is the cheap-and-fast tier, which the previous plan was
-    # the reason for; Sol is the workhorse tier above it, and the plan no
-    # longer makes that the deciding factor. GPT-6.2 Sol comes within half a
-    # point of 6.2 Astra on Cognition's FrontierCode 2.0 at about a fifth of
-    # the cost, at 6.1 Sol's price, and its system card reports fewer factual
-    # errors than 6 Astra — the kind a reviewer's finding cannot afford.
-    model = "gpt-6.2-sol";
+    # Codex is one of the three agents T3 switches between, and the reviewer
+    # for what Claude writes. GPT-6.3 Astra is the flagship with no 6.3 Sol
+    # beside it; 6.2, Sol included, was rejected for breaking code it touched.
+    model = "gpt-6.3-astra";
     # auto_review requires the on-request approval policy
     approval_policy = "on-request";
     approvals_reviewer = "auto_review";
     # Measured from this machine's own session logs, reasoning tokens per turn:
     # max 50,282, xhigh about half of that, high 1,953. The depth bought there
-    # is what a weaker model needs to keep up; on Sol the base model carries
-    # more of it, so the default is medium, the level OpenAI gives Sol as its
-    # starting point, and `/model` raises it for the work that asks. Those
+    # is what a weaker model needs to keep up; on Astra the base model carries
+    # more of it, so the default is medium, the level OpenAI gives Astra as
+    # its starting point, and `/model` raises it for the work that asks. Those
     # numbers were 5.6 Sol's, and levels do not map across generations.
     model_reasoning_effort = "medium";
     # The fast tier buys 1.5x speed for higher usage. What Codex does here runs

@@ -2,12 +2,12 @@
 # Keeps `gh pr create` behind a review of the tree the PR is opened from, by
 # the other vendor's model than the one that wrote it.
 #
-# `run --by gemini|claude` runs that model's review, one round of the
+# `run --by codex|gemini|claude` runs that model's review, one round of the
 # review-loop skill, and, when it finishes with a verdict, records the commit it
 # covered and who reviewed it. `pr -- <gh arguments>` is called by the `gh`
 # wrapper (programs/gh.nix) before every gh command, and refuses `gh pr create`
 # from a commit with no review by someone other than its author. `run` is
-# called as gemini-review-run and claude-review-run (see
+# called as codex-review-run, gemini-review-run and claude-review-run (see
 # nix/lib/helpers/review-gate.nix).
 #
 # The gate sits in front of gh rather than in each agent's hooks, so it holds
@@ -17,9 +17,9 @@
 # parse: however the command is spelt — quoted, continued, behind `bash -c` —
 # it reaches gh as words.
 #
-# The author is the nearest agent among gh's ancestors, by process name. Claude
-# needs Gemini's review and Gemini needs Claude's; any other agent, Codex
-# included, may have either, since both are another vendor to it. With no agent among them a
+# The author is the nearest agent among gh's ancestors, by process name. A
+# review counts when its reviewer is any vendor but the author's: the agents
+# take turns writing, so no one reviewer can be fixed. With no agent among them a
 # person typed the command, and the gate stays out of the way. The nearest one
 # rather than an environment variable, which nested agents inherit from the
 # outer one. A record from before reviewers were recorded is empty: it was
@@ -91,9 +91,9 @@ run)
 	fi
 	[ "${1:-}" = "--" ] && shift
 	case "$by" in
-	gemini | claude) ;;
+	codex | gemini | claude) ;;
 	*)
-		echo "review-run: --by is gemini or claude, not '$by'" >&2
+		echo "review-run: --by is codex, gemini or claude, not '$by'" >&2
 		exit 64
 		;;
 	esac
@@ -165,7 +165,13 @@ VERDICT: APPROVE or CHANGES
 S1 [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>"
 
 	out=$(mktemp)
-	if [ "$by" = gemini ]; then
+	if [ "$by" = codex ]; then
+		# Closed stdin, or codex waits for more input nobody will send. Read-only:
+		# Codex's default sandbox may write the worktree, and a login shell's
+		# direnv hook then reinstalls dependencies without network.
+		codex exec --sandbox read-only "${model[@]}" "$brief" </dev/null | tee "$out"
+		status=${PIPESTATUS[0]}
+	elif [ "$by" = gemini ]; then
 		[ ${#model[@]} -gt 0 ] || model=(--model "Gemini 4 Neon (High)")
 		# Plan mode is what makes this read-only: print mode otherwise approves
 		# every write and command unasked, and in plan mode a headless run denies
@@ -245,9 +251,10 @@ pr)
 	# review still covers the tree, and a second PR off it is as reviewed as the
 	# first.
 	case "$author" in
-	claude) need="gemini-review-run (Gemini reviews what Claude wrote)" ;;
-	gemini) need="claude-review-run (Claude reviews what Gemini wrote)" ;;
-	*) need="gemini-review-run or claude-review-run" ;;
+	claude) need="codex-review-run or gemini-review-run" ;;
+	codex) need="claude-review-run or gemini-review-run" ;;
+	gemini) need="codex-review-run or claude-review-run" ;;
+	*) need="codex-review-run, gemini-review-run or claude-review-run" ;;
 	esac
 	echo "BLOCKED: No completed review by another vendor's model covers the commit this PR would be opened from. Run $need with --base <branch> (or --commit <sha>) in this checkout and let it finish, then open the PR from here." >&2
 	exit 2

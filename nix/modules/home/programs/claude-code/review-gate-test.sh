@@ -17,14 +17,14 @@ trap 'rm -rf "$work"' EXIT
 
 export XDG_STATE_HOME="$work/state"
 
-# Stand-ins for agy and claude. The gate only needs to know whether the review
+# Stand-ins for codex, agy and claude. The gate only needs to know whether the review
 # ran to a verdict: its exit status, and a VERDICT line unless FAKE_NO_VERDICT
 # is set.
 fakebin="$work/bin"
 mkdir -p "$fakebin"
 # With FAKE_ARGS set, each also writes the arguments it was given there, one
 # per line, for the cases that check what the reviewer is told.
-for fake in agy:FAKE_AGY_STATUS claude:FAKE_CLAUDE_STATUS; do
+for fake in codex:FAKE_CODEX_STATUS agy:FAKE_AGY_STATUS claude:FAKE_CLAUDE_STATUS; do
 	printf '#!/bin/sh\n[ -n "${FAKE_ARGS:-}" ] && printf "%%s\\n" "$@" >"$FAKE_ARGS"\n[ -n "${FAKE_NO_VERDICT:-}" ] || echo "VERDICT: APPROVE"\nexit "${%s:-0}"\n' "${fake#*:}" >"$fakebin/${fake%%:*}"
 	chmod +x "$fakebin/${fake%%:*}"
 done
@@ -137,6 +137,13 @@ expect "a Gemini review opens the gate for a PR Claude wrote" 0 "$(check "$work/
 expect "a Gemini review opens the gate for a PR Codex wrote" 0 "$(check "$work/repo_d" codex)"
 FAKE_CLAUDE_STATUS=1 review "$work/repo_d" --by claude --base main
 expect "a Claude review that failed leaves the earlier record as it was" 2 "$(check "$work/repo_d" gemini)"
+commit repo_d by-codex
+review "$work/repo_d" --by codex --base main
+expect "a Codex review does not open the gate for Codex's own PR" 2 "$(check "$work/repo_d" codex)"
+expect "a Codex review opens the gate for a PR Claude wrote" 0 "$(check "$work/repo_d")"
+expect "a Codex review opens the gate for a PR Gemini wrote" 0 "$(check "$work/repo_d" gemini)"
+FAKE_CODEX_STATUS=1 review "$work/repo_d" --by codex --base main
+expect "a Codex review that failed leaves the earlier record as it was" 0 "$(check "$work/repo_d")"
 
 # Records from before reviewers were named are empty files, all of them Codex
 # reviews: they keep opening the gate for Claude, and only for Claude.
@@ -145,13 +152,13 @@ commit repo_d legacy
 expect "an unnamed record still opens the gate for Claude" 0 "$(check "$work/repo_d")"
 expect "an unnamed record does not open the gate for Codex" 2 "$(check "$work/repo_d" codex)"
 
-(cd "$work/repo_d" && bash "$gate" run --by codex --base main >/dev/null 2>&1)
+(cd "$work/repo_d" && bash "$gate" run --by grok --base main >/dev/null 2>&1)
 expect "an unknown reviewer is refused" 64 "$?"
 
 # Each round of review-loop is one run: the reviewer has no history, so the
 # intent and the ledger of earlier rounds have to reach it in the brief.
 printf 'S1 fixed: guard added\n' >"$work/ledger"
-for by in gemini claude; do
+for by in codex gemini claude; do
 	FAKE_ARGS="$work/args" review "$work/repo_d" --by "$by" --base main --intent "fix the parser" --ledger "$work/ledger"
 	grep -q 'git diff main...HEAD' "$work/args" &&
 		grep -q '^Intent: fix the parser$' "$work/args" &&

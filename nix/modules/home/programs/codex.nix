@@ -123,11 +123,12 @@ let
   };
 
   # Commands the owner has decided always to allow, so the auto_review
-  # approver does not stop a Codex worker each time it asks Claude for a
-  # review. Codex splits a `zsh -lc '…'` script into its commands and checks
+  # approver does not stop a Codex worker each time it asks another vendor
+  # for a review. Codex splits a `zsh -lc '…'` script into its commands and checks
   # each one, so these need no form for the wrapped call.
   execRules = pkgs.writeText "codex-nix.rules" ''
     prefix_rule(pattern = ["claude-review-run"], decision = "allow")
+    prefix_rule(pattern = ["gemini-review-run"], decision = "allow")
   '';
 in
 {

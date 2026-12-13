@@ -54,10 +54,13 @@ let
   );
   mergeConfig = helpers.mergeConfig pkgs;
 
-  # The names agents type to review: gemini-review-run for what Claude wrote,
-  # claude-review-run for what Gemini wrote. They are the same binary as the
+  # The names agents type to review, one per reviewer; the review-loop skill
+  # says which one each author calls. They are the same binary as the
   # gate, so the record a review writes and the record the gate reads cannot
   # drift apart.
+  codexReviewRun = pkgs.writeShellScriptBin "codex-review-run" ''
+    exec ${reviewGate} run --by codex "$@"
+  '';
   geminiReviewRun = pkgs.writeShellScriptBin "gemini-review-run" ''
     exec ${reviewGate} run --by gemini "$@"
   '';
@@ -170,6 +173,7 @@ let
       allow = [
         "Bash(jq -r:*)"
         "Bash(codex exec:*)"
+        "Bash(codex-review-run:*)"
         "Bash(gemini-review-run:*)"
         "Bash(claude-review-run:*)"
         "Bash(codex debug:*)"
@@ -202,6 +206,7 @@ in
           "${pkgs.poppler-utils}/bin"
         ];
       })
+      codexReviewRun
       geminiReviewRun
       claudeReviewRun
     ];

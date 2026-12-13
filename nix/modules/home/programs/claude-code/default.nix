@@ -16,26 +16,7 @@ let
 
   reviewGate = lib.getExe (helpers.reviewGate pkgs);
 
-  # Same shape as the gate above: the wrapper is where PATH is decided, and a
-  # hook whose jq is missing fails open — which for this one would mean silently
-  # never linting anything. grep is GNU's for -P, which the Japanese range test
-  # uses; macOS' own grep has no such flag.
-  suikoLint = lib.getExe (
-    pkgs.writeShellApplication {
-      name = "claude-suiko-lint";
-      runtimeInputs = with pkgs; [
-        jq
-        suiko
-        gnugrep
-        coreutils
-      ];
-      bashOptions = [
-        "nounset"
-        "pipefail"
-      ];
-      text = builtins.readFile ./suiko-lint.sh;
-    }
-  );
+  suikoLint = lib.getExe (helpers.suikoLint pkgs);
   mergeConfig = helpers.mergeConfig pkgs;
 
   # The names agents type to review, one per reviewer; the review-loop skill
@@ -113,7 +94,7 @@ let
           hooks = [
             {
               type = "command";
-              command = suikoLint;
+              command = "${suikoLint} claude";
               timeout = 30;
             }
           ];

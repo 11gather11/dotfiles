@@ -19,6 +19,24 @@ let
 
   tomlFormat = pkgs.formats.toml { };
 
+  # The hooks Codex runs, the same ones Claude Code and agy run. Owned whole:
+  # nothing else here writes this file, and trust lives in config.toml.
+  suikoLint = "${lib.getExe (helpers.suikoLint pkgs)} codex";
+  hooksJson = (pkgs.formats.json { }).generate "codex-hooks.json" {
+    hooks.PostToolUse = [
+      {
+        matcher = "apply_patch";
+        hooks = [
+          {
+            type = "command";
+            command = suikoLint;
+            timeout = 30;
+          }
+        ];
+      }
+    ];
+  };
+
   settings = {
     # Codex only runs hooks when this is on. The trust recorded under [hooks.state] is Codex's own state
     # and is not declared: trusting a hook is a decision to make at the prompt.
@@ -141,36 +159,49 @@ in
       CODEX_HOME = codexHomeDir;
     };
 
-    # Keep the XDG path working as a symlink to the canonical $CODEX_HOME.
-    # Refuse to replace a real directory so existing data is never clobbered
-    # when the migration has not been performed yet.
-    activation.linkCodexXdgDir = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      if [ -e "${codexXdgDir}" ] && [ ! -L "${codexXdgDir}" ]; then
-        echo "Refusing to replace non-symlink ${codexXdgDir}" >&2
-        exit 1
-      fi
+    activation = {
+      # Keep the XDG path working as a symlink to the canonical $CODEX_HOME.
+      # Refuse to replace a real directory so existing data is never clobbered
+      # when the migration has not been performed yet.
+      linkCodexXdgDir = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        if [ -e "${codexXdgDir}" ] && [ ! -L "${codexXdgDir}" ]; then
+          echo "Refusing to replace non-symlink ${codexXdgDir}" >&2
+          exit 1
+        fi
 
-      mkdir -p "${codexHomeDir}" "$(dirname "${codexXdgDir}")"
-      ln -sfn "${codexHomeDir}" "${codexXdgDir}"
-    '';
+        mkdir -p "${codexHomeDir}" "$(dirname "${codexXdgDir}")"
+        ln -sfn "${codexHomeDir}" "${codexXdgDir}"
+      '';
 
-    # Merged rather than generated whole: Codex writes into this same file. It
-    # records [hooks.state] when a hook is trusted at the prompt — the hash of
-    # the file it agreed to run — and the desktop app stores its plugin and MCP
-    # wiring here too. Rewriting the file erased all of that, and the hook
-    # prompt came back on every switch.
-    #
-    # Those keys are kept, not declared. Writing a hook's hash from here would
-    # mean a hook is trusted because this file says so, and a changed hook
-    # would be trusted too, which is what the mechanism exists to prevent.
-    activation.writeCodexConfig = lib.hm.dag.entryAfter [ "linkCodexXdgDir" ] ''
-      $DRY_RUN_CMD ${mergeConfig} "${codexHomeDir}/config.toml" ${tomlFormat.generate "codex-config" settings}
-      chmod 644 "${codexHomeDir}/config.toml"
-      # A real file, not a home.file symlink: Codex skips symlinks in rules/
-      # (codex-cli 0.169.0). Not default.rules, which Codex rewrites itself
-      # when a command is allowed for good at the prompt.
-      $DRY_RUN_CMD install -D -m644 ${execRules} "${codexHomeDir}/rules/nix.rules"
-    '';
+      # Merged rather than generated whole: Codex writes into this same file. It
+      # records [hooks.state] when a hook is trusted at the prompt — the hash of
+      # the file it agreed to run — and the desktop app stores its plugin and MCP
+      # wiring here too. Rewriting the file erased all of that, and the hook
+      # prompt came back on every switch.
+      #
+      # Those keys are kept, not declared. Writing a hook's hash from here would
+      # mean a hook is trusted because this file says so, and a changed hook
+      # would be trusted too, which is what the mechanism exists to prevent. The
+      # hooks declared below are trusted through Codex itself instead, and only
+      # while their command is the store path this switch wrote.
+      writeCodexConfig = lib.hm.dag.entryAfter [ "linkCodexXdgDir" ] ''
+        $DRY_RUN_CMD ${mergeConfig} "${codexHomeDir}/config.toml" ${tomlFormat.generate "codex-config" settings}
+        chmod 644 "${codexHomeDir}/config.toml"
+        # A real file, not a home.file symlink: Codex skips symlinks in rules/
+        # (codex-cli 0.169.0). Not default.rules, which Codex rewrites itself
+        # when a command is allowed for good at the prompt.
+        $DRY_RUN_CMD install -D -m644 ${execRules} "${codexHomeDir}/rules/nix.rules"
+      '';
+
+      # T3's Codex sessions never show the trust prompt, and an untrusted hook
+      # never runs, so the trust is written the way the prompt writes it.
+      writeCodexHooks = lib.hm.dag.entryAfter [ "writeCodexConfig" ] ''
+        $DRY_RUN_CMD install -m644 ${hooksJson} "${codexHomeDir}/hooks.json"
+        CODEX_HOME="${codexHomeDir}" $DRY_RUN_CMD ${lib.getExe pkgs.nodejs} ${./codex-trust-hooks.mjs} \
+          ${lib.getExe pkgs.llm-agents.codex} "${codexHomeDir}/hooks.json" ${lib.escapeShellArg suikoLint} ||
+          echo "codex hooks: not trusted; Codex will not run them until the next switch" >&2
+      '';
+    };
 
     file."${codexHomeDir}/AGENTS.md".text = agentsMdText;
   };

@@ -47,6 +47,37 @@ let
   # been trusted in into the same file, and overwriting it would ask again in
   # every one after each switch.
   mergeConfig = helpers.mergeConfig pkgs;
+
+  # The hooks agy runs, the same ones Claude Code and Codex run, as a plugin:
+  # T3 starts agy with a private profile that reads plugins but not
+  # ~/.gemini/config/hooks.json, and agy takes a plugin's hooks from
+  # hooks.json at its root.
+  hooksPlugin = pkgs.runCommand "agy-dotfiles-hooks" { } ''
+    mkdir -p $out/.antigravity-plugin
+    cp ${
+      jsonFormat.generate "plugin.json" {
+        name = "dotfiles-hooks";
+        version = "1.0.0";
+        description = "The hooks every agent on this machine runs.";
+      }
+    } $out/.antigravity-plugin/plugin.json
+    cp ${
+      jsonFormat.generate "hooks.json" {
+        dotfiles-hooks.PostToolUse = [
+          {
+            matcher = "write_file|edit_file";
+            hooks = [
+              {
+                type = "command";
+                command = "${lib.getExe (helpers.suikoLint pkgs)} agy";
+                timeout = 30;
+              }
+            ];
+          }
+        ];
+      }
+    } $out/hooks.json
+  '';
 in
 {
   home = {
@@ -54,17 +85,23 @@ in
     # rather than nixpkgs, which carries the same CLI several releases behind.
     packages = [ pkgs.llm-agents.antigravity-cli ];
 
-    # agy reads AGENTS.md only in the project; its user-level file is GEMINI.md,
-    # with antigravity/GEMINI.md, which only agy needs, at the end.
-    file.".gemini/GEMINI.md".text = helpers.globalInstructions [
-      (builtins.readFile ../../../../antigravity/GEMINI.md)
-    ];
-    # agy reads ~/.agents/skills on its own, but T3 Code starts it with a
-    # profile of its own and links in only ~/.gemini's config/skills and
-    # antigravity-cli/skills, so in T3 the skills come through here. agy
-    # outside T3 still lists each skill once.
-    file.".gemini/config/skills".source =
-      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.agents/skills";
+    file = {
+      # agy reads AGENTS.md only in the project; its user-level file is GEMINI.md,
+      # with antigravity/GEMINI.md, which only agy needs, at the end.
+      ".gemini/GEMINI.md".text = helpers.globalInstructions [
+        (builtins.readFile ../../../../antigravity/GEMINI.md)
+      ];
+      # agy reads ~/.agents/skills on its own, but T3 Code starts it with a
+      # profile of its own and links in only ~/.gemini's config/skills and
+      # antigravity-cli/skills, so in T3 the skills come through here. agy
+      # outside T3 still lists each skill once.
+      ".gemini/config/skills".source =
+        config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.agents/skills";
+
+      ".gemini/config/plugins/dotfiles-hooks".source = hooksPlugin;
+      ".t3/userdata/providers/antigravity/${builtins.hashString "sha256" "antigravity"}/config/plugins/dotfiles-hooks".source =
+        hooksPlugin;
+    };
 
     activation.writeAgySettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       $DRY_RUN_CMD ${mergeConfig} ${lib.escapeShellArg agySettings} ${jsonFormat.generate "agy-settings.json" settings}

@@ -15,6 +15,9 @@
   # The PR review gate (requires pkgs to be passed)
   reviewGate = pkgs: import ./review-gate.nix { inherit pkgs; };
 
+  # The hook that lints the Japanese an agent just wrote (requires pkgs)
+  suikoLint = pkgs: import ./suiko-lint.nix { inherit pkgs; };
+
   # gh behind that gate (requires pkgs to be passed)
   gatedGh =
     pkgs:

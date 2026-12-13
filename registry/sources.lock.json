@@ -94,42 +94,42 @@
 			},
 			"hyperframes": {
 				"branch": "main",
-				"hash": "sha256-UogR3ZOWtcyCQsUubiavhvo7LJwL7fmL+v0V6DT3vDA=",
+				"hash": "sha256-IDwNq4HwD3YC3QwOs2SDeSHEA+hibmnQd46b5Wc6Fxg=",
 				"repository": {
 					"owner": "heygen-com",
 					"repo": "hyperframes",
 					"type": "GitHub"
 				},
-				"revision": "f565765f2895a9ae0fca707e359a68fa216fa039",
+				"revision": "14bccab77a12cb7a032bf09fbc5bfcbd955fe96c",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/heygen-com/hyperframes/archive/f565765f2895a9ae0fca707e359a68fa216fa039.tar.gz"
+				"url": "https://github.com/heygen-com/hyperframes/archive/14bccab77a12cb7a032bf09fbc5bfcbd955fe96c.tar.gz"
 			},
 			"mattpocock": {
 				"branch": "main",
-				"hash": "sha256-bP71OFKDmF7CRKS2glHeLjGwFMB/+DvgpOgayekyYTA=",
+				"hash": "sha256-TQ9u761p/w+030/ALl6zd4IPZ/LRiMHJ8NQYOMSLBE0=",
 				"repository": {
 					"owner": "mattpocock",
 					"repo": "skills",
 					"type": "GitHub"
 				},
-				"revision": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+				"revision": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/mattpocock/skills/archive/8497ce434abe59d36dc159ef47d46b4f84912c4f.tar.gz"
+				"url": "https://github.com/mattpocock/skills/archive/dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf.tar.gz"
 			},
 			"t3-pstack": {
 				"branch": "main",
-				"hash": "sha256-48OlF/6/QVOvwxeVe2FJZb7WqP/uNWpObd9k0vXLCdA=",
+				"hash": "sha256-j5lpuuPtHG5ijGgANJ7l9MtoApexH+fQyWlytVGl1kU=",
 				"repository": {
 					"owner": "chhoumann",
 					"repo": "t3-pstack",
 					"type": "GitHub"
 				},
-				"revision": "4c536547ea6e1521caa3e8c33ac46667b3aaa5c2",
+				"revision": "59047b70c1073f0d314e59bcce02560215312130",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/chhoumann/t3-pstack/archive/4c536547ea6e1521caa3e8c33ac46667b3aaa5c2.tar.gz"
+				"url": "https://github.com/chhoumann/t3-pstack/archive/59047b70c1073f0d314e59bcce02560215312130.tar.gz"
 			}
 		},
 		"version": 8

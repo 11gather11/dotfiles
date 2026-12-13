@@ -26,6 +26,26 @@ let
   };
 
   t3Pstack = registrySources."t3-pstack".path;
+
+  mattRoot = registrySources.mattpocock.path;
+  mattManifest = builtins.fromJSON (builtins.readFile "${mattRoot}/.claude-plugin/plugin.json");
+  # Matt's plugin in agy's form: its manifest, and the skills the Claude Code
+  # manifest ships, not every folder in the repository, which also holds
+  # unfinished ones.
+  mattAgy = pkgs.runCommand "mattpocock-skills-antigravity" { } (
+    ''
+      mkdir -p $out/.antigravity-plugin $out/skills
+      cp ${
+        pkgs.writeText "plugin.json" (
+          builtins.toJSON {
+            inherit (mattManifest) name version description;
+            displayName = "Matt Pocock's skills";
+          }
+        )
+      } $out/.antigravity-plugin/plugin.json
+    ''
+    + lib.concatMapStrings (skill: "cp -r ${mattRoot}/${skill} $out/skills/\n") mattManifest.skills
+  );
 in
 {
   programs.agent-skills = {
@@ -93,69 +113,92 @@ in
     };
   };
 
-  # mattpocock/skills as the Claude Code plugin it ships as, not as skills
-  # picked one by one. A plugin's skills are namespaced — /mattpocock-skills:tdd,
-  # /mattpocock-skills:code-review — so they sit beside t3-pstack's tdd and the
-  # built-in /code-review instead of fighting them for the name, and all of them
-  # come, which the ask-matt router assumes. Claude Code loads a plugin
-  # directory placed under skills/. The repository is the one the registry pins,
-  # so skills-sources-lock still moves it.
-  xdg.configFile."claude/skills/mattpocock-skills".source = registrySources.mattpocock.path;
-
-  home.file =
-    let
-      mattRoot = registrySources.mattpocock.path;
-      mattManifest = builtins.fromJSON (builtins.readFile "${mattRoot}/.claude-plugin/plugin.json");
-    in
-    # Matt's skills for Codex and agy, which have no plugins and read
-    # ~/.agents/skills. Claude Code does not read that directory, so it keeps
-    # the plugin alone. The set is the one the plugin manifest ships, not every
-    # folder in the repository, which also holds unfinished ones.
-    lib.listToAttrs (
-      map (skill: {
-        name = ".agents/skills/${baseNameOf skill}";
-        value.source = "${mattRoot}/${skill}";
-      }) mattManifest.skills
-    );
-
-  # t3-pstack: poteto's pstack with its Cursor mechanics rewritten for T3
-  # Code, so its subagents, panels and PR watches run as T3 child threads on
-  # any provider, and reviews can go to another vendor's model. It works only
-  # inside T3, and loads only in the agents T3 starts: t3code.nix points each
-  # provider instance at it. The upstream installer lays it out for each of
-  # them, Codex's marketplace install and trusted hook and agy's profile copy
-  # included, from the pinned source with no fetch, and a second run changes
-  # nothing. It never writes T3's settings, so it runs after they are merged.
+  # mattpocock/skills as a plugin in every agent, not as skills picked one by
+  # one. A plugin's skills are namespaced — /mattpocock-skills:tdd,
+  # /mattpocock-skills:code-review — so they sit beside t3-pstack's tdd and
+  # each agent's built-in code review instead of fighting them for the name,
+  # and all of them come, which the ask-matt router assumes. The repository is
+  # the one the registry pins, so skills-sources-lock still moves it.
   #
-  # The source it is given is a writable copy at a fixed path, not the store
-  # path. The installer copies agy's plugin with the source's permissions and
-  # then writes into the copy, which fails on read-only store files. And Codex
-  # records the path as its marketplace's source: the installer leaves a
-  # marketplace whose source moved as someone else's, so a store path that
-  # changes with each release would leave Codex on the old one.
-  #
-  # CLAUDE_CODE_PLUGIN_DIRS is T3's to set for its own Claude; a switch run
-  # from a T3 thread inherits it, and the installer refuses it as a leak.
-  home.activation.installT3Pstack =
-    let
-      source = "${config.home.homeDirectory}/.local/state/t3-pstack/source";
-    in
-    lib.hm.dag.entryAfter
-      [
-        "linkGeneration"
-        "writeCodexConfig"
-        "writeT3codeSettings"
-      ]
-      ''
-        $DRY_RUN_CMD rm -rf ${source}
-        $DRY_RUN_CMD mkdir -p "$(dirname ${source})"
-        $DRY_RUN_CMD cp -R ${t3Pstack} ${source}
-        $DRY_RUN_CMD chmod -R u+w ${source}
-        $DRY_RUN_CMD env -u CLAUDE_CODE_PLUGIN_DIRS \
-          PATH="${config.home.profileDirectory}/bin:$PATH" \
-          CLAUDE_CONFIG_DIR="${config.home.sessionVariables.CLAUDE_CONFIG_DIR}" \
-          CODEX_HOME="${config.home.sessionVariables.CODEX_HOME}" \
-          ${lib.getExe pkgs.nodejs} ${source}/tools/install.mjs install --source ${source} ||
-          echo "t3-pstack: install incomplete; see the checks above" >&2
-      '';
+  # Claude Code loads a plugin directory placed under skills/.
+  xdg.configFile."claude/skills/mattpocock-skills".source = mattRoot;
+
+  home = {
+    file = {
+      # A fixed path to the pinned repository, for skills that point readers at
+      # Matt's own text whichever agent runs them, and for Codex's marketplace.
+      ".local/share/mattpocock-skills".source = mattRoot;
+
+      # agy loads a plugin from its own manifest only; `agy plugin install`
+      # would convert this one into ~/.gemini alone, which T3's private agy
+      # profile does not read.
+      ".gemini/config/plugins/mattpocock-skills".source = mattAgy;
+      ".t3/userdata/providers/antigravity/${builtins.hashString "sha256" "antigravity"}/config/plugins/mattpocock-skills".source =
+        mattAgy;
+    };
+
+    # Codex reads Matt's Claude Code marketplace as it is, but installs a plugin
+    # only through its CLI. A marketplace keeps the source it was added from, and
+    # Codex resolves the fixed path above to the store path, so a new pin is a
+    # remove and an add. `plugin add` refreshes the cached copy every time.
+    activation.installCodexMattpocockSkills =
+      let
+        codex = lib.getExe pkgs.llm-agents.codex;
+        src = "${config.home.homeDirectory}/.local/share/mattpocock-skills";
+      in
+      lib.hm.dag.entryAfter
+        [
+          "linkGeneration"
+          "writeCodexConfig"
+        ]
+        ''
+          export CODEX_HOME="${config.home.sessionVariables.CODEX_HOME}"
+          if ! $DRY_RUN_CMD ${codex} plugin marketplace add ${src} >/dev/null 2>&1; then
+            $DRY_RUN_CMD ${codex} plugin marketplace remove mattpocock >/dev/null
+            $DRY_RUN_CMD ${codex} plugin marketplace add ${src} >/dev/null
+          fi
+          $DRY_RUN_CMD ${codex} plugin add mattpocock-skills@mattpocock >/dev/null
+        '';
+
+    # t3-pstack: poteto's pstack with its Cursor mechanics rewritten for T3
+    # Code, so its subagents, panels and PR watches run as T3 child threads on
+    # any provider, and reviews can go to another vendor's model. It works only
+    # inside T3, and loads only in the agents T3 starts: t3code.nix points each
+    # provider instance at it. The upstream installer lays it out for each of
+    # them, Codex's marketplace install and trusted hook and agy's profile copy
+    # included, from the pinned source with no fetch, and a second run changes
+    # nothing. It never writes T3's settings, so it runs after they are merged.
+    #
+    # The source it is given is a writable copy at a fixed path, not the store
+    # path. The installer copies agy's plugin with the source's permissions and
+    # then writes into the copy, which fails on read-only store files. And Codex
+    # records the path as its marketplace's source: the installer leaves a
+    # marketplace whose source moved as someone else's, so a store path that
+    # changes with each release would leave Codex on the old one.
+    #
+    # CLAUDE_CODE_PLUGIN_DIRS is T3's to set for its own Claude; a switch run
+    # from a T3 thread inherits it, and the installer refuses it as a leak.
+    activation.installT3Pstack =
+      let
+        source = "${config.home.homeDirectory}/.local/state/t3-pstack/source";
+      in
+      lib.hm.dag.entryAfter
+        [
+          "linkGeneration"
+          "writeCodexConfig"
+          "writeT3codeSettings"
+        ]
+        ''
+          $DRY_RUN_CMD rm -rf ${source}
+          $DRY_RUN_CMD mkdir -p "$(dirname ${source})"
+          $DRY_RUN_CMD cp -R ${t3Pstack} ${source}
+          $DRY_RUN_CMD chmod -R u+w ${source}
+          $DRY_RUN_CMD env -u CLAUDE_CODE_PLUGIN_DIRS \
+            PATH="${config.home.profileDirectory}/bin:$PATH" \
+            CLAUDE_CONFIG_DIR="${config.home.sessionVariables.CLAUDE_CONFIG_DIR}" \
+            CODEX_HOME="${config.home.sessionVariables.CODEX_HOME}" \
+            ${lib.getExe pkgs.nodejs} ${source}/tools/install.mjs install --source ${source} ||
+            echo "t3-pstack: install incomplete; see the checks above" >&2
+        '';
+  };
 }

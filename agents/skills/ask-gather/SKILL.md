@@ -11,7 +11,7 @@ Recommend; don't start the work. The user runs what you name.
 The maps belong to their authors. Read both before answering, and the SKILL.md
 of any skill before saying what it does:
 
-- `~/.agents/skills/ask-matt/SKILL.md`
+- `~/.local/share/mattpocock-skills/skills/engineering/ask-matt/SKILL.md`
 - `~/.local/share/t3-pstack/plugin/skills/poteto-help/SKILL.md`
 
 This page holds only what those maps cannot know: the user's own policy and

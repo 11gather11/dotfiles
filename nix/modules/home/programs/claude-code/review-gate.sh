@@ -189,7 +189,9 @@ S1 [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>"
 		status=${PIPESTATUS[0]}
 	fi
 
-	grep -Eq '^[*#> ]*VERDICT:[* ]*(APPROVE|CHANGES)' "$out"
+	# The whole line, so the brief's own `VERDICT: APPROVE or CHANGES`, echoed
+	# back by a reviewer that stopped short, does not count as one.
+	grep -Eq '^[*#> ]*VERDICT:[* ]*(APPROVE|CHANGES)[* ]*$' "$out"
 	verdict=$?
 	rm -f "$out"
 	if [ "$status" -ne 0 ]; then

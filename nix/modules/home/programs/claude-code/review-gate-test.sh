@@ -25,7 +25,7 @@ mkdir -p "$fakebin"
 # With FAKE_ARGS set, each also writes the arguments it was given there, one
 # per line, for the cases that check what the reviewer is told.
 for fake in codex:FAKE_CODEX_STATUS agy:FAKE_AGY_STATUS claude:FAKE_CLAUDE_STATUS; do
-	printf '#!/bin/sh\n[ -n "${FAKE_ARGS:-}" ] && printf "%%s\\n" "$@" >"$FAKE_ARGS"\n[ -n "${FAKE_NO_VERDICT:-}" ] || echo "VERDICT: APPROVE"\nexit "${%s:-0}"\n' "${fake#*:}" >"$fakebin/${fake%%:*}"
+	printf '#!/bin/sh\n[ -n "${FAKE_ARGS:-}" ] && printf "%%s\\n" "$@" >"$FAKE_ARGS"\n[ -n "${FAKE_NO_VERDICT:-}" ] || echo "${FAKE_VERDICT:-VERDICT: APPROVE}"\nexit "${%s:-0}"\n' "${fake#*:}" >"$fakebin/${fake%%:*}"
 	chmod +x "$fakebin/${fake%%:*}"
 done
 
@@ -108,6 +108,8 @@ expect "a review that failed does not open the gate" 2 "$(check "$work/repo_c")"
 # agy ends with status 0 and no reply when a tool it reached for was denied.
 FAKE_NO_VERDICT=1 review "$work/repo_c" --base main
 expect "a review that ended without a verdict does not open the gate" 2 "$(check "$work/repo_c")"
+FAKE_VERDICT="VERDICT: APPROVE or CHANGES" review "$work/repo_c" --base main
+expect "the brief's verdict template echoed back is not a verdict" 2 "$(check "$work/repo_c")"
 
 review "$work/repo_c" --uncommitted
 expect "a review of uncommitted changes does not open the gate" 2 "$(check "$work/repo_c")"

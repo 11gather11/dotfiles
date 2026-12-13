@@ -117,19 +117,7 @@ let
     };
   };
 
-  mergeSettings =
-    base: override:
-    let
-      baseHooks = base.hooks or { };
-      overrideHooks = override.hooks or { };
-      allHookKeys = lib.unique (lib.attrNames baseHooks ++ lib.attrNames overrideHooks);
-      mergedHooks = lib.genAttrs allHookKeys (
-        key: (baseHooks.${key} or [ ]) ++ (overrideHooks.${key} or [ ])
-      );
-    in
-    base // override // { hooks = mergedHooks; };
-
-  settings = mergeSettings baseSettings darwinSettings;
+  settings = baseSettings // darwinSettings;
 in
 {
   home = {

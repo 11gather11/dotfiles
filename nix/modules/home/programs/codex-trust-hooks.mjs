@@ -38,6 +38,12 @@ server.on('exit', (code) => {
 		reject(new Error(`codex app-server exited with ${code}`));
 });
 
+// A server that neither answers nor exits would otherwise hold the switch.
+const deadline = setTimeout(() => {
+	console.error('codex hooks: codex app-server did not answer in 60s');
+	process.exit(1);
+}, 60_000);
+
 const request = (method, params) =>
 	new Promise((resolve, reject) => {
 		const id = ++nextId;
@@ -78,6 +84,7 @@ try {
 	console.error(`codex hooks: ${err.message}`);
 	process.exitCode = 1;
 } finally {
+	clearTimeout(deadline);
 	server.stdin.end();
 	server.kill();
 }

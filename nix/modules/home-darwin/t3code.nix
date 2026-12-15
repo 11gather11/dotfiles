@@ -50,7 +50,7 @@ let
 
     # Worktrees always land in ~/.t3/worktrees/<repo>/<branch>; T3 Code has no
     # per-repository location setting.
-    defaultThreadEnvMode = "worktree";
+    defaultThreadEnvMode = "local";
     branchNamingMode = "semantic";
     branchNamePrefix = "11gather11";
     removeAgentCreditsOnMerge = true;
@@ -175,13 +175,17 @@ let
     language = "ja";
     panelAnimationDurationMs = 0;
     mathRenderingEnabled = true;
+    openThreadsAtLastUserMessage = false;
+    sidebarThreadGroupTint = true;
+    usageLimitsShowUsed = false;
     fontSizeInterface = 13;
     fontSizePrompt = 12;
-    fontSizeCode = 13;
+    fontSizeCode = 12;
     fontSizeTerminal = 12;
-    fontFamilySans = fontFamily;
+    # An empty family is T3 Code's own default.
+    fontFamilySans = "";
     fontFamilyComposer = fontFamily;
-    fontFamilyCode = fontFamily;
+    fontFamilyCode = "";
     fontFamilyTerminal = fontFamily;
   };
 

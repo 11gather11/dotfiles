@@ -94,42 +94,42 @@
 			},
 			"hyperframes": {
 				"branch": "main",
-				"hash": "sha256-5PjzF3PdhZC2xihB8Xib8UT3LINIpkB8BnwGP7qucKs=",
+				"hash": "sha256-SX3Dym/dUNE9jbglfyBAVMZDipIU4LceI1uLNEE93fU=",
 				"repository": {
 					"owner": "heygen-com",
 					"repo": "hyperframes",
 					"type": "GitHub"
 				},
-				"revision": "dc4d1fa7a0a6d751ae2ad2d883e8f958c521038b",
+				"revision": "5cbd5ef030284ca0bcb43fbf746e8427b165b994",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/heygen-com/hyperframes/archive/dc4d1fa7a0a6d751ae2ad2d883e8f958c521038b.tar.gz"
+				"url": "https://github.com/heygen-com/hyperframes/archive/5cbd5ef030284ca0bcb43fbf746e8427b165b994.tar.gz"
 			},
 			"mattpocock": {
 				"branch": "main",
-				"hash": "sha256-XxZJxw/ZTwsyE2tGZcrIAKC0RB3VWcmFxRe2nCW5Bro=",
+				"hash": "sha256-RnswR7dGj+dhw03kHQPl9uui7PN6b7phwArxdFLxOe4=",
 				"repository": {
 					"owner": "mattpocock",
 					"repo": "skills",
 					"type": "GitHub"
 				},
-				"revision": "665a2d04a818b88e57e5f535f958794134857c25",
+				"revision": "4cf254eb8ad1036500595515332f8b3030c25cce",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/mattpocock/skills/archive/665a2d04a818b88e57e5f535f958794134857c25.tar.gz"
+				"url": "https://github.com/mattpocock/skills/archive/4cf254eb8ad1036500595515332f8b3030c25cce.tar.gz"
 			},
 			"t3-pstack": {
 				"branch": "main",
-				"hash": "sha256-j5lpuuPtHG5ijGgANJ7l9MtoApexH+fQyWlytVGl1kU=",
+				"hash": "sha256-1miRvpyGAaXHZ34uHDNF44HrVMzB7ka/6Y7Eceo+0q8=",
 				"repository": {
 					"owner": "chhoumann",
 					"repo": "t3-pstack",
 					"type": "GitHub"
 				},
-				"revision": "59047b70c1073f0d314e59bcce02560215312130",
+				"revision": "ba7ac3405502b2c621c345db51b3950fa10c064e",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/chhoumann/t3-pstack/archive/59047b70c1073f0d314e59bcce02560215312130.tar.gz"
+				"url": "https://github.com/chhoumann/t3-pstack/archive/ba7ac3405502b2c621c345db51b3950fa10c064e.tar.gz"
 			}
 		},
 		"version": 8

@@ -189,12 +189,16 @@ let
     fontFamilyTerminal = fontFamily;
   };
 
-  # The iPad and iPhone come in through Tailscale Serve, which gives the Mac an
-  # HTTPS address on the tailnet and proxies it to loopback, so the server never
-  # listens on the LAN. darwin-system/t3code.nix blocks the port there too.
+  # The iPad and iPhone come in through T3 Connect, with Tailscale Serve kept as
+  # a fallback route: it gives the Mac an HTTPS address on the tailnet and
+  # proxies it to loopback, so the server never listens on the LAN.
+  # darwin-system/t3code.nix blocks the port there too. Serve stays off 443
+  # because the macOS Tailscale app then holds 443 on every interface, which
+  # local dev proxies need.
   desktopSettings = {
     serverExposureMode = "local-only";
     tailscaleServeEnabled = true;
+    tailscaleServePort = 10443;
   };
 
   # Only the bindings that differ from T3 Code's defaults. A user rule for a

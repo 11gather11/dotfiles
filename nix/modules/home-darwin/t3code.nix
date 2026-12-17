@@ -50,7 +50,7 @@ let
 
     # Worktrees always land in ~/.t3/worktrees/<repo>/<branch>; T3 Code has no
     # per-repository location setting.
-    defaultThreadEnvMode = "local";
+    defaultThreadEnvMode = "worktree";
     branchNamingMode = "semantic";
     branchNamePrefix = "11gather11";
     removeAgentCreditsOnMerge = true;

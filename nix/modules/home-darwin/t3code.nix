@@ -110,6 +110,7 @@ let
         driver = "claudeAgent";
         enabled = true;
         displayName = "Claude";
+        usageAccess = "allowed";
         config = {
           binaryPath = "${profileBin}/claude";
           homePath = config.home.sessionVariables.CLAUDE_CONFIG_DIR;
@@ -127,6 +128,7 @@ let
         driver = "codex";
         enabled = true;
         displayName = "Codex";
+        usageAccess = "allowed";
         config = {
           binaryPath = "${profileBin}/codex";
           homePath = "${config.home.homeDirectory}/.codex";
@@ -162,6 +164,7 @@ let
         driver = "cursor";
         enabled = true;
         displayName = "Grok Build";
+        usageAccess = "allowed";
       };
     };
   };
@@ -173,7 +176,9 @@ let
     notificationMode = "notifications-and-sound";
     inAppNotificationsEnabled = true;
     sidebarWorkingShelfEnabled = true;
+    boringSidebarEnabled = true;
     boringSidebarMultilineRows = true;
+    threadPopoutWindowsEnabled = true;
     language = "ja";
     panelAnimationDurationMs = 0;
     mathRenderingEnabled = true;

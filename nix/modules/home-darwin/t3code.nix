@@ -44,6 +44,8 @@ let
     defaultRuntimeMode = "auto";
 
     idleCompaction = "beforeCacheExpires";
+    compactIdleThreads = true;
+    threadGroupsEnabled = true;
 
     addProjectBaseDirectory = "${config.home.homeDirectory}/ghq";
     ghqCloneLayout = true;

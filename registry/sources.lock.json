@@ -81,42 +81,42 @@
 		"pins": {
 			"agent-browser": {
 				"branch": "main",
-				"hash": "sha256-sPJfYU7CjBs7uht/Ss2wLUjhLUXYbyR5STBf1lSZ0K4=",
+				"hash": "sha256-zPzgS0XjuMf7/1ipCVOW4EnyM+1/6GSpXyId5omJHOY=",
 				"repository": {
 					"owner": "vercel-labs",
 					"repo": "agent-browser",
 					"type": "GitHub"
 				},
-				"revision": "d0f06133e8e30f699c6ac7d435e4dd04c899beea",
+				"revision": "879d395ebe80cb7f81d4725341d76e478bbc7844",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/vercel-labs/agent-browser/archive/d0f06133e8e30f699c6ac7d435e4dd04c899beea.tar.gz"
+				"url": "https://github.com/vercel-labs/agent-browser/archive/879d395ebe80cb7f81d4725341d76e478bbc7844.tar.gz"
 			},
 			"hyperframes": {
 				"branch": "main",
-				"hash": "sha256-b4EZClr5DiC7cnTaq8CPsTuI7zKYCw0zozybIvju19I=",
+				"hash": "sha256-u9aat/F5DPTgpU8R7ODvBR4WojbcNoOG1G02bWsxk/s=",
 				"repository": {
 					"owner": "heygen-com",
 					"repo": "hyperframes",
 					"type": "GitHub"
 				},
-				"revision": "a81aca21b25e88d5cd2ba88ab9eb04d11d36822c",
+				"revision": "1121862044db62c317dbd2e57c4035016795fa18",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/heygen-com/hyperframes/archive/a81aca21b25e88d5cd2ba88ab9eb04d11d36822c.tar.gz"
+				"url": "https://github.com/heygen-com/hyperframes/archive/1121862044db62c317dbd2e57c4035016795fa18.tar.gz"
 			},
 			"mattpocock": {
 				"branch": "main",
-				"hash": "sha256-V1gRjNynwS7h9vvNZFKvV4q9OqxQ4WM87QyYiLeGOP8=",
+				"hash": "sha256-DyMKTrOgl2y2Zzw8jMeSJmXpaeDROrUUjrPlN+H3fsM=",
 				"repository": {
 					"owner": "mattpocock",
 					"repo": "skills",
 					"type": "GitHub"
 				},
-				"revision": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+				"revision": "61703f8f71d668e40369940cc95e0d758d02e67b",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/mattpocock/skills/archive/0cf239c83ccd814b53e8d526dd7bef0e9a49aca3.tar.gz"
+				"url": "https://github.com/mattpocock/skills/archive/61703f8f71d668e40369940cc95e0d758d02e67b.tar.gz"
 			},
 			"t3-pstack": {
 				"branch": "main",

@@ -80,6 +80,7 @@ with "the client" in place of its name.
 
 Editing a Nix file does not change the system until you switch. The pre-commit
 hook runs treefmt and the Nix linters; the post-commit hook runs `nix run .#switch`
-when `flake.nix`, `flake.lock`, `nix/`, `agents/`, `codex/AGENTS.md` or
-`antigravity/GEMINI.md` changed. Run
+when a path listed in `nix/lib/applied-paths.nix` changed (`flake.nix`,
+`flake.lock`, `nix/`, `agents/`, `codex/AGENTS.md`, `antigravity/GEMINI.md`,
+`registry/`, `karabiner/`). CI's Nix build uses the same list. Run
 `nix run .#switch` by hand when you need the change active before committing.

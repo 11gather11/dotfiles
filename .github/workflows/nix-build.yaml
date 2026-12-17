@@ -40,6 +40,11 @@ jobs:
               - 'flake.nix'
               - 'flake.lock'
               - 'nix/**'
+              - 'agents/**'
+              - 'codex/AGENTS.md'
+              - 'antigravity/GEMINI.md'
+              - 'registry/**'
+              - 'karabiner/**'
               - '.github/workflows/nix-build.yaml'
               - '.github/actions/setup-nix/**'
 
@@ -69,23 +74,23 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Skip if no Nix changes
-        if: needs.changes.outputs.nix != 'true' && github.event_name != 'workflow_dispatch'
+        if: needs.changes.outputs.nix != 'true'
         run: echo "No Nix-related changes detected, skipping build"
 
       - name: Checkout repository
-        if: needs.changes.outputs.nix == 'true' || github.event_name == 'workflow_dispatch'
+        if: needs.changes.outputs.nix == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
       - name: Setup Nix
-        if: needs.changes.outputs.nix == 'true' || github.event_name == 'workflow_dispatch'
+        if: needs.changes.outputs.nix == 'true'
         uses: ./.github/actions/setup-nix
         with:
           cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
       - name: Build Linux (Home Manager) configuration
-        if: needs.changes.outputs.nix == 'true' || github.event_name == 'workflow_dispatch'
+        if: needs.changes.outputs.nix == 'true'
         run: |
           nix build .#homeConfigurations.gather.activationPackage \
             --print-build-logs \
@@ -97,23 +102,23 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Skip if no Nix changes
-        if: needs.changes.outputs.nix != 'true' && github.event_name != 'workflow_dispatch'
+        if: needs.changes.outputs.nix != 'true'
         run: echo "No Nix-related changes detected, skipping build"
 
       - name: Checkout repository
-        if: needs.changes.outputs.nix == 'true' || github.event_name == 'workflow_dispatch'
+        if: needs.changes.outputs.nix == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
       - name: Setup Nix
-        if: needs.changes.outputs.nix == 'true' || github.event_name == 'workflow_dispatch'
+        if: needs.changes.outputs.nix == 'true'
         uses: ./.github/actions/setup-nix
         with:
           cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
       - name: Build Linux (Home Manager) configuration for aarch64
-        if: needs.changes.outputs.nix == 'true' || github.event_name == 'workflow_dispatch'
+        if: needs.changes.outputs.nix == 'true'
         run: |
           nix build .#homeConfigurations.gather-aarch64.activationPackage \
             --print-build-logs \
@@ -125,23 +130,23 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Skip if no Nix changes
-        if: needs.changes.outputs.nix != 'true' && github.event_name != 'workflow_dispatch'
+        if: needs.changes.outputs.nix != 'true'
         run: echo "No Nix-related changes detected, skipping build"
 
       - name: Checkout repository
-        if: needs.changes.outputs.nix == 'true' || github.event_name == 'workflow_dispatch'
+        if: needs.changes.outputs.nix == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
       - name: Setup Nix
-        if: needs.changes.outputs.nix == 'true' || github.event_name == 'workflow_dispatch'
+        if: needs.changes.outputs.nix == 'true'
         uses: ./.github/actions/setup-nix
         with:
           cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
       - name: Build macOS (nix-darwin + Home Manager) configuration
-        if: needs.changes.outputs.nix == 'true' || github.event_name == 'workflow_dispatch'
+        if: needs.changes.outputs.nix == 'true'
         run: |
           nix build .#darwinConfigurations.11gather11.system \
             --print-build-logs \

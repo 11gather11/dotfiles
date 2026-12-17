@@ -15,11 +15,14 @@ let
     }) linters
   );
 
+  appliedPathsJson = builtins.toJSON (import ../../lib/applied-paths.nix);
+
   # One Nushell script holds every hook (git-hooks.nu). It is built into the
-  # store with the linter list in front of it, so the hooks follow
-  # nix/lib/linters.nix without a second copy of that list.
+  # store with the shared lists in front of it, so the hooks follow
+  # nix/lib/linters.nix and nix/lib/applied-paths.nix without a second copy.
   hooks = pkgs.writers.writeNu "dotfiles-git-hooks" ''
     def linters []: nothing -> list<record> { '${lintersJson}' | from json }
+    def applied-paths []: nothing -> list<string> { '${appliedPathsJson}' | from json }
 
     ${builtins.readFile ./git-hooks.nu}
   '';

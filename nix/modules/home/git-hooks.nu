@@ -1,13 +1,17 @@
 # Every git hook for this repository, behind one entry point.
 #
 # git-hooks.nix installs a one-line trampoline as .git/hooks/<name> that execs
-# this script, built into the store with the shared linter list prepended as
-# `linters`, with <name> as its first argument. The four post-* hooks all come
-# down to "re-apply the configuration if what changed implies it", differing
-# only in the diff range, so they share one implementation.
+# this script, built into the store with the shared lists prepended as
+# `linters` and `applied-paths`, with <name> as its first argument. The four
+# post-* hooks all come down to "re-apply the configuration if what changed
+# implies it", differing only in the diff range, so they share one
+# implementation.
 
-# Touching any of these means the configuration has to be applied again.
-const APPLIED_PATHS = '^(flake\.nix|flake\.lock|nix/|agents/|codex/AGENTS\.md|antigravity/GEMINI\.md)'
+def is-applied [path: string]: nothing -> bool {
+    applied-paths | any {|entry|
+        if ($entry | str ends-with '/') { $path | str starts-with $entry } else { $path == $entry }
+    }
+}
 
 # Paths from a NUL-separated git listing, so a path with a space or a newline
 # stays one path.
@@ -91,7 +95,7 @@ def apply-implied [range: string, occasion: string = '']: nothing -> nothing {
     if (^git branch --show-current | str trim) != 'main' { return }
     let result = ^git diff $range --name-only | complete
     if $result.exit_code != 0 { return }
-    if ($result.stdout | lines | any {|path| $path =~ $APPLIED_PATHS }) {
+    if ($result.stdout | lines | any {|path| is-applied $path }) {
         print $"Nix configuration changed($occasion). Applying changes..."
         ^nix run .#switch
     }

@@ -81,55 +81,55 @@
 		"pins": {
 			"agent-browser": {
 				"branch": "main",
-				"hash": "sha256-nbWb8D7D0yGACGuAkQTWhe/rZrl+J+n29Nozd1NryGc=",
+				"hash": "sha256-E/u+ic8wKileXEap/GPxYoI+lFiqKqxiUkt2u3k0src=",
 				"repository": {
 					"owner": "vercel-labs",
 					"repo": "agent-browser",
 					"type": "GitHub"
 				},
-				"revision": "ed013c7919d514160a27a821e76874c12e7177ad",
+				"revision": "bc164e7293773c52daa7444d79984543099a5c2f",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/vercel-labs/agent-browser/archive/ed013c7919d514160a27a821e76874c12e7177ad.tar.gz"
+				"url": "https://github.com/vercel-labs/agent-browser/archive/bc164e7293773c52daa7444d79984543099a5c2f.tar.gz"
 			},
 			"hyperframes": {
 				"branch": "main",
-				"hash": "sha256-MtZitYNw+gX6cGBuU5urgKGFXMDN2P1iFQEkOlYGLWI=",
+				"hash": "sha256-ztWW8NorW5LqdD5Fet8/oHXuDZkq/zVm4P9s2f/Ll5c=",
 				"repository": {
 					"owner": "heygen-com",
 					"repo": "hyperframes",
 					"type": "GitHub"
 				},
-				"revision": "c2c28794160d0334d085ead940a123a3c7a7db35",
+				"revision": "b1c7681ce1425e397f0da705496be092f88e618a",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/heygen-com/hyperframes/archive/c2c28794160d0334d085ead940a123a3c7a7db35.tar.gz"
+				"url": "https://github.com/heygen-com/hyperframes/archive/b1c7681ce1425e397f0da705496be092f88e618a.tar.gz"
 			},
 			"mattpocock": {
 				"branch": "main",
-				"hash": "sha256-DyMKTrOgl2y2Zzw8jMeSJmXpaeDROrUUjrPlN+H3fsM=",
+				"hash": "sha256-4hKYMz0//J5qbnQK8kNRJ5Vf/4oVByDMbnRZwazRuGM=",
 				"repository": {
 					"owner": "mattpocock",
 					"repo": "skills",
 					"type": "GitHub"
 				},
-				"revision": "61703f8f71d668e40369940cc95e0d758d02e67b",
+				"revision": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/mattpocock/skills/archive/61703f8f71d668e40369940cc95e0d758d02e67b.tar.gz"
+				"url": "https://github.com/mattpocock/skills/archive/6634aff3416b6cd9cc6ac825ab68349096ff35eb.tar.gz"
 			},
 			"t3-pstack": {
 				"branch": "main",
-				"hash": "sha256-cW8ym+Rt9aodstcFkWztxr938pv3cEvDQ368f1Gs2gA=",
+				"hash": "sha256-0KQlFYE1i1vYbAtj8cxzcARL1lDvnEZxQm1h+R+q4g8=",
 				"repository": {
 					"owner": "chhoumann",
 					"repo": "t3-pstack",
 					"type": "GitHub"
 				},
-				"revision": "98fe7ae48ddfa2885a1768e100a3beceb15f6fe2",
+				"revision": "5055ebb2ee86696634477f81e5d1204ed6996f4d",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/chhoumann/t3-pstack/archive/98fe7ae48ddfa2885a1768e100a3beceb15f6fe2.tar.gz"
+				"url": "https://github.com/chhoumann/t3-pstack/archive/5055ebb2ee86696634477f81e5d1204ed6996f4d.tar.gz"
 			}
 		},
 		"version": 8

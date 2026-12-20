@@ -56,6 +56,14 @@ an error, report that and suggest
 `! sudo nh clean all --keep-since 7d --keep 5`, unless `pgrep -f 'nh clean'` shows one
 already running.
 
+## Temp directory
+
+Check the size and entry count of `$(getconf DARWIN_USER_TEMP_DIR)` (which macOS
+clears on reboot, not during long uptimes). Do not delete entries there without
+asking — running tools keep sockets, locks, and active temp files in it — and
+if it exceeds a few gigabytes or tens of thousands of entries, report the top
+filename prefixes so any leaking test or tool can be fixed at the source.
+
 ## Boundaries
 
 - Never delete anything else without asking: `~/.cache/.bun` (Bun's install,

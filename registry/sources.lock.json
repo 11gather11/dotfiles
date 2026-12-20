@@ -81,29 +81,29 @@
 		"pins": {
 			"agent-browser": {
 				"branch": "main",
-				"hash": "sha256-E/u+ic8wKileXEap/GPxYoI+lFiqKqxiUkt2u3k0src=",
+				"hash": "sha256-yn5SlloLG5jkklWIHc5tiipRsye3RayFo742Gd7A/Zg=",
 				"repository": {
 					"owner": "vercel-labs",
 					"repo": "agent-browser",
 					"type": "GitHub"
 				},
-				"revision": "bc164e7293773c52daa7444d79984543099a5c2f",
+				"revision": "bd5d91b1a0c56ea784a2198fb2e55b228d1c2559",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/vercel-labs/agent-browser/archive/bc164e7293773c52daa7444d79984543099a5c2f.tar.gz"
+				"url": "https://github.com/vercel-labs/agent-browser/archive/bd5d91b1a0c56ea784a2198fb2e55b228d1c2559.tar.gz"
 			},
 			"hyperframes": {
 				"branch": "main",
-				"hash": "sha256-ztWW8NorW5LqdD5Fet8/oHXuDZkq/zVm4P9s2f/Ll5c=",
+				"hash": "sha256-XNlO3dSPiNEZKGD4sjoKsXqUS6q6n6grwRSAATmlBY8=",
 				"repository": {
 					"owner": "heygen-com",
 					"repo": "hyperframes",
 					"type": "GitHub"
 				},
-				"revision": "b1c7681ce1425e397f0da705496be092f88e618a",
+				"revision": "a06b2f699b83fe53d987c3158f31c94f91ee1a5c",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/heygen-com/hyperframes/archive/b1c7681ce1425e397f0da705496be092f88e618a.tar.gz"
+				"url": "https://github.com/heygen-com/hyperframes/archive/a06b2f699b83fe53d987c3158f31c94f91ee1a5c.tar.gz"
 			},
 			"mattpocock": {
 				"branch": "main",

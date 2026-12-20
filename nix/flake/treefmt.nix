@@ -55,7 +55,6 @@
             enable = true;
             package = localPkgs.nixfmt-rfc-style;
           };
-          stylua.enable = true;
           shfmt.enable = true;
           # Workflow linters. They change nothing, but treefmt is where the
           # pre-commit hook and the flake check both already look, and they
@@ -73,10 +72,6 @@
               command = oxfmt;
               options = [ "--no-error-on-unmatched-pattern" ];
               includes = [ "*" ];
-              excludes = [
-                "nvim/template/**"
-                "nvim/lazy-lock.json"
-              ];
             };
             gitleaks = {
               command = gitleaks;

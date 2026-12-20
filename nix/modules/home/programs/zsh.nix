@@ -25,7 +25,6 @@ in
     syntaxHighlighting.enable = true;
 
     shellAliases = {
-      vim = "nvim";
       rm = "trash";
     };
 

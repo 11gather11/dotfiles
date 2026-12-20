@@ -16,7 +16,6 @@
 # set cannot reach them — change them by hand, together with the values below:
 #
 #   vivid     `vivid generate catppuccin-mocha` in programs/zsh.nix
-#   Neovim    nvim/lua/plugins/colorscheme.lua
 #   starship  the catppuccin-powerline preset, in programs/starship.nix
 #   t3code    nix/modules/home-darwin/t3code-catppuccin.json
 _: {

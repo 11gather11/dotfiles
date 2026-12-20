@@ -25,11 +25,8 @@
       writeNu = import ../lib/helpers/write-nu.nix { pkgs = localPkgs; };
 
       # Package executables, resolved via lib.getExe so the binary name comes
-      # from each package's meta.mainProgram instead of being hand-written
-      # (e.g. neovim ships nvim, nix-output-monitor ships nom).
-      bash = lib.getExe localPkgs.bash;
+      # from each package's meta.mainProgram.
       git = lib.getExe localPkgs.git;
-      neovim = lib.getExe localPkgs.neovim;
       nh = lib.getExe localPkgs.nh;
       nix = lib.getExe localPkgs.nix;
 
@@ -160,31 +157,6 @@
                 cd "${checkout}"
                 run-switch
                 print "Done! Open a new terminal, or run `exec zsh`."
-            }
-          ''
-        );
-
-        nvim-restore = app (
-          writeNu "nvim-restore" ''
-            def main []: nothing -> nothing {
-                let declared = $env | get --optional DOTFILES_DIR | default "${checkout}"
-                # Run from wherever the flake is when the checkout lives elsewhere.
-                let dotfiles = if ($declared | path exists) { $declared } else { pwd }
-                ^${bash} ${../modules/home/programs/neovim/check.sh} $"($dotfiles)/nvim" $"($env.HOME)/.local/share/nvim/lazy" ${neovim} restore
-            }
-          ''
-        );
-
-        # The other half of the same script: move the plugins to their newest
-        # revisions and write lazy-lock.json back. Run by hand, or weekly by
-        # .github/workflows/update-nvim-plugins.yaml, which turns the resulting
-        # lock file into a pull request.
-        nvim-update = app (
-          writeNu "nvim-update" ''
-            def main []: nothing -> nothing {
-                let declared = $env | get --optional DOTFILES_DIR | default "${checkout}"
-                let dotfiles = if ($declared | path exists) { $declared } else { pwd }
-                ^${bash} ${../modules/home/programs/neovim/check.sh} $"($dotfiles)/nvim" $"($env.HOME)/.local/share/nvim/lazy" ${neovim} update
             }
           ''
         );

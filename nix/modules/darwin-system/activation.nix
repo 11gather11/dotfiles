@@ -72,10 +72,10 @@ in
 
     # Set the login shell, and release ctrl+space and cmd+space from macOS.
     #
-    # Neovim binds ctrl+space (blink's manual completion, LazyVim's syntax-node
-    # selection), and macOS takes it first for "select the previous input
-    # source" (symbolic hotkey 60). Nothing is lost by turning
-    # that off: Karabiner switches kana and eisuu on a tap of cmd instead.
+    # Zed and VS Code trigger completion on ctrl+space, and macOS takes it first
+    # for "select the previous input source" (symbolic hotkey 60). Nothing is
+    # lost by turning that off: Karabiner switches kana and eisuu on a tap of
+    # cmd instead.
     # cmd+space opens Tinycast (home-darwin/tinycast.nix) in place of
     # Spotlight (64).
     #

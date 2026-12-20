@@ -6,11 +6,6 @@
   home.packages = with pkgs; [
     mas
 
-    # Switches the macOS input source from the command line. Neovim calls it to
-    # drop out of kana when Space arrives as a full-width space; see
-    # nvim/lua/config/keymaps.lua.
-    macism
-
     # Keeps the Mac awake with the lid closed so unattended agents do not stall.
     (writeShellScriptBin "ka" ''
       if pmset -g | awk '$1 == "SleepDisabled" && $2 == 1 { found = 1 } END { exit !found }'; then

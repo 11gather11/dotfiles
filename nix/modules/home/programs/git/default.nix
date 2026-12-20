@@ -79,7 +79,7 @@ in
 
       core = {
         autocrlf = "input";
-        editor = "nvim";
+        editor = config.home.sessionVariables.GIT_EDITOR;
         ignorecase = false;
         untrackedCache = false;
         fsmonitor = false;

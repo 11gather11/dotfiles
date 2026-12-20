@@ -8,7 +8,6 @@
     # loads nothing from them until it is trusted, so each package taken from
     # one below is marked trusted rather than the whole tap.
     taps = [
-      "arto-app/tap"
       "kamillobinski/thock"
       "kot149/tap"
       "thiloreintjes/tinybar"
@@ -24,17 +23,8 @@
     casks = [
       "1password"
       "alt-tab"
-      "appcleaner"
-      # A Markdown reader: GitHub's rendering, offline, following the file as
-      # it changes — for what agents write, read beside them as they write it.
-      {
-        name = "arto-app/tap/arto";
-        trusted = true;
-      }
-      "autodesk-fusion"
       "bambu-studio"
       "chatgpt"
-      "claude"
       "cloudflare-warp"
       "discord"
       "ghostty"
@@ -42,6 +32,7 @@
       # xAI's agent app: its bots work on a cloud computer of their own and
       # can be started from Slack, GitHub and the phone. Updates itself.
       "grok-bot"
+      "iina"
       "karabiner-elements"
       "microsoft-teams"
       "shottr"
@@ -71,7 +62,6 @@
         trusted = true;
       }
       "visual-studio-code"
-      "vlc"
       # macOS shows only one battery per BLE keyboard, so the Ergonaut One's
       # two halves are read by this menu bar app.
       {
@@ -85,17 +75,15 @@
     };
   };
 
-  # Arto and zmk-battery-center are neither signed nor notarized, so
-  # Gatekeeper refuses to open them while the download's quarantine flag is
-  # on, and their casks say to clear the flag by hand. Every upgrade brings a
-  # fresh one, so it is cleared on each activation, which runs after the brew
-  # bundle that installs them.
+  # zmk-battery-center is neither signed nor notarized, so Gatekeeper refuses
+  # to open it while the download's quarantine flag is on, and its cask says to
+  # clear the flag by hand. Every upgrade brings a fresh one, so it is cleared
+  # on each activation, which runs after the brew bundle that installs it.
   system.activationScripts.postActivation.text = ''
-    for app in /Applications/Arto.app /Applications/zmk-battery-center.app; do
-      if xattr -p com.apple.quarantine "$app" >/dev/null 2>&1; then
-        echo "Clearing quarantine from $app..."
-        xattr -dr com.apple.quarantine "$app" || true
-      fi
-    done
+    app="/Applications/zmk-battery-center.app"
+    if xattr -p com.apple.quarantine "$app" >/dev/null 2>&1; then
+      echo "Clearing quarantine from $app..."
+      xattr -dr com.apple.quarantine "$app" || true
+    fi
   '';
 }

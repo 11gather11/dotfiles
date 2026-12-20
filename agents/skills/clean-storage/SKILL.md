@@ -53,7 +53,7 @@ Garbage collection needs root, so it is left to the weekly `nh-clean` launch
 daemon (`nix/modules/darwin-system/nh-clean.nix`). Read the end of
 `/var/log/nh-clean.log` and its date. If it is older than eight days or ends in
 an error, report that and suggest
-`! sudo nh clean all --keep-since 30d`, unless `pgrep -f 'nh clean'` shows one
+`! sudo nh clean all --keep-since 7d --keep 5`, unless `pgrep -f 'nh clean'` shows one
 already running.
 
 ## Boundaries

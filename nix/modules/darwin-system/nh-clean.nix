@@ -4,7 +4,7 @@
   # home-manager's programs.nh.clean runs as the user and never could, and those
   # root-owned generations are most of what fills the store.
   launchd.daemons.nh-clean = {
-    command = "${pkgs.lib.getExe pkgs.nh} clean all --keep-since 30d";
+    command = "${pkgs.lib.getExe pkgs.nh} clean all --keep-since 7d --keep 5";
     # launchd starts daemons with a bare PATH, and nh shells out to `nix`.
     # Determinate Nix installs it in the default profile rather than anywhere
     # nix-darwin puts on PATH (nix.enable is false), so without this every run

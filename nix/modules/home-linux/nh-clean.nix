@@ -6,7 +6,9 @@
     dates = "weekly";
     extraArgs = [
       "--keep-since"
-      "30d"
+      "7d"
+      "--keep"
+      "5"
     ];
   };
 }

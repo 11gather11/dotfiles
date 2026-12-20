@@ -62,7 +62,7 @@
         name = "typewhisper/tap/typewhisper";
         trusted = true;
       }
-      "visual-studio-code"
+      "zed"
       # macOS shows only one battery per BLE keyboard, so the Ergonaut One's
       # two halves are read by this menu bar app.
       {

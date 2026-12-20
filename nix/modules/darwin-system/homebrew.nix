@@ -25,6 +25,7 @@
       "alt-tab"
       "bambu-studio"
       "chatgpt"
+      "claude"
       "cloudflare-warp"
       "discord"
       "ghostty"

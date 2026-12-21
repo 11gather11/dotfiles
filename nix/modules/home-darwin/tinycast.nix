@@ -61,16 +61,5 @@ in
 
   # Tinycast's own launch-at-login registers through SMAppService, which no
   # file declares.
-  launchd.agents.tinycast = {
-    enable = true;
-    config = {
-      ProgramArguments = [
-        "/usr/bin/open"
-        "-g"
-        "-a"
-        "Tinycast"
-      ];
-      RunAtLoad = true;
-    };
-  };
+  dotfiles.loginApps = [ "Tinycast" ];
 }

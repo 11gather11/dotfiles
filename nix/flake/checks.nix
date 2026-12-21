@@ -5,6 +5,25 @@
     { localPkgs, ... }:
     {
       checks = {
+        editor-tools =
+          localPkgs.runCommand "editor-tools-test"
+            {
+              nativeBuildInputs = with localPkgs; [
+                nushell
+                oxfmt
+                oxlint
+                biome
+                prettier
+              ];
+            }
+            ''
+              export HOME="$TMPDIR/home"
+              mkdir -p "$HOME"
+              nu --no-config-file ${../modules/home/programs/editor-tools.test.nu} \
+                ${../modules/home/programs/editor-tools.nu}
+              touch "$out"
+            '';
+
         # The review gate is a guard, and a guard that stopped guarding
         # looks exactly like one that works: every command still succeeds. It was
         # let through unnoticed once, so its behaviour is asserted here rather

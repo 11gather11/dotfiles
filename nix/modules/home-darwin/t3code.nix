@@ -46,6 +46,7 @@ let
     idleCompaction = "beforeCacheExpires";
     compactIdleThreads = true;
     threadGroupsEnabled = true;
+    sidebarAutoSettleOnMerge = false;
 
     addProjectBaseDirectory = "${config.home.homeDirectory}/ghq";
     ghqCloneLayout = true;

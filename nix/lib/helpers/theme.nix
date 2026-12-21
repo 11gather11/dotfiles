@@ -5,8 +5,8 @@
 # spellings together means a theme change is one edit here for these, and a tool
 # that drifted out of the scheme is visible by reading one file.
 #
-# Each name below is one the tool already ships; none require a downloaded theme
-# file. Verify a new scheme is present before switching:
+# The editors get Catppuccin from their extensions. Check the bundled schemes
+# before switching the other tools:
 #
 #   ghostty +list-themes | rg -i <name>
 #   bat --list-themes    | rg -i <name>
@@ -28,6 +28,12 @@ _: {
 
   # hunk ships the scheme as one of its built-in themes, under an id.
   hunk = "catppuccin-mocha";
+
+  editor = {
+    theme = "Catppuccin Mocha";
+    font = "PlemolJP Console NF";
+    size = 13;
+  };
 
   # The colours delta paints an added and a removed line with, taken from
   # catppuccin/delta rather than left at delta's own — which are a saturated

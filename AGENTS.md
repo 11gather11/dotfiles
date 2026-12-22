@@ -38,7 +38,7 @@ configuration has been applied once.
   `.claude/skills` symlink.
 - `claude/` is symlinked to `~/.config/claude`, so edits there apply to the running
   Claude Code without a switch.
-- Per-directory docs are READMEs (`agents/README.md`), not
+- Per-directory docs are READMEs (`zmk-layer-hud/README.md`), not
   `CLAUDE.md`: they describe the directory rather than instruct an agent, and a
   nested `CLAUDE.md` would load itself into every session that touches the tree.
   `agents/AGENTS.md`, `codex/AGENTS.md` and `antigravity/GEMINI.md` are the global
@@ -65,7 +65,8 @@ Employment is not the subject of this repository, so keep it out of them.
   account names in commit messages, comments or file contents. Write "the work
   checkout", "the client organisation", "the work account" instead. Paths are
   fine as `github.com/<org>/<repo>`.
-- The same goes for anything describing work: internal service names, ticket
+- The git hooks refuse the owners and repositories checked out under
+  `~/ghq-work`. Nothing catches the rest: internal service names, ticket
   IDs, customer-facing project names.
 - Work configuration deliberately lives outside this repository —
   `~/.gitconfig.work` is untracked and holds the work identity, and the tooling
@@ -79,12 +80,8 @@ with "the client" in place of its name.
 
 ## Applying Changes
 
-Editing a Nix file does not change the system until you switch. The pre-commit
-hook runs treefmt and the Nix linters; the post-commit hook runs `nix run .#switch`
-when a path listed in `nix/lib/applied-paths.nix` changed (`flake.nix`,
-`flake.lock`, `nix/`, `agents/`, `codex/AGENTS.md`, `antigravity/GEMINI.md`,
-`registry/`, `karabiner/`). CI's Nix build uses the same list. Run
-`nix run .#switch` by hand when you need the change active before committing.
+A change to a path in `nix/lib/applied-paths.nix` reaches the system only through
+`nix run .#switch`, which the post-commit hook runs for the user's own commits.
 
 The switch needs `sudo`, which waits for Touch ID, so the hook skips it for commits
 an agent makes. Commit and push, then tell the user that `nix run .#switch` is

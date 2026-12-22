@@ -1,19 +1,6 @@
 # Preferred Tools
 
-Use these tools instead of their standard alternatives:
-
-| Tool             | Replaces | Description         |
-| ---------------- | -------- | ------------------- |
-| `rg`             | grep     | Fast search         |
-| `fd`             | find     | File finder         |
-| `bat`            | cat      | Syntax highlighting |
-| `eza`            | ls       | Git-aware listing   |
-| `dust`           | du       | Disk usage          |
-| `typos`          | -        | Spell checker       |
-| `bunx` / `bun x` | npx      | Package runner      |
-| `uv run`         | python   | Python runner       |
-| `jq`             | -        | JSON processor      |
-| `gh`             | -        | GitHub operations   |
+`rg` for grep, `fd` for find, `bat` for cat, `eza` for ls, `dust` for du, `bunx` for npx, `uv run` for python. `typos` checks spelling, `jq` reads JSON, `gh` handles GitHub.
 
 For code pattern searches (constructs, structure, not plain text), use `ast-grep` (see `ast-grep --help`) rather than `rg`.
 

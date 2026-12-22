@@ -130,10 +130,6 @@ in
       init.defaultBranch = "main";
 
       diff = {
-        lockb = {
-          textconv = "bun";
-          binary = true;
-        };
         algorithm = "histogram";
         colorMoved = "plain";
         mnemonicPrefix = true;

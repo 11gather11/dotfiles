@@ -185,16 +185,6 @@
           ''
         );
 
-        update-ai-tools = app (
-          writeNu "update-ai-tools" ''
-            def main []: nothing -> nothing {
-                print "Updating AI tools inputs..."
-                ^${nix} flake update llm-agents
-                print "Done! Run 'nix run .#switch' to apply changes."
-            }
-          ''
-        );
-
         # Re-resolves every pin in registry/sources/ and rewrites
         # registry/sources.lock.json. Skill sources live there rather than in
         # flake.lock, so updating them does not move every other input.

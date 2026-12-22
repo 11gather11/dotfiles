@@ -62,13 +62,13 @@ keep it outside `nix/modules/`.
 
 ### Daily Usage
 
-After modifying configuration files (`flake.nix`, `nix/home.nix`, `nix/darwin.nix`):
+After modifying `flake.nix` or anything under `nix/`:
 
 ```sh
 # Apply changes (macOS or Linux)
 nix run .#switch
 
-# Update dependencies (macOS only)
+# Update dependencies
 nix run .#update
 
 # Test build without applying
@@ -79,17 +79,11 @@ nix run .#build
 
 - `nix run github:11gather11/dotfiles` - Set up a new machine (see Initial Setup)
 
-#### macOS
-
-- `nix run .#switch` - Build and apply darwin + Home Manager configuration
-- `nix run .#update` - Update flake.lock dependencies
-- `nix run .#update-ai-tools` - Update llm-agents input
-- `nix run .#build` - Build configuration (dry run)
-
-#### Linux
-
-- `nix run .#switch` - Build and apply Home Manager configuration
-- `nix run .#build` - Build configuration (dry run)
+- `nix run .#switch` - Build and apply the configuration
+- `nix run .#build` - Build the configuration without applying it
+- `nix run .#update` - Update flake.lock; `nix run .#update llm-agents` moves one input
+- `nix run .#fmt` - Format the tree
+- `nix run .#skills-sources-lock` - Re-resolve the skill pins in `registry/`
 
 ### Dotfiles Management
 

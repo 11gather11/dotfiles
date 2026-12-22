@@ -1,6 +1,6 @@
 ---
 name: ask-gather
-description: Recommends which flow or skill to use next, from Matt Pocock's skills, pstack, or this machine's own, given the repository's state and the question. Trigger this if the user says 'ask-gather' or asks which skill or flow to use.
+description: Recommends which flow or skill to use next, from pstack or this machine's own, given the repository's state and the question. Trigger this if the user says 'ask-gather' or asks which skill or flow to use.
 disable-model-invocation: true
 ---
 
@@ -8,41 +8,30 @@ disable-model-invocation: true
 
 Recommend; don't start the work. The user runs what you name.
 
-The maps belong to their authors. Read both before answering, and the SKILL.md
-of any skill before saying what it does:
-
-- `~/.local/share/mattpocock-skills/skills/engineering/ask-matt/SKILL.md`
-- `~/.local/share/t3-pstack/plugin/skills/poteto-help/SKILL.md`
-
-This page holds only what those maps cannot know: the user's own policy and
-this machine.
+pstack's map belongs to its author. Read
+`~/.local/share/t3-pstack/plugin/skills/poteto-help/SKILL.md` before answering,
+and the SKILL.md of any skill before saying what it does. This page holds only
+what that map cannot know: the user's own policy and this machine.
 
 ## Read the situation
 
 - `git status --short`, the branch, and whether it has a PR (`gh pr view`).
 - How the repository lets an agent prove a change: its test and check commands,
   a `verify-*` skill, CI.
-- Whether Matt's setup has run (`docs/agents/`, an `## Agent skills` section in
-  CLAUDE.md or AGENTS.md, `GLOSSARY.md`) and whether pstack's has
-  (`~/.config/t3-pstack/models.md`).
+- Whether pstack's setup has run (`~/.config/t3-pstack/models.md`).
 - Inside T3 Code or not: `T3CODE_THREAD_ID` is set inside.
 
 ## Choose
 
-Matt's skills shape what to build; pstack drives a defined task to a proven
-result. The user's leaning, from building on both, is:
+`/grill-me` settles what to build; pstack drives a defined task to a proven
+result.
 
-- The idea or scope is still fuzzy, or the work spans sessions: Matt's main
-  flow, from `/mattpocock-skills:grill-with-docs`.
+- The idea or scope is still fuzzy: `/grill-me` first, then pstack.
 - The goal is clear and a check can pass or fail — a bug, performance, a PR to
   get green and land, a diff to break with other models: `/t3-pstack:poteto-mode`.
 - No way to prove a change exists yet: say so first. Creating one
-  (`/t3-pstack:create-verification-skill`, or tests through
-  `/mattpocock-skills:tdd`) comes before the feature.
+  (`/t3-pstack:create-verification-skill`, or tests) comes before the feature.
 - One small, known step: the single skill, without a flow.
-
-Both maps run their own TDD and review. Name the one that belongs to the flow
-you chose rather than mixing them.
 
 ## The user's policy
 

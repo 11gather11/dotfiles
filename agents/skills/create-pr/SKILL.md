@@ -22,8 +22,9 @@ independent work into separate PRs; stack only work that depends on another PR.
    - ❌ `perf(server): negotiate permessage-deflate on the websocket`
    - ✅ `perf(server): cut websocket frame size by 70%+ with gzipping`
 4. Body: the repository's PR template where it has one, otherwise
-   `mattpocock-skills:pr`. Pass it with `--body-file -`, and attach real
-   screenshots or videos with `gh pr create --attach`.
+   the problem and its cause, why this fix and what was rejected, the evidence
+   that it works, and what a merge could break. Pass it with `--body-file -`,
+   and attach real screenshots or videos with `gh pr create --attach`.
 5. Publish:
    - Ordinary PR: `git push -u origin <branch>` and `gh pr create --base <target-branch>`
      using the requested target, or the repository default when unspecified.

@@ -31,8 +31,9 @@ configuration has been applied once.
   it and the fragments once; never copy text between agents. Only what one agent
   alone can act on goes apart: `claude/rules/` for Claude Code, `codex/AGENTS.md`
   for Codex, `antigravity/GEMINI.md` for agy.
-- Skills reach every agent: `agents/skills/` for the user's own, plugins for
-  mattpocock/skills and t3-pstack (`nix/modules/home/agent-skills.nix`), and
+- Skills reach every agent: `agents/skills/` for the user's own, single skills
+  picked from other repositories and the t3-pstack plugin
+  (`nix/modules/home/agent-skills.nix`), and
   `.agents/skills/` for this repository's, which Claude Code reads through the
   `.claude/skills` symlink.
 - `claude/` is symlinked to `~/.config/claude`, so edits there apply to the running

@@ -9,9 +9,7 @@ Global instructions (`agents/AGENTS.md`, `claude/rules/*.md`, `agents/shared/*.m
 `codex/AGENTS.md`, `antigravity/GEMINI.md`) and every skill's name and description load into every
 session; skill bodies load only when chosen. Every line has to earn that cost.
 
-This skill owns where things go and which rules they follow. How to word them
-— pointers, completion criteria, leading words, pruning — is
-`mattpocock-skills:writing-for-agents`; read it for the prose itself.
+This skill owns where things go and which rules they follow.
 
 ## Rules Here
 

@@ -6,11 +6,8 @@
     branch = "main";
   };
 
-  # Pinned for the Claude Code plugin the repository ships as, which
-  # agent-skills.nix links whole; no skill from it is selected here. The
-  # source is still registered, so its skills are discovered, and the prefix
-  # keeps its tdd and teach apart from t3-pstack's in that catalog.
-  # deprecated/ and in-progress/ also exist and are deliberately not read.
+  # agent-skills.nix selects single skills from here. The prefix keeps its tdd
+  # and teach apart from t3-pstack's in the catalog.
   subdir = "skills";
   idPrefix = "mattpocock";
 }

@@ -5,8 +5,7 @@ description: Vitest conventions for assertions, snapshots, and fixtures. Use whe
 
 # Vitest Testing
 
-What makes a test worth writing is `mattpocock-skills:tdd`'s call; this covers the
-shape of Vitest tests. Each test should read as one behaviour, top to bottom,
+This covers the shape of Vitest tests, not which tests to write. Each test should read as one behaviour, top to bottom,
 without jumping to shared context.
 
 ## Setup

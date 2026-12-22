@@ -6,7 +6,21 @@
 
       # Package executables, resolved via lib.getExe so the binary name comes
       # from each package's meta.mainProgram instead of being hand-written.
-      gitleaks = lib.getExe localPkgs.gitleaks;
+      # `gitleaks dir` takes one path, so each file treefmt names is scanned on
+      # its own. Redacted, because CI's log of this public repository is public.
+      gitleaks = lib.getExe (
+        localPkgs.writeShellApplication {
+          name = "gitleaks-files";
+          runtimeInputs = [ localPkgs.gitleaks ];
+          text = ''
+            status=0
+            for f in "$@"; do
+              gitleaks dir --no-banner --redact --verbose --log-level error "$f" || status=1
+            done
+            exit "$status"
+          '';
+        }
+      );
       # nufmt, refusing any change that leaves a file Nushell no longer
       # parses. It has dropped parentheses it took to be redundant: inside
       # `if (…)`, `skip ($i + 1)` became `skip $i + 1`, an extra argument, and
@@ -75,12 +89,6 @@
             };
             gitleaks = {
               command = gitleaks;
-              options = [
-                "detect"
-                "--no-git"
-                "--exit-code"
-                "0"
-              ];
               includes = [ "*" ];
               excludes = [
                 "*.png"
@@ -95,7 +103,6 @@
                 "*.eot"
                 "node_modules/**"
                 ".direnv/**"
-                "nix/packages/node/**/package-lock.json"
               ];
             };
             nufmt = {

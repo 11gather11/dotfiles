@@ -8,8 +8,6 @@
     # Essentials
     curl
     # VCS
-    git
-    git-lfs
     ghq
     (writeShellScriptBin "ghq-work" ''
       export GHQ_ROOT="$HOME/ghq-work"
@@ -30,11 +28,9 @@
     # the Japanese written here is mostly agent-written, in this repository and
     # in every checkout beside it. See nix/packages/suiko.
     suiko
-    bat
     eza
     jq
     dust
-    delta
     vivid
     trash-cli
     # Development languages & package managers

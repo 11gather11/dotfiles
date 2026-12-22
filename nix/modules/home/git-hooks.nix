@@ -17,12 +17,16 @@ let
 
   appliedPathsJson = builtins.toJSON (import ../../lib/applied-paths.nix);
 
+  agentEnvVarsJson = builtins.toJSON (import ../../lib/agent-env-vars.nix);
+
   # One Nushell script holds every hook (git-hooks.nu). It is built into the
   # store with the shared lists in front of it, so the hooks follow
-  # nix/lib/linters.nix and nix/lib/applied-paths.nix without a second copy.
+  # nix/lib/linters.nix, applied-paths.nix and agent-env-vars.nix without a
+  # second copy.
   hooks = pkgs.writers.writeNu "dotfiles-git-hooks" ''
     def linters []: nothing -> list<record> { '${lintersJson}' | from json }
     def applied-paths []: nothing -> list<string> { '${appliedPathsJson}' | from json }
+    def agent-env-vars []: nothing -> list<string> { '${agentEnvVarsJson}' | from json }
 
     ${builtins.readFile ./git-hooks.nu}
   '';

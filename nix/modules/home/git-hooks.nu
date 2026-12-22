@@ -2,10 +2,10 @@
 #
 # git-hooks.nix installs a one-line trampoline as .git/hooks/<name> that execs
 # this script, built into the store with the shared lists prepended as
-# `linters` and `applied-paths`, with <name> as its first argument. The four
-# post-* hooks all come down to "re-apply the configuration if what changed
-# implies it", differing only in the diff range, so they share one
-# implementation.
+# `linters`, `applied-paths` and `agent-env-vars`, with <name> as its first
+# argument. The four post-* hooks all come down to "re-apply the configuration
+# if what changed implies it", differing only in the diff range, so they share
+# one implementation.
 
 def is-applied [path: string]: nothing -> bool {
     applied-paths | any {|entry|
@@ -87,15 +87,26 @@ def mid-operation []: nothing -> bool {
     | any {|entry| $git_dir | path join $entry | path exists }
 }
 
+def run-by-agent []: nothing -> bool {
+    agent-env-vars | any {|name| $env | get --optional $name | is-not-empty }
+}
+
 # Hooks live in the common git dir, so every linked worktree runs them too.
 # Applying anywhere but main would switch the machine to configuration that has
 # not been merged yet, as a parallel worker's commit once did. A detached
 # HEAD has no branch and is skipped the same way.
+#
+# The switch needs sudo, which waits for Touch ID, so under an agent it would
+# block the commit until someone is at the machine. The user applies it instead.
 def apply-implied [range: string, occasion: string = '']: nothing -> nothing {
     if (^git branch --show-current | str trim) != 'main' { return }
     let result = ^git diff $range --name-only | complete
     if $result.exit_code != 0 { return }
     if ($result.stdout | lines | any {|path| is-applied $path }) {
+        if (run-by-agent) {
+            print $"Nix configuration changed($occasion) but is not applied. Ask the user to run `nix run .#switch`."
+            return
+        }
         print $"Nix configuration changed($occasion). Applying changes..."
         ^nix run .#switch
     }

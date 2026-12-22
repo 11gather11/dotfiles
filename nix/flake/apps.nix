@@ -35,18 +35,7 @@
       # nix-output-monitor draws a live TUI, which is noise in a transcript
       # rather than progress. Detect the agent runners and let nh skip it.
       nomFlag = ''
-        let agent_vars = [
-            "CLAUDE_CODE"
-            "CLAUDECODE"
-            "CODEX_SANDBOX"
-            "CODEX_THREAD_ID"
-            "GEMINI_CLI"
-            "OPENCODE"
-            "AUGMENT_AGENT"
-            "GOOSE_PROVIDER"
-            "CURSOR_AGENT"
-            "AI_AGENT"
-        ]
+        let agent_vars = ('${builtins.toJSON (import ../lib/agent-env-vars.nix)}' | from json)
         let nom = if ($agent_vars | any {|name| $env | get --optional $name | is-not-empty }) {
             ["--no-rom"]
         } else {

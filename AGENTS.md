@@ -84,3 +84,7 @@ when a path listed in `nix/lib/applied-paths.nix` changed (`flake.nix`,
 `flake.lock`, `nix/`, `agents/`, `codex/AGENTS.md`, `antigravity/GEMINI.md`,
 `registry/`, `karabiner/`). CI's Nix build uses the same list. Run
 `nix run .#switch` by hand when you need the change active before committing.
+
+The switch needs `sudo`, which waits for Touch ID, so the hook skips it for commits
+an agent makes. Commit and push, then tell the user that `nix run .#switch` is
+still to be run.

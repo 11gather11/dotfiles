@@ -1,5 +1,6 @@
 # Checks that are not linters. `nix flake check` runs these; nix/flake/git-hooks.nix
 # contributes the pre-commit check alongside them.
+{ helpers, ... }:
 {
   perSystem =
     { localPkgs, ... }:
@@ -21,6 +22,18 @@
               mkdir -p "$HOME"
               nu --no-config-file ${../modules/home/programs/editor-tools.test.nu} \
                 ${../modules/home/programs/editor-tools.nu}
+              touch "$out"
+            '';
+
+        # merge-config rewrites files the applications keep their own state in,
+        # so a mistake there loses settings nobody declared.
+        merge-config =
+          localPkgs.runCommand "merge-config-test" { nativeBuildInputs = [ localPkgs.nushell ]; }
+            ''
+              export HOME="$TMPDIR/home"
+              mkdir -p "$HOME"
+              nu --no-config-file ${../lib/helpers/merge-config.test.nu} \
+                ${helpers.mergeConfig localPkgs}
               touch "$out"
             '';
 

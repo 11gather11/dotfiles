@@ -58,14 +58,6 @@ in
         path = local-skills;
         subdir = "agents/skills";
       };
-      # terminal-browser ships its skill in the package. Its own installer
-      # links it into ~/.codex/skills and ~/.agents/skills by store path,
-      # which the next garbage collection leaves dangling, and never into
-      # Claude Code's.
-      terminal-browser = {
-        path = "${pkgs.llm-agents.terminal-browser}/lib/terminal-browser/skills";
-        subdir = "default";
-      };
     };
 
     skills = {
@@ -102,12 +94,6 @@ in
                 (rewrite "agent-browser skills " "${agentBrowserBin} skills ")
               ];
           };
-      }
-      // {
-        terminal-browser = {
-          from = "terminal-browser";
-          path = "terminal-browser";
-        };
       }
       # HyperFrames' video skills: the four in use, not the whole set.
       // lib.genAttrs [ "hyperframes" "hyperframes-cli" "hyperframes-registry" "media-use" ] (name: {

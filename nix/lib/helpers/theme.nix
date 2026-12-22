@@ -26,9 +26,6 @@ _: {
   # it takes the same value.
   bat = "Catppuccin Mocha";
 
-  # hunk ships the scheme as one of its built-in themes, under an id.
-  hunk = "catppuccin-mocha";
-
   editor = {
     theme = "Catppuccin Mocha";
     font = "PlemolJP Console NF";

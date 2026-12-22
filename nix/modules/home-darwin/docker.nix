@@ -21,7 +21,6 @@ in
   home.packages = with pkgs; [
     docker-client
     docker-credential-helpers
-    lazydocker
   ];
 
   # `docker context use` replaces config.json by renaming a temp file over it,

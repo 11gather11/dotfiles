@@ -8,7 +8,6 @@ let
   # User configuration
   user = helpers.mkUser config;
 
-  # Delta settings (shared with lazygit pager configuration)
   deltaSettings = helpers.theme.delta // {
     dark = true;
     syntax-theme = helpers.theme.bat;

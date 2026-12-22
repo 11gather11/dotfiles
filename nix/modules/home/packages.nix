@@ -15,7 +15,6 @@
       export GHQ_ROOT="$HOME/ghq-work"
       exec ${lib.getExe ghq} "$@"
     '')
-    lazygit
     # Security
     tirith
     # Search & file utilities

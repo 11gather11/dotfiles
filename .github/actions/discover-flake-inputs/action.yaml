@@ -103,15 +103,19 @@ runs:
           fi
 
           # Check if this input exists in the flake
-          if ! echo "$metadata" | jq -e ".locks.nodes.\"$input\"" >/dev/null 2>&1; then
+          #
+          # The lock's node key is not always the input name: another flake's
+          # copy of the same repository can hold it, and the root's input then
+          # points at a suffixed key such as `nixpkgs_2`.
+          if ! node=$(echo "$metadata" | jq -er --arg input "$input" '.locks.nodes.root.inputs[$input] | strings'); then
             echo "Warning: Input $input not found, skipping"
             continue
           fi
 
-          current_rev=$(echo "$metadata" | jq -r ".locks.nodes.\"$input\".locked.rev // \"unknown\"" | head -c 8)
-          owner=$(echo "$metadata" | jq -r ".locks.nodes.\"$input\".original.owner // \"unknown\"")
-          repo=$(echo "$metadata" | jq -r ".locks.nodes.\"$input\".original.repo // \"unknown\"")
-          ref=$(echo "$metadata" | jq -r ".locks.nodes.\"$input\".original.ref // \"\"")
+          current_rev=$(echo "$metadata" | jq -r ".locks.nodes.\"$node\".locked.rev // \"unknown\"" | head -c 8)
+          owner=$(echo "$metadata" | jq -r ".locks.nodes.\"$node\".original.owner // \"unknown\"")
+          repo=$(echo "$metadata" | jq -r ".locks.nodes.\"$node\".original.repo // \"unknown\"")
+          ref=$(echo "$metadata" | jq -r ".locks.nodes.\"$node\".original.ref // \"\"")
 
           # Determine if this input should skip delay
           if should_skip_delay "$input"; then

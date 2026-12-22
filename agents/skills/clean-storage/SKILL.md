@@ -1,6 +1,6 @@
 ---
 name: clean-storage
-description: Frees disk space by clearing package and build caches, removing merged git worktrees, and checking Nix garbage collection. Use when the user asks to free up storage or disk space, or to clean caches or worktrees.
+description: Frees disk space by clearing package and build caches, listing leftover git worktrees, and checking Nix garbage collection. Use when the user asks to free up storage or disk space, or to clean caches or worktrees.
 context: fork
 ---
 

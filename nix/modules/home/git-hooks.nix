@@ -33,6 +33,7 @@ let
 
   hookNames = [
     "pre-commit"
+    "commit-msg"
     "post-commit"
     "post-checkout"
     "post-merge"

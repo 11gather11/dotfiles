@@ -62,6 +62,22 @@
               touch "$out"
             '';
 
+        git-hooks-work-names =
+          localPkgs.runCommand "git-hooks-work-names-test"
+            {
+              nativeBuildInputs = [
+                localPkgs.nushell
+                localPkgs.git
+              ];
+            }
+            ''
+              export HOME="$TMPDIR/home"
+              mkdir -p "$HOME"
+              nu --no-config-file ${../modules/home/git-hooks.test.nu} \
+                ${../modules/home/git-hooks.nu}
+              touch "$out"
+            '';
+
         # The flake updater, in Nushell. The test prints a line
         # per case and exits non-zero on a failure.
         nushell-tests =

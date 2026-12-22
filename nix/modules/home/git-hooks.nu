@@ -23,6 +23,43 @@ def staged [filter: string = 'ACMR']: nothing -> list<string> {
     ^git diff --cached --name-only -z $"--diff-filter=($filter)" | paths
 }
 
+# Owners and repositories checked out under ~/ghq-work. This repository is
+# public, and the names must not be written in it even to be checked for, so
+# they are read from the machine.
+def work-names []: nothing -> list<string> {
+    let root = $env.HOME | path join ghq-work github.com
+    if not ($root | path exists) { return [] }
+    let owners = ls $root | where type == dir | get name
+    let repos = $owners | each {|owner| ls $owner | where type == dir | get name } | flatten
+    $owners ++ $repos | path basename | uniq
+}
+
+def refuse-work-names [where: string]: string -> nothing {
+    let text = $in
+    let found = work-names | where {|name| $text | str contains --ignore-case $name }
+    if ($found | is-not-empty) {
+        print --stderr $"($where) names work: ($found | str join ', '). This repository is public; write it generically, such as \"the work checkout\"."
+        exit 1
+    }
+}
+
+def commit-msg [file: path]: nothing -> nothing {
+    open --raw $file
+    | lines
+    | where {|line| not ($line | str starts-with '#') }
+    | str join (char newline)
+    | refuse-work-names 'The commit message'
+}
+
+# Added lines and the paths themselves; a removed line is a name on its way out.
+def staged-additions []: nothing -> string {
+    ^git diff --cached --unified=0 --no-color --no-ext-diff
+    | lines
+    | where {|line| $line starts-with '+' }
+    | append (staged)
+    | str join (char newline)
+}
+
 # Formats and lints exactly what is staged. Nothing else in the working tree
 # is touched, so there is no stash to pop: popping one used to collide with
 # the formatter's own edits to a staged file and leave conflict markers.
@@ -33,6 +70,7 @@ def staged [filter: string = 'ACMR']: nothing -> list<string> {
 def pre-commit []: nothing -> nothing {
     let files = staged | where {|path| $path | path exists }
     if ($files | is-empty) { return }
+    staged-additions | refuse-work-names 'The staged change'
 
     let partial = if ($files | is-empty) { [] } else {
         ^git diff --name-only -z -- ...$files | paths
@@ -115,6 +153,7 @@ def apply-implied [range: string, occasion: string = '']: nothing -> nothing {
 def main [hook: string, ...args: string]: nothing -> nothing {
     match $hook {
         'pre-commit' => (pre-commit)
+        'commit-msg' => (commit-msg $args.0)
         'post-commit' => {
             if not (mid-operation) { apply-implied 'HEAD^..HEAD' }
         }

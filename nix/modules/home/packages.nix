@@ -13,8 +13,6 @@
       export GHQ_ROOT="$HOME/ghq-work"
       exec ${lib.getExe ghq} "$@"
     '')
-    # Security
-    tirith
     # Search & file utilities
     ripgrep
     # Structural search, which rg cannot do. agents/shared/tools.md sends
@@ -22,7 +20,6 @@
     ast-grep
     fd
     fzf
-    zoxide
 
     # Japanese prose diagnostics. Installed globally rather than per project:
     # the Japanese written here is mostly agent-written, in this repository and

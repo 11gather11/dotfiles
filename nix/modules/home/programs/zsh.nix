@@ -7,7 +7,6 @@
 let
   toolHooks = pkgs.runCommand "zsh-tool-hooks.zsh" { } ''
     {
-      ${lib.getExe pkgs.zoxide} init zsh
       printf 'export LS_COLORS=%q\n' "$(${lib.getExe pkgs.vivid} generate catppuccin-mocha)"
     } > "$out"
   '';
@@ -71,12 +70,6 @@ in
       # SKIP_DIRENV keeps a code-review shell snapshot out of a project shellHook.
       if [[ -z "''${SKIP_DIRENV:-}" ]]; then
         source ${direnvInstantHook}
-      fi
-
-      # tirith's Enter binding breaks T3 Code project scripts, so skip it inside
-      # T3 Code threads.
-      if [[ -z "''${T3CODE_THREAD_ID:-}" ]] && (( $+commands[tirith] )); then
-        eval "$(tirith init --shell zsh)"
       fi
 
       stty stop undef

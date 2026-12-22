@@ -19,25 +19,6 @@
 			},
 			"subdir": "skills"
 		},
-		"hyperframes": {
-			"filter": {
-				"maxDepth": null,
-				"nameRegex": null
-			},
-			"idPrefix": null,
-			"pin": {
-				"at": null,
-				"branch": "main",
-				"owner": "heygen-com",
-				"preReleases": false,
-				"releasePrefix": null,
-				"repo": "hyperframes",
-				"submodules": false,
-				"type": "github",
-				"versionUpperBound": null
-			},
-			"subdir": "skills"
-		},
 		"mattpocock": {
 			"filter": {
 				"maxDepth": null,
@@ -91,19 +72,6 @@
 				"submodules": false,
 				"type": "Git",
 				"url": "https://github.com/vercel-labs/agent-browser/archive/04a1760c08d130cb8d2da1073d1f9cb5a7b6503d.tar.gz"
-			},
-			"hyperframes": {
-				"branch": "main",
-				"hash": "sha256-mmLhnMuTGKf7rQzmBZ0A4IdWe0qxf84IYNSiT0CFeUI=",
-				"repository": {
-					"owner": "heygen-com",
-					"repo": "hyperframes",
-					"type": "GitHub"
-				},
-				"revision": "78a0dea70297f70025aa852c665f801e70549bf3",
-				"submodules": false,
-				"type": "Git",
-				"url": "https://github.com/heygen-com/hyperframes/archive/78a0dea70297f70025aa852c665f801e70549bf3.tar.gz"
 			},
 			"mattpocock": {
 				"branch": "main",

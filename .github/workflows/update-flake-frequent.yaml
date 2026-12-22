@@ -16,12 +16,7 @@ jobs:
       inputs: >-
         llm-agents
         nix-claude-code
-      skip-delay-inputs: >-
-        llm-agents
-        nix-claude-code
       minimum-release-age-days: '0'
-      skip-delay: true
-      summary-title: 'Frequent Update Summary'
     secrets:
       app-id: ${{ secrets.NIX_UPDATER_APP_ID }}
       private-key: ${{ secrets.NIX_UPDATER_APP_PRIVATE_KEY }}

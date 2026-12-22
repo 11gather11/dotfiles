@@ -1,5 +1,5 @@
 use std/assert
-use flake-inputs.nu [first-parent-expressions select-aged-commit]
+use flake-inputs.nu [describe-update first-parent-expressions root-input select-aged-commit]
 
 def commit [repository: path, date: string, message: string]: nothing -> string {
     with-env {GIT_AUTHOR_DATE: $date, GIT_COMMITTER_DATE: $date} {
@@ -18,7 +18,52 @@ def parent-page [repository: path, revision: string]: nothing -> list<any> {
     }
 }
 
+def check-root-input [] {
+    let node = {|owner, rev| {
+        original: {owner: $owner, repo: nixpkgs, type: github}
+        locked: {rev: $rev, lastModified: 1767268800}
+    } }
+    let lock = {
+        nodes: {
+            root: {
+                inputs: {nixpkgs: nixpkgs_2}
+            }
+            nixpkgs: (do $node someone-else aaaa)
+            nixpkgs_2: (do $node nixos bbbb)
+        }
+    }
+    let input = root-input $lock nixpkgs
+    assert equal [$input.owner $input.rev $input.ref] [nixos bbbb '']
+    assert equal $input.modified 2026-01-01T12:00:00Z
+}
+
+def check-describe-update [] {
+    let plain = (
+        describe-update nixpkgs
+        {rev: aaaaaaaa11, versions: {}}
+        {rev: bbbbbbbb22, versions: {}}
+        3
+    )
+    assert equal $plain.title 'chore(nix): update flake input nixpkgs to bbbbbbbb'
+    assert ($plain.body has '`aaaaaaaa` → `bbbbbbbb`')
+    assert ($plain.body has '3-day minimum')
+    assert not ($plain.body has '| Package |')
+
+    # Only a version that moved is named; one that is new to the input is not
+    let packaged = (
+        describe-update llm-agents
+        {rev: aaaaaaaa11, versions: {codex: '1.0', grok: '2.0'}}
+        {rev: bbbbbbbb22, versions: {codex: '1.1', grok: '2.0', agent-browser: '0.1'}}
+        0
+    )
+    assert equal $packaged.title 'chore(nix): update llm-agents (codex 1.0 → 1.1)'
+    assert ($packaged.body has '| agent-browser | `N/A` | `0.1` |')
+    assert ($packaged.body has 'skips the release age check')
+}
+
 def main [] {
+    check-root-input
+    check-describe-update
     let repository = mktemp -d
     try {
         ^git init --quiet --initial-branch=main $repository

@@ -10,15 +10,10 @@ on:
         required: false
         default: ''
       minimum-release-age-days:
-        description: 'Minimum release age in days before updating'
+        description: 'Minimum release age in days before updating; 0 takes the newest'
         required: false
         type: number
         default: 3
-      skip-delay:
-        description: 'Skip the minimum release age check for all inputs'
-        required: false
-        type: boolean
-        default: false
 
 # Every write goes through the bot's app token; GITHUB_TOKEN only reads.
 permissions:
@@ -33,8 +28,6 @@ jobs:
         llm-agents
         nix-claude-code
       minimum-release-age-days: ${{ github.event.inputs.minimum-release-age-days || '3' }}
-      skip-delay: ${{ github.event.inputs.skip-delay == 'true' }}
-      summary-title: 'Stable Update Summary'
     secrets:
       app-id: ${{ secrets.NIX_UPDATER_APP_ID }}
       private-key: ${{ secrets.NIX_UPDATER_APP_PRIVATE_KEY }}

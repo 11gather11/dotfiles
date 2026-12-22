@@ -62,7 +62,7 @@
               touch "$out"
             '';
 
-        # The flake updater's first-parent walk, in Nushell. The test prints a line
+        # The flake updater, in Nushell. The test prints a line
         # per case and exits non-zero on a failure.
         nushell-tests =
           localPkgs.runCommand "nushell-tests"
@@ -76,8 +76,8 @@
               export HOME="$TMPDIR/home"
               mkdir -p "$HOME"
 
-              NU_LIB_DIRS=${../../.github/actions} \
-                nu --no-config-file ${../../.github/actions/flake-inputs.test.nu}
+              NU_LIB_DIRS=${../../.github/scripts} \
+                nu --no-config-file ${../../.github/scripts/flake-inputs.test.nu}
 
               touch "$out"
             '';

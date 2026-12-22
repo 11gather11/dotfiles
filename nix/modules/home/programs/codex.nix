@@ -147,6 +147,16 @@ let
   execRules = pkgs.writeText "codex-nix.rules" ''
     prefix_rule(pattern = ["claude-review-run"], decision = "allow")
     prefix_rule(pattern = ["gemini-review-run"], decision = "allow")
+    prefix_rule(
+        pattern = ["git", "add", ["-A", "--all", ".", "-u", "--update"]],
+        decision = "forbidden",
+        justification = "Stage explicit paths: git add <path> ...",
+    )
+    prefix_rule(
+        pattern = ["git", "commit", ["-a", "--all", "-am", "-qam"]],
+        decision = "forbidden",
+        justification = "Stage explicit paths, then commit from the index.",
+    )
   '';
 in
 {

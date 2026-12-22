@@ -1,14 +1,11 @@
 ## Git Staging
 
-- Stage explicit paths only: `git add <path> [<path> …]`
-- Never use `git add -A`, `git add --all`, `git add .`, or `git add -u`. They
-  sweep in every unrelated working-tree change, including files that are
-  untracked on purpose — in a public repository, committing one is publishing
-  it. `git commit -a`/`-am` bypasses the index the same way, so commit from the
-  index only
-- Run `git status --short` before staging, and build the path list from
-  `git diff --name-only` plus the untracked files you actually created. A long
-  path list is correct; a catch-all flag is not
+- Stage explicit paths only, and commit from the index. `git add -A`/`.`/`-u`
+  and `git commit -a` sweep in files left untracked on purpose, and in a public
+  repository committing one is publishing it. Claude Code and Codex refuse them;
+  don't work around that with `git -C` or a script
+- Build the path list from `git status --short`: what you changed plus the
+  untracked files you created
 - Staging for a build is not staging for a commit. A flake copies only tracked
   files into the store, so a **new** file has to be staged before
   `nix run .#switch` can see it — edits to already-tracked files do not. That

@@ -82,6 +82,19 @@ let
     # key is resolved like `model`, so it follows the alias to whichever
     # release it names.
     modelSettings.opus.effortLevel = "medium";
+    # The staging policy in agents/shared/git-staging.md; codex.nix holds the
+    # same list for Codex.
+    permissions.deny = [
+      "Bash(git add -A:*)"
+      "Bash(git add --all:*)"
+      "Bash(git add .)"
+      "Bash(git add -u:*)"
+      "Bash(git add --update:*)"
+      "Bash(git commit -a:*)"
+      "Bash(git commit --all:*)"
+      "Bash(git commit -am:*)"
+      "Bash(git commit -qam:*)"
+    ];
     skipAutoPermissionPrompt = true;
     skipDangerousModePermissionPrompt = true;
     hooks = {
@@ -117,7 +130,7 @@ let
     };
   };
 
-  settings = baseSettings // darwinSettings;
+  settings = lib.recursiveUpdate baseSettings darwinSettings;
 in
 {
   home = {

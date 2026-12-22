@@ -1,6 +1,6 @@
 ---
 name: edit-skills
-description: Conventions for agent instructions and skills in this repository. Use when the user asks to add, edit, or audit a skill, a rule, CLAUDE.md, or an agents/shared fragment.
+description: Conventions for agent instructions and skills in the 11gather11/dotfiles repository. Use when the user asks to add, edit, or audit a skill, a rule, CLAUDE.md, or an agents/shared fragment there.
 ---
 
 # Agent Instructions
@@ -29,7 +29,7 @@ This skill owns where things go and which rules they follow. How to word them
   facts; otherwise extend an existing one. Delete one that no longer earns its
   trigger.
 
-## In This Repository
+## In the Dotfiles Repository
 
 - Local skills in `agents/skills/<name>/` are enabled automatically by
   `nix/modules/home/agent-skills.nix` and deployed to `~/.agents/skills/` and

@@ -41,7 +41,7 @@ Give scripts a `def main`, type command signatures, keep times as `datetime` and
 sentinel value. Convert explicitly with `date to-timezone UTC` when an external
 boundary requires UTC.
 
-## In this repository
+## In the dotfiles repository
 
 - CI steps use `shell: nu {0}` with `hustcer/setup-nu` and an explicit pinned
   `version:`; see `.github/workflows/update-skill-sources.yaml`.

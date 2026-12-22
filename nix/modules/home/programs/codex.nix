@@ -117,7 +117,7 @@ let
       "CLAUDE.local.md"
     ];
     # Let Codex launch the configured login shell so commands run in the
-    # fish-based environment declared by these dotfiles.
+    # zsh environment declared by these dotfiles.
     allow_login_shell = true;
     # Source the shell profile so GUI-launched sessions inherit the same env.
     experimental_use_profile = true;

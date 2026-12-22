@@ -135,7 +135,6 @@ in
       claudeReviewRun
     ];
 
-    # Set CLAUDE_CONFIG_DIR environment variable (sourced via hm-session-vars.sh in fish)
     sessionVariables = {
       CLAUDE_CONFIG_DIR = claudeConfigDir;
     };

@@ -15,7 +15,7 @@ The configuration is organised into modular files:
 - **`flake.nix`** - `nixConfig`, inputs, and the flake-parts skeleton. Nothing else.
 - **`nix/flake/`** - the flake's outputs, one flake-parts module per concern:
   `configurations.nix`, `apps.nix`, `treefmt.nix`, `git-hooks.nix`,
-  `packages.nix`, and `shared.nix` for the values they have in common
+  `checks.nix`, and `shared.nix` for the values they have in common
 - **`nix/lib/`** - not modules. `mk-system.nix` builds every configuration —
   nix-darwin with home-manager inside it, or standalone home-manager — and
   `helpers/` holds the small shared functions

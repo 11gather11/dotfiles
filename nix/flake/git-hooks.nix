@@ -5,9 +5,8 @@
       pre-commit = {
         # These hooks run as a flake check, which is what makes them run at all:
         # the local .git/hooks/pre-commit is written by home-manager (see
-        # nix/modules/home/git-hooks.nix), so the installation this module would
-        # otherwise perform through the devShell never happened, and deadnix and
-        # statix had never once executed.
+        # nix/modules/home/git-hooks.nix), not by this module. A devShell that
+        # ran its installationScript would overwrite that hook.
         #
         # The local hook runs the same three tools directly rather than through
         # this definition. Sharing the implementation would mean putting

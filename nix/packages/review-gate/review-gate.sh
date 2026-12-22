@@ -8,7 +8,7 @@
 # wrapper (programs/gh.nix) before every gh command, and refuses `gh pr create`
 # from a commit with no review by someone other than its author. `run` is
 # called as codex-review-run, gemini-review-run and claude-review-run (see
-# nix/lib/helpers/review-gate.nix).
+# nix/packages/review-gate).
 #
 # The gate sits in front of gh rather than in each agent's hooks, so it holds
 # for any agent that opens a PR on this machine, in a work checkout whose CI

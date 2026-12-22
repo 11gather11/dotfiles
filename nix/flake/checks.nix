@@ -43,7 +43,7 @@
         # than confirmed by hand.
         #
         # The gate under test is the wrapped derivation the gh wrapper actually runs,
-        # not the bare script — see nix/lib/helpers/review-gate.nix.
+        # not the bare script — see nix/packages/review-gate.
         review-gate =
           localPkgs.runCommand "review-gate-test"
             {
@@ -56,8 +56,8 @@
               export HOME="$TMPDIR/home"
               mkdir -p "$HOME"
 
-              bash ${../modules/home/programs/claude-code/review-gate-test.sh} \
-                ${localPkgs.lib.getExe (import ../lib/helpers/review-gate.nix { pkgs = localPkgs; })}
+              bash ${../packages/review-gate/review-gate-test.sh} \
+                ${localPkgs.lib.getExe (helpers.reviewGate localPkgs)}
 
               touch "$out"
             '';

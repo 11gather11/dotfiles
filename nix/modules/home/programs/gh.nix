@@ -6,7 +6,7 @@
 {
   programs.gh = {
     enable = true;
-    # Behind the PR gate; see nix/lib/helpers/gated-gh.nix.
+    # Behind the PR gate; see nix/packages/gated-gh.
     package = helpers.gatedGh pkgs;
     gitCredentialHelper.enable = false;
 

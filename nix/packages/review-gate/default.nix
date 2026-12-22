@@ -24,5 +24,5 @@ pkgs.writeShellApplication {
     "nounset"
     "pipefail"
   ];
-  text = builtins.readFile ../../modules/home/programs/claude-code/review-gate.sh;
+  text = builtins.readFile ./review-gate.sh;
 }

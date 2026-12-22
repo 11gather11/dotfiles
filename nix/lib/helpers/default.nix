@@ -13,17 +13,17 @@
   mkUser = config: import ./user.nix { inherit config; };
 
   # The PR review gate (requires pkgs to be passed)
-  reviewGate = pkgs: import ./review-gate.nix { inherit pkgs; };
+  reviewGate = pkgs: import ../../packages/review-gate { inherit pkgs; };
 
   # The hook that lints the Japanese an agent just wrote (requires pkgs)
-  suikoLint = pkgs: import ./suiko-lint.nix { inherit pkgs; };
+  suikoLint = pkgs: import ../../packages/suiko-lint { inherit pkgs; };
 
   # gh behind that gate (requires pkgs to be passed)
   gatedGh =
     pkgs:
-    import ./gated-gh.nix {
+    import ../../packages/gated-gh {
       inherit pkgs;
-      reviewGate = import ./review-gate.nix { inherit pkgs; };
+      reviewGate = import ../../packages/review-gate { inherit pkgs; };
     };
 
   # writers.writeNu with the script checked at build time (requires pkgs)

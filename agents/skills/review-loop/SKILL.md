@@ -29,7 +29,7 @@ by another vendor than the author's.
 
 All send the same brief: review only, findings graded blocker / should / nit,
 and a `VERDICT:` line. It lives in
-`nix/modules/home/programs/claude-code/review-gate.sh`, so a delegated
+`nix/packages/review-gate/review-gate.sh`, so a delegated
 child that calls the command gets the same one, and so does the default model.
 Pass `--model` only when the user names one.
 

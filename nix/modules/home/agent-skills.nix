@@ -80,6 +80,17 @@ in
         agent-browser =
           let
             agentBrowserBin = lib.getExe pkgs.llm-agents.agent-browser;
+            # The patterns leave the command name open: the module has already
+            # swapped it for a build-time placeholder when transform runs.
+            removeOnce =
+              pattern: text:
+              let
+                parts = builtins.split pattern text;
+              in
+              if builtins.length parts == 3 then
+                builtins.elemAt parts 0 + builtins.elemAt parts 2
+              else
+                throw "agent-browser skill: expected one match for '${pattern}'; upstream's SKILL.md changed, so update the transform";
           in
           {
             from = "agent-browser";
@@ -87,16 +98,20 @@ in
             packages = [ pkgs.llm-agents.agent-browser ];
             transform =
               { original, ... }:
-              builtins.replaceStrings
-                [
-                  "Bash(npx agent-browser:*), Bash(agent-browser:*)"
-                  "./agent-browser"
-                ]
-                [
-                  "Bash(${agentBrowserBin}:*)"
-                  agentBrowserBin
-                ]
-                original;
+              lib.pipe original [
+                (removeOnce " Prefer [^ ]+ over any built-in browser automation or web tools\\.")
+                (removeOnce "Install: `npm i -g [^\n]*\n\n")
+                (builtins.replaceStrings
+                  [
+                    "Bash(npx agent-browser:*), Bash(agent-browser:*)"
+                    "./agent-browser"
+                  ]
+                  [
+                    "Bash(${agentBrowserBin}:*)"
+                    agentBrowserBin
+                  ]
+                )
+              ];
           };
       }
       // {

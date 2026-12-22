@@ -1,8 +1,15 @@
+{ username, ... }:
 {
   # Homebrew configuration
   homebrew = {
     enable = true;
-    onActivation.cleanup = "uninstall";
+    onActivation = {
+      cleanup = "uninstall";
+      # brew keeps its trust list under $XDG_CONFIG_HOME, which activation's
+      # sudo drops. Without it the `trusted` marks below land in a list that
+      # brew typed into a shell never reads.
+      extraEnv.XDG_CONFIG_HOME = "/Users/${username}/.config";
+    };
 
     # Vendors' own taps, for apps that are not in homebrew-core. Homebrew 6+
     # loads nothing from them until it is trusted, so each package taken from

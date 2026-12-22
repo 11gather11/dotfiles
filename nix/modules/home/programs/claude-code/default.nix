@@ -58,7 +58,11 @@ let
       # and a cheaper model there is paid for in what the lead has to redo.
       CLAUDE_CODE_SUBAGENT_MODEL = "opus";
     };
-    includeCoAuthoredBy = false;
+    attribution = {
+      commit = "";
+      pr = "";
+      sessionUrl = false;
+    };
     statusLine = {
       type = "command";
       # --stdin hands Claude Code's JSON to main as $in. --no-config-file,

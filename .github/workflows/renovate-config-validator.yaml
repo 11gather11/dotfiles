@@ -8,6 +8,9 @@ on:
       - .github/workflows/renovate-config-validator.yaml
       - .github/renovate.json5
   pull_request:
+    paths:
+      - .github/workflows/renovate-config-validator.yaml
+      - .github/renovate.json5
 
 # Every write goes through the bot's app token; GITHUB_TOKEN only reads.
 permissions:

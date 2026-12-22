@@ -106,7 +106,7 @@ jobs:
               '|--------|-----|-----|'
               ...$rows
               ''
-              'Auto-merges once the required checks pass; the auto-rebase bot keeps the branch current with main.'
+              'Auto-merges once the required checks pass. A conflict with main is resolved by the next run, which rebuilds the branch from main.'
             ]
             | str join "\n"
 

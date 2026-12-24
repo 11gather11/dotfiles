@@ -228,6 +228,11 @@ let
 
   json = name: value: (pkgs.formats.json { }).generate "t3code-${name}" value;
 
+  # "Publish agent activity", without which T3 Connect delivers no push
+  # notifications. T3 Code has no settings key for it and keeps it among its
+  # secrets, compared byte for byte, so no trailing newline.
+  publishAgentActivity = pkgs.writeText "t3code-publish-agent-activity" "true";
+
   # keybindings.json is a list, which merge-config would replace whole. The
   # existing rules for each declared command go and the declared ones join
   # the rest, as a user rule shadows that command's defaults in T3 Code.
@@ -274,6 +279,9 @@ in
       $DRY_RUN_CMD ${mergeConfig} ${lib.escapeShellArg "${userdata}/client-settings.json"} ${json "client-settings.json" clientSettings}
       $DRY_RUN_CMD ${mergeConfig} ${lib.escapeShellArg "${userdata}/desktop-settings.json"} ${json "desktop-settings.json" desktopSettings}
       $DRY_RUN_CMD ${lib.getExe mergeKeybindings} ${lib.escapeShellArg "${userdata}/keybindings.json"} ${json "keybindings.json" keybindings}
+      $DRY_RUN_CMD install -d -m 700 ${lib.escapeShellArg "${userdata}/secrets"}
+      $DRY_RUN_CMD install -m 600 ${publishAgentActivity} ${lib.escapeShellArg "${userdata}/secrets/cloud-publish-agent-activity.bin.tmp"}
+      $DRY_RUN_CMD mv -f ${lib.escapeShellArg "${userdata}/secrets/cloud-publish-agent-activity.bin.tmp"} ${lib.escapeShellArg "${userdata}/secrets/cloud-publish-agent-activity.bin"}
       $DRY_RUN_CMD mkdir -p ${lib.escapeShellArg "${userdata}/themes"}
       $DRY_RUN_CMD install -m 644 ${./t3code-catppuccin.json} ${lib.escapeShellArg "${userdata}/themes/catppuccin.json.tmp"}
       $DRY_RUN_CMD mv -f ${lib.escapeShellArg "${userdata}/themes/catppuccin.json.tmp"} ${lib.escapeShellArg "${userdata}/themes/catppuccin.json"}

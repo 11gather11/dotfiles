@@ -187,6 +187,15 @@ expect "a review of the worktree opens a PR from the worktree" 0 "$(check "$work
 expect "--head names the branch whose commit is checked" 0 \
 	"$(check "$work/repo_b" claude pr create --head feature --fill)"
 expect "--head= names it too" 0 "$(check "$work/repo_b" claude pr create --head=feature --fill)"
+expect "--head with a fork's owner names the branch after it" 0 \
+	"$(check "$work/repo_b" claude pr create --head someone:feature --fill)"
+expect "--head= with a fork's owner names it too" 0 \
+	"$(check "$work/repo_b" claude pr create --head=someone:feature --fill)"
+git -C "$work/repo_b" branch -q unreviewed feature
+git -C "$work/repo_b" switch -q unreviewed
+commit repo_b unreviewed
+expect "--head with a fork's owner still needs that branch reviewed" 2 \
+	"$(check "$work/repo_b_wt" claude pr create --head someone:unreviewed --fill)"
 expect "-R before the command does not hide it" 2 "$(check "$work/plain" claude -R x/y pr create --fill)"
 expect "gh pr new is gh pr create" 2 "$(check "$work/plain" claude pr new --fill)"
 

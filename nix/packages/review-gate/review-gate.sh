@@ -242,6 +242,9 @@ pr)
 	[ "${words[0]:-}" = pr ] || exit 0
 	case "${words[1]:-}" in create | new) ;; *) exit 0 ;; esac
 
+	# A PR from a fork names its head as <owner>:<branch>.
+	ref=${ref#*:}
+
 	[ -n "$author" ] || author=$(caller_agent)
 	case "$author" in "" | none) exit 0 ;; esac
 

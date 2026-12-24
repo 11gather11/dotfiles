@@ -67,7 +67,7 @@
         programs = {
           nixfmt = {
             enable = true;
-            package = localPkgs.nixfmt-rfc-style;
+            package = localPkgs.nixfmt;
           };
           shfmt.enable = true;
           # Workflow linters. They change nothing, but treefmt is where the

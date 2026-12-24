@@ -12,7 +12,7 @@
     }:
     let
       inherit (localPkgs) lib;
-      inherit (localPkgs.stdenv) isDarwin;
+      inherit (localPkgs.stdenv.hostPlatform) isDarwin;
       homedir = if isDarwin then darwinHomedir else linuxHomedir;
       account = if isDarwin then username else linuxUsername;
       hostname = username;

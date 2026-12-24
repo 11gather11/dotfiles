@@ -81,7 +81,14 @@
     # upstream and the CLI is what is consumed instead.
     tgrab = {
       url = "github:ryoppippi/tgrab";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        # tgrab locks a rust-overlay that still uses the deprecated stdenv.isDarwin.
+        rust-overlay = {
+          url = "github:oxalica/rust-overlay";
+          inputs.nixpkgs.follows = "nixpkgs";
+        };
+      };
     };
 
     # Provider usage limits from the running T3 Code server, which T3 does not

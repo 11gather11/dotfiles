@@ -189,8 +189,6 @@ in
     "claude/CLAUDE.md".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/agents/AGENTS.md";
     # Shared instruction fragments imported by CLAUDE.md via @~/.config/claude/shared/*.md
     "claude/shared".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/agents/shared";
-    "claude/output-styles".source =
-      config.lib.file.mkOutOfStoreSymlink "${claudeDotfilesDir}/output-styles";
     "claude/rules".source = config.lib.file.mkOutOfStoreSymlink "${claudeDotfilesDir}/rules";
   };
 }

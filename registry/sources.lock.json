@@ -62,16 +62,16 @@
 		"pins": {
 			"agent-browser": {
 				"branch": "main",
-				"hash": "sha256-8t9ho17Pw6KVsg1jfhUtrh0T9mF3Oy0GjMHt54oYH/g=",
+				"hash": "sha256-hu1s0Kvqe+af3x5oZPZl6NcE2hSN9SlWgjQ+IuH5ZDo=",
 				"repository": {
 					"owner": "vercel-labs",
 					"repo": "agent-browser",
 					"type": "GitHub"
 				},
-				"revision": "4afc37cda839e2b6c6811c8967cfea98e8193492",
+				"revision": "335ab46ba904ae5f899f7024edbcd93d2464e705",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/vercel-labs/agent-browser/archive/4afc37cda839e2b6c6811c8967cfea98e8193492.tar.gz"
+				"url": "https://github.com/vercel-labs/agent-browser/archive/335ab46ba904ae5f899f7024edbcd93d2464e705.tar.gz"
 			},
 			"mattpocock": {
 				"branch": "main",
@@ -88,16 +88,16 @@
 			},
 			"t3-pstack": {
 				"branch": "main",
-				"hash": "sha256-0KQlFYE1i1vYbAtj8cxzcARL1lDvnEZxQm1h+R+q4g8=",
+				"hash": "sha256-3+7nvQ/7fQBX8hbDNESrrxvCmVWmhXWRkaSiKdF/G6U=",
 				"repository": {
 					"owner": "chhoumann",
 					"repo": "t3-pstack",
 					"type": "GitHub"
 				},
-				"revision": "5055ebb2ee86696634477f81e5d1204ed6996f4d",
+				"revision": "d7d759ed8144de5f3245e6ae76f22e6df16186ae",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/chhoumann/t3-pstack/archive/5055ebb2ee86696634477f81e5d1204ed6996f4d.tar.gz"
+				"url": "https://github.com/chhoumann/t3-pstack/archive/d7d759ed8144de5f3245e6ae76f22e6df16186ae.tar.gz"
 			}
 		},
 		"version": 8

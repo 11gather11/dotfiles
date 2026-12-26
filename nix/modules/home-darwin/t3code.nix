@@ -228,6 +228,39 @@ let
 
   json = name: value: (pkgs.formats.json { }).generate "t3code-${name}" value;
 
+  # Leave the account choice to T3 Code once configured. Declaring it in
+  # settings would make merge-config overwrite edits on every switch.
+  bootstrapOnePassword = helpers.writeNu pkgs "t3code-bootstrap-one-password" ''
+    def unconfigured [target: path] {
+        let settings = open --raw $target | from json --strict
+        let providers = $settings.secretProviders? | default {}
+        if "1password" in $providers or ($providers | values | any {|p| $p.kind? == "one_password" }) {
+            return null
+        }
+        $settings
+    }
+
+    def main [target: path, op: path = "/usr/local/bin/op"]: nothing -> nothing {
+        if (unconfigured $target) == null or not ($op | path exists) { return }
+
+        let accounts = try {
+            let result = ^$op account list --format=json | complete
+            if $result.exit_code == 0 { $result.stdout | from json --strict }
+        } catch { null }
+        let account = match $accounts {
+            [{account_uuid: $id}] if ($id | describe) == "string" and $id =~ '^[A-Za-z0-9]{26}$' => $id
+            _ => { return }
+        }
+
+        let settings = unconfigured $target
+        if $settings == null { return }
+        let provider = {kind: one_password, label: "1Password", config: {account: $account}}
+        let tmp = mktemp --tmpdir-path ($target | path dirname) "settings.json.XXXXXX"
+        $settings | upsert secretProviders."1password" $provider | to json --indent 2 | save --force $tmp
+        mv --force $tmp $target
+    }
+  '';
+
   # "Publish agent activity", without which T3 Connect delivers no push
   # notifications. T3 Code has no settings key for it and keeps it among its
   # secrets, compared byte for byte, so no trailing newline.
@@ -276,6 +309,7 @@ in
     # store symlink and break the next switch. Read when the app starts.
     activation.writeT3codeSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       $DRY_RUN_CMD ${mergeConfig} ${lib.escapeShellArg "${userdata}/settings.json"} ${json "settings.json" settings}
+      $DRY_RUN_CMD ${bootstrapOnePassword} ${lib.escapeShellArg "${userdata}/settings.json"}
       $DRY_RUN_CMD ${mergeConfig} ${lib.escapeShellArg "${userdata}/client-settings.json"} ${json "client-settings.json" clientSettings}
       $DRY_RUN_CMD ${mergeConfig} ${lib.escapeShellArg "${userdata}/desktop-settings.json"} ${json "desktop-settings.json" desktopSettings}
       $DRY_RUN_CMD ${lib.getExe mergeKeybindings} ${lib.escapeShellArg "${userdata}/keybindings.json"} ${json "keybindings.json" keybindings}

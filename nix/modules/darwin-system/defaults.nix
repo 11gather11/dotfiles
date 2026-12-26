@@ -122,6 +122,28 @@
           selectedEngine = "qwen3";
           "plugin.com.typewhisper.qwen3.selectedModel" = "qwen3-asr-1.7b-6bit"; # Recommended for 16 GB+ Macs
         };
+
+        # Shottr global capture shortcuts (KeyboardShortcuts JSON format:
+        # Carbon key code + modifier mask 768 = cmd+shift). cmd+shift+3 and
+        # cmd+shift+4 are freed from macOS in activation.nix.
+        "cc.ffitch.shottr" = {
+          KeyboardShortcuts_fullscreen = builtins.toJSON {
+            carbonKeyCode = 18; # 1
+            carbonModifiers = 768;
+          };
+          KeyboardShortcuts_area = builtins.toJSON {
+            carbonKeyCode = 19; # 2
+            carbonModifiers = 768;
+          };
+          KeyboardShortcuts_window = builtins.toJSON {
+            carbonKeyCode = 20; # 3 (Capture Active Window)
+            carbonModifiers = 768;
+          };
+          KeyboardShortcuts_scrolling = builtins.toJSON {
+            carbonKeyCode = 21; # 4 (Scrolling Capture)
+            carbonModifiers = 768;
+          };
+        };
       };
     };
   };

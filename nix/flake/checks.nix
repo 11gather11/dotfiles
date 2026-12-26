@@ -94,6 +94,8 @@
 
               NU_LIB_DIRS=${../../.github/scripts} \
                 nu --no-config-file ${../../.github/scripts/flake-inputs.test.nu}
+              NU_LIB_DIRS=${../../.github/scripts} \
+                nu --no-config-file ${../../.github/scripts/update-pins.test.nu}
 
               touch "$out"
             '';

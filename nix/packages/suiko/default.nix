@@ -2,55 +2,46 @@
 # not. Deterministic — the same text always produces the same findings — which
 # is what makes it usable from a hook rather than as a second opinion.
 #
-# Most of the Japanese here and in the repositories worked on beside it is
-# written by an agent: ADRs, design notes, the instruction files in this
-# repository. This is the check on that.
+# Packaged from upstream's prebuilt release archives (which already embed the
+# pinned SudachiDict) rather than compiled from source so updates are not
+# coupled to Rust MSRV or build.rs dictionary URL changes. Pins live in
+# nix/pins.json and are refreshed by .github/workflows/update-pins.yaml.
 {
   lib,
-  rustPlatform,
-  fetchFromGitHub,
+  stdenv,
   fetchurl,
-  unzip,
+  autoPatchelfHook,
 }:
 
 let
-  # build.rs downloads SudachiDict and refuses any other copy of it: the
-  # dictionary is pinned by SHA-256 so that the same input keeps producing the
-  # same findings. The sandbox has no network, so the zip is fetched here and
-  # handed over through the variable build.rs looks at first.
-  #
-  # The URL and both hashes are build.rs' own constants. Moving suiko's version
-  # means reading them again — DICT_ZIP_URL and DICT_ZIP_SHA256 — because a
-  # mismatch is a build failure, by design.
-  sudachiDict = fetchurl {
-    url = "https://d2ej7fkh96fzlu.cloudfront.net/sudachidict/sudachi-dictionary-20260723-core.zip";
-    hash = "sha256-tug19jRA+XR0wtpF2AlQ9zdG5jLkC7/BaLQEFykTXh8=";
-  };
+  pin = (builtins.fromJSON (builtins.readFile ../../pins.json)).suiko;
+  system = stdenv.hostPlatform.system;
+  target = pin.targets.${system} or (throw "suiko: unsupported system ${system}");
 in
-rustPlatform.buildRustPackage (finalAttrs: {
+stdenv.mkDerivation {
   pname = "suiko";
-  version = "0.3.8";
+  inherit (pin) version;
 
-  src = fetchFromGitHub {
-    owner = "nwiizo";
-    repo = "suiko";
-    tag = "v${finalAttrs.version}";
-    hash = "sha256-XffklNYFMRGfO6iRdajKi5BF/uBxWprfqf0H8DAhvEs=";
+  src = fetchurl {
+    url = "https://github.com/nwiizo/suiko/releases/download/v${pin.version}/suiko-v${pin.version}-${target.triple}.tar.gz";
+    inherit (target) sha256;
   };
 
-  cargoHash = "sha256-udMpdjjywJIELbcKG4qfPfpR5Wda+igKUgHpe7lBohk=";
+  nativeBuildInputs = lib.optionals stdenv.hostPlatform.isLinux [ autoPatchelfHook ];
+  buildInputs = lib.optionals stdenv.hostPlatform.isLinux [ stdenv.cc.cc.lib ];
 
-  nativeBuildInputs = [ unzip ];
+  dontBuild = true;
 
-  preBuild = ''
-    unzip -j -o ${sudachiDict} '*system_core.dic' -d dict
-    export SUIKO_SUDACHI_DICT=$PWD/dict/system_core.dic
+  installPhase = ''
+    runHook preInstall
+    install -Dm755 suiko "$out/bin/suiko"
+    runHook postInstall
   '';
 
   meta = {
     description = "Deterministic diagnostics for natural and readable Japanese writing";
     homepage = "https://github.com/nwiizo/suiko";
     mainProgram = "suiko";
-    platforms = lib.platforms.unix;
+    platforms = builtins.attrNames pin.targets;
   };
-})
+}

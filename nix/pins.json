@@ -1,0 +1,24 @@
+{
+	"suiko": {
+		"version": "0.5.0",
+		"targets": {
+			"aarch64-darwin": {
+				"triple": "aarch64-apple-darwin",
+				"sha256": "7ffda554d317924bce61c37c2712f0281762403fa2216a706dbc1b2047b0514e"
+			},
+			"x86_64-linux": {
+				"triple": "x86_64-unknown-linux-gnu",
+				"sha256": "029c8e54dad77186c347df08cf842477ac1a65273eafd1092eafb827ecce81ca"
+			},
+			"aarch64-linux": {
+				"triple": "aarch64-unknown-linux-gnu",
+				"sha256": "bb16bcba60990b29a2eb4a62acef6e7a02d9b4e63a023d0fd207c51f87595808"
+			}
+		}
+	},
+	"simple-lsp-client": {
+		"version": "0.1.22",
+		"url": "https://open-vsx.org/api/wdomitrz/simple-lsp-client/0.1.22/file/wdomitrz.simple-lsp-client-0.1.22.vsix",
+		"sha256": "097a4f22dc8d1f0f80c5ef1db9e23a526e152e35db2dfbe51aa10af87c717cd8"
+	}
+}

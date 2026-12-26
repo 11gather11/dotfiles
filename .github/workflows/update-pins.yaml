@@ -1,0 +1,46 @@
+name: 'Bot: Update pinned packages'
+
+on:
+  schedule:
+    # Packages pinned in nix/pins.json (outside flake.lock and skill sources).
+    # Runs after the stable flake and skill-source bots to avoid racing on main.
+    - cron: '45 6 * * *'
+  workflow_dispatch:
+    inputs:
+      minimum-release-age-days:
+        description: 'Minimum release age in days before updating; 0 takes the newest'
+        required: false
+        type: number
+        default: 3
+
+# Every write goes through the bot's app token; GITHUB_TOKEN only reads.
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up git bot identity
+        id: bot
+        uses: ./.github/actions/setup-git-bot
+        with:
+          app-id: ${{ secrets.NIX_UPDATER_APP_ID }}
+          private-key: ${{ secrets.NIX_UPDATER_APP_PRIVATE_KEY }}
+
+      - name: Setup Nix
+        uses: ./.github/actions/setup-nix
+        with:
+          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+      - name: Update pinned packages and open pull request
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          MIN_AGE_DAYS: ${{ github.event.inputs.minimum-release-age-days || '3' }}
+        run: >-
+          nix run --inputs-from . nixpkgs#nushell -- --no-config-file
+          .github/scripts/update-pins.nu --min-age-days "$MIN_AGE_DAYS"

@@ -118,17 +118,21 @@ in
 
   programs.vscode.profiles.default = {
     extensions = [
-      (pkgs.vscode-utils.buildVscodeExtension rec {
-        pname = "simple-lsp-client";
-        version = "0.1.22";
-        vscodeExtPublisher = "wdomitrz";
-        vscodeExtName = pname;
-        vscodeExtUniqueId = vscodeClient;
-        src = pkgs.fetchurl {
-          url = "https://open-vsx.org/api/wdomitrz/simple-lsp-client/${version}/file/${vscodeClient}-${version}.vsix";
-          hash = "sha256-CXpPItyNHw+Axe8dueI6Um4VLjXbLfvlGqEK+HxxfNg=";
-        };
-      })
+      (
+        let
+          pin = (builtins.fromJSON (builtins.readFile ../../../pins.json)).simple-lsp-client;
+        in
+        pkgs.vscode-utils.buildVscodeExtension {
+          pname = "simple-lsp-client";
+          inherit (pin) version;
+          vscodeExtPublisher = "wdomitrz";
+          vscodeExtName = "simple-lsp-client";
+          vscodeExtUniqueId = vscodeClient;
+          src = pkgs.fetchurl {
+            inherit (pin) url sha256;
+          };
+        }
+      )
     ];
     userSettings = {
       "simpleLspClient.servers".project = {

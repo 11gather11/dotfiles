@@ -6,6 +6,7 @@
   ...
 }:
 let
+  inherit (helpers) agentModels;
   jsonFormat = pkgs.formats.json { };
 
   agySettings = "${config.home.homeDirectory}/.gemini/antigravity-cli/settings.json";
@@ -17,6 +18,7 @@ let
     # As Claude Code's defaultMode and Codex's auto_review: routine actions go
     # through and a model's review decides the rest.
     agentMode = "auto";
+    model = "${agentModels.gemini}-${agentModels.effort}";
 
     # The commands that go through unasked wherever agy would ask, and the
     # whole of what gemini-review-run's plan-mode reviewer may run: a headless

@@ -6,6 +6,7 @@
   ...
 }:
 let
+  inherit (helpers) agentModels;
   mergeConfig = helpers.mergeConfig pkgs;
 
   # $CODEX_HOME is the canonical directory holding config.toml, AGENTS.md and
@@ -62,8 +63,8 @@ let
       max_concurrent_threads_per_session = 100;
       # The same model and depth the lead runs: a subagent reads the code the
       # review is built on, and what it misses the lead never sees.
-      default_subagent_model = "gpt-6.3-astra";
-      default_subagent_reasoning_effort = "medium";
+      default_subagent_model = agentModels.codex;
+      default_subagent_reasoning_effort = agentModels.effort;
     };
 
     # Usage analytics and feedback uploads off, as for Claude Code: Codex runs
@@ -90,7 +91,7 @@ let
     # Codex is one of the three agents T3 switches between, and the reviewer
     # for what Claude writes. GPT-6.3 Astra is the flagship with no 6.3 Sol
     # beside it; 6.2, Sol included, was rejected for breaking code it touched.
-    model = "gpt-6.3-astra";
+    model = agentModels.codex;
     # auto_review requires the on-request approval policy
     approval_policy = "on-request";
     approvals_reviewer = "auto_review";
@@ -100,7 +101,7 @@ let
     # more of it, so the default is medium, the level OpenAI gives Astra as
     # its starting point, and `/model` raises it for the work that asks. Those
     # numbers were 5.6 Sol's, and levels do not map across generations.
-    model_reasoning_effort = "medium";
+    model_reasoning_effort = agentModels.effort;
     # The fast tier buys 1.5x speed for higher usage. What Codex does here runs
     # in the background — reviews take minutes either way — so the usage goes
     # into reasoning above instead. fast_default_opt_out declines Codex's offer

@@ -8,6 +8,7 @@
   pkgs,
   lib,
   config,
+  helpers,
   inputs,
   local-skills,
   ...
@@ -25,6 +26,34 @@ let
   };
 
   t3Pstack = registrySources."t3-pstack".path;
+  t3Models =
+    let
+      inherit (helpers.agentModels) effort;
+      codex = "codex/${helpers.agentModels.codex} reasoningEffort=${effort}";
+      claude = "claudeAgent/${helpers.agentModels.claude} effort=${effort}";
+      gemini = "antigravity/${helpers.agentModels.gemini} thought_level=${effort}";
+      budget =
+        {
+          medium = "small";
+          high = "medium";
+          xhigh = "large";
+        }
+        .${effort};
+    in
+    pkgs.writeText "t3-pstack-models.md" ''
+      # defaults: 3
+      # budget: ${budget} (${effort})
+      feature, refactoring: inherit-parent
+      bug-fix: inherit-parent
+      perf-issue: inherit-parent
+      hillclimb: inherit-parent
+      judgment and prose: inherit-parent
+      arena runners: ${claude}, ${gemini}
+      arena cross-judge pool: ${codex}, ${claude}, ${gemini}
+      swarm workers: ${codex}
+      interrogate reviewers: ${codex}, ${gemini}
+      session hook: on
+    '';
 in
 {
   programs.agent-skills = {
@@ -123,6 +152,7 @@ in
     activation.installT3Pstack =
       let
         source = "${config.home.homeDirectory}/.local/state/t3-pstack/source";
+        modelsDir = "${config.xdg.configHome}/t3-pstack";
       in
       lib.hm.dag.entryAfter
         [
@@ -135,6 +165,8 @@ in
           $DRY_RUN_CMD mkdir -p "$(dirname ${source})"
           $DRY_RUN_CMD cp -R ${t3Pstack} ${source}
           $DRY_RUN_CMD chmod -R u+w ${source}
+          $DRY_RUN_CMD mkdir -p "${modelsDir}"
+          $DRY_RUN_CMD install -m644 ${t3Models} "${modelsDir}/models.md"
           $DRY_RUN_CMD env -u CLAUDE_CODE_PLUGIN_DIRS \
             PATH="${config.home.profileDirectory}/bin:$PATH" \
             CLAUDE_CONFIG_DIR="${config.home.sessionVariables.CLAUDE_CONFIG_DIR}" \

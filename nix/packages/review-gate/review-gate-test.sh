@@ -167,6 +167,11 @@ for by in codex gemini claude; do
 		grep -q '^S1 fixed: guard added$' "$work/args" &&
 		grep -q '^VERDICT: APPROVE or CHANGES$' "$work/args"
 	expect "the $by brief carries the scope, intent, ledger and reply form" 0 "$?"
+	grep -qx -- '--model' "$work/args"
+	expect "$by inherits its configured model by default" 1 "$?"
+	FAKE_ARGS="$work/args" review "$work/repo_d" --by "$by" --base main --model chosen-model
+	grep -A1 -x -- '--model' "$work/args" | grep -qx chosen-model
+	expect "$by accepts an explicit model" 0 "$?"
 done
 
 (cd "$work/repo_d" && PATH="$fakebin:$PATH" bash "$gate" run --by gemini --base main --ledger "$work/missing" >/dev/null 2>&1)

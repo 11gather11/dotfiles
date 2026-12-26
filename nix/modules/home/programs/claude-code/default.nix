@@ -17,6 +17,7 @@ let
   reviewGate = lib.getExe (helpers.reviewGate pkgs);
 
   suikoLint = lib.getExe (helpers.suikoLint pkgs);
+  inherit (helpers) agentModels;
   mergeConfig = helpers.mergeConfig pkgs;
 
   # The names agents type to review, one per reviewer; the review-loop skill
@@ -56,7 +57,7 @@ let
 
       # Subagents do the searching and reading that the answers are built on,
       # and a cheaper model there is paid for in what the lead has to redo.
-      CLAUDE_CODE_SUBAGENT_MODEL = "opus";
+      CLAUDE_CODE_SUBAGENT_MODEL = agentModels.claudeAlias;
     };
     attribution = {
       commit = "";
@@ -73,19 +74,14 @@ let
     # The 1M context window: long sessions that research, implement and commit
     # in one go otherwise hit auto-compaction, and lose their early detail to
     # a summary.
-    model = "opus[1m]";
+    model = "${agentModels.claudeAlias}[1m]";
     autoMemoryEnabled = false;
     useAutoModeDuringPlan = true;
-    # Medium, Opus 5.5's own default: effort levels do not mean the same
-    # amount of thinking across releases, and its medium matches or beats
-    # Opus 5 at high while spending fewer tokens. Kept at high it thinks more
-    # per turn than Opus 5 did, which a 1M-context session pays for every turn.
-    #
     # Per model, not the top-level effortLevel: in user settings that one is a
     # legacy default Claude Code applies only to models it already knew. The
     # key is resolved like `model`, so it follows the alias to whichever
     # release it names.
-    modelSettings.opus.effortLevel = "medium";
+    modelSettings.${agentModels.claudeAlias}.effortLevel = agentModels.effort;
     # The staging policy in agents/shared/git-staging.md; codex.nix holds the
     # same list for Codex.
     permissions.deny = [

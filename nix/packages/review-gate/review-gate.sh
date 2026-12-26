@@ -172,7 +172,6 @@ S1 [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>"
 		codex exec --sandbox read-only "${model[@]}" "$brief" </dev/null | tee "$out"
 		status=${PIPESTATUS[0]}
 	elif [ "$by" = gemini ]; then
-		[ ${#model[@]} -gt 0 ] || model=(--model "Gemini 4 Neon (High)")
 		# Plan mode is what makes this read-only: print mode otherwise approves
 		# every write and command unasked, and in plan mode a headless run denies
 		# whatever antigravity.nix's permissions.allow does not name. A denial

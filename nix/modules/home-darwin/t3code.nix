@@ -6,6 +6,7 @@
   ...
 }:
 let
+  inherit (helpers) agentModels;
   mergeConfig = helpers.mergeConfig pkgs;
   userdata = "${config.home.homeDirectory}/.t3/userdata";
   profileBin = "${config.home.profileDirectory}/bin";
@@ -15,23 +16,22 @@ let
   settings = {
     defaultModelSelection = {
       instanceId = "claudeAgent";
-      model = "claude-opus-5-6";
+      model = agentModels.claude;
       options = [
         {
           id = "effort";
-          value = "medium";
+          value = agentModels.effort;
         }
       ];
     };
-    # When Claude's limit runs out, the thread carries on with Gemini, at the
-    # model and level gemini-review-run reviews with.
+    # When Claude's limit runs out, the thread carries on with Gemini.
     fallbackModelSelection = {
       instanceId = "antigravity";
-      model = "gemini-4-neon";
+      model = agentModels.gemini;
       options = [
         {
           id = "thought_level";
-          value = "high";
+          value = agentModels.effort;
         }
       ];
     };

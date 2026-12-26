@@ -62,16 +62,16 @@
 		"pins": {
 			"agent-browser": {
 				"branch": "main",
-				"hash": "sha256-hu1s0Kvqe+af3x5oZPZl6NcE2hSN9SlWgjQ+IuH5ZDo=",
+				"hash": "sha256-2kHREYBv02dlqwxHbBMDE82zbyKi37Q296AgF6UdsDI=",
 				"repository": {
 					"owner": "vercel-labs",
 					"repo": "agent-browser",
 					"type": "GitHub"
 				},
-				"revision": "335ab46ba904ae5f899f7024edbcd93d2464e705",
+				"revision": "e461e8e92fc8b90d1952259f52b0351045ee6594",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/vercel-labs/agent-browser/archive/335ab46ba904ae5f899f7024edbcd93d2464e705.tar.gz"
+				"url": "https://github.com/vercel-labs/agent-browser/archive/e461e8e92fc8b90d1952259f52b0351045ee6594.tar.gz"
 			},
 			"mattpocock": {
 				"branch": "main",

@@ -17,6 +17,18 @@ let
       49
       1048576
     ];
+    # cmd+shift+3, "save picture of screen as a file"
+    "28" = [
+      51
+      20
+      1179648
+    ];
+    # cmd+shift+4, "save picture of selected area as a file"
+    "30" = [
+      52
+      21
+      1179648
+    ];
   };
 
   disableSymbolicHotkey = id: parameters: ''
@@ -70,7 +82,7 @@ in
       fi
     '';
 
-    # Set the login shell, and release ctrl+space and cmd+space from macOS.
+    # Set the login shell, and release ctrl+space, cmd+space, and cmd+shift+3/4 from macOS.
     #
     # Zed and VS Code trigger completion on ctrl+space, and macOS takes it first
     # for "select the previous input source" (symbolic hotkey 60). Nothing is
@@ -78,6 +90,8 @@ in
     # cmd instead.
     # cmd+space opens Tinycast (home-darwin/tinycast.nix) in place of
     # Spotlight (64).
+    # cmd+shift+3 and cmd+shift+4 are freed for Shottr (28, 30); cmd+shift+5
+    # stays with macOS for the recording toolbar.
     #
     # -dict-add rather than CustomUserPreferences. nix-darwin writes a custom
     # preference with `defaults write <domain> <key> <plist>`, which replaces
@@ -88,7 +102,7 @@ in
       echo "Setting login shell to zsh..."
       sudo chsh -s ${zshPath} ${username} || true
 
-      echo "Releasing ctrl+space and cmd+space from macOS..."
+      echo "Releasing reserved macOS hotkeys..."
       ${pkgs.lib.concatStrings (pkgs.lib.mapAttrsToList disableSymbolicHotkey disabledSymbolicHotkeys)}
       launchctl asuser "$(id -u -- ${username})" sudo --user=${username} -- \
         /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true

@@ -16,15 +16,8 @@
     name = "deadnix";
     package = pkgs: pkgs.deadnix;
     scope = "files";
-    # karabiner/bun.nix is written by bun2nix, whose header says not to edit it
-    # by hand: it takes the full fetcher set as arguments and uses the one that
-    # this lockfile happens to need.
-    args = [
-      "--fail"
-      "--exclude"
-      "karabiner/bun.nix"
-    ];
-    excludes = [ "^karabiner/bun\\.nix$" ];
+    args = [ "--fail" ];
+    excludes = [ ];
   }
   {
     name = "statix";

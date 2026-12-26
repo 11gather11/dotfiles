@@ -14,5 +14,4 @@
   "codex/AGENTS.md"
   "antigravity/GEMINI.md"
   "registry/"
-  "karabiner/"
 ]

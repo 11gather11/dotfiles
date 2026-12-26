@@ -44,7 +44,6 @@ jobs:
               - 'codex/AGENTS.md'
               - 'antigravity/GEMINI.md'
               - 'registry/**'
-              - 'karabiner/**'
               - '.github/workflows/nix-build.yaml'
               - '.github/actions/setup-nix/**'
 

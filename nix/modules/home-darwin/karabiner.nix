@@ -1,10 +1,7 @@
-# Karabiner-Elements configuration, built from karabiner/karabiner.ts.
+# Karabiner-Elements configuration, generated directly as JSON in the store.
 #
-# The TypeScript config runs inside a bun2nix derivation: its dependencies come
-# from karabiner/bun.nix rather than a node_modules checkout, and the generated
-# karabiner.json lives in the store instead of being committed. Only that one
-# file is linked — Karabiner writes automatic_backups and assets next to it, so
-# ~/.config/karabiner has to stay a plain writable directory.
+# Only karabiner.json is linked — Karabiner writes automatic_backups and assets
+# next to it, so ~/.config/karabiner has to stay a plain writable directory.
 {
   pkgs,
   lib,
@@ -14,62 +11,153 @@
 let
   inherit (config.xdg) configHome;
 
-  karabinerDir = ../../../karabiner;
+  jsonFormat = pkgs.formats.json { };
 
-  karabinerConfig = pkgs.stdenv.mkDerivation {
-    pname = "karabiner-config";
-    version = "0-unstable";
+  swapKey = from: to: {
+    from.key_code = from;
+    to = [ { key_code = to; } ];
+  };
 
-    # Named rather than taking the whole directory: Karabiner drops its own
-    # backups and assets in there, and every one of them would otherwise become
-    # part of the derivation's input hash.
-    src = lib.fileset.toSource {
-      root = karabinerDir;
-      fileset = lib.fileset.unions [
-        (karabinerDir + "/karabiner.ts")
-        (karabinerDir + "/karabiner.base.json")
-        (karabinerDir + "/package.json")
-        (karabinerDir + "/bun.lock")
-      ];
-    };
-
-    nativeBuildInputs = [ pkgs.bun2nix.hook ];
-
-    bunDeps = pkgs.bun2nix.fetchBunDeps {
-      bunNix = karabinerDir + "/bun.nix";
-    };
-
-    # The only lifecycle script is the postinstall that regenerates bun.nix,
-    # which is meaningless inside the sandbox.
-    dontRunLifecycleScripts = true;
-    # The hook's default phases build and install a compiled executable; this
-    # package produces a JSON file instead.
-    dontUseBunBuild = true;
-    dontUseBunCheck = true;
-    dontUseBunInstall = true;
-
-    buildPhase = ''
-      runHook preBuild
-      # writeToProfile merges the rules into an existing file, so start from the
-      # template that carries the profile, the devices and the simple
-      # modifications Karabiner owns.
-      cp karabiner.base.json karabiner.json
-      KARABINER_JSON="$PWD/karabiner.json" bun run karabiner.ts
-      runHook postBuild
-    '';
-
-    installPhase = ''
-      runHook preInstall
-      install -Dm644 karabiner.json "$out/karabiner.json"
-      runHook postInstall
-    '';
+  karabinerConfig = jsonFormat.generate "karabiner.json" {
+    global.show_in_menu_bar = false;
+    profiles = [
+      {
+        name = "Default profile";
+        selected = true;
+        virtual_hid_keyboard = {
+          country_code = 0;
+          keyboard_type_v2 = "ansi";
+        };
+        simple_modifications = [
+          (swapKey "caps_lock" "left_control")
+        ];
+        devices = [
+          {
+            identifiers.is_keyboard = true;
+            simple_modifications = [
+              (swapKey "backslash" "delete_or_backspace")
+              (swapKey "delete_or_backspace" "backslash")
+            ];
+          }
+        ];
+        complex_modifications = {
+          parameters = {
+            "basic.to_if_alone_timeout_milliseconds" = 1000;
+            "basic.to_if_held_down_threshold_milliseconds" = 500;
+            "basic.to_delayed_action_delay_milliseconds" = 500;
+            "basic.simultaneous_threshold_milliseconds" = 50;
+            "mouse_motion_to_scroll.speed" = 100;
+          };
+          rules = [
+            {
+              description = "Tap Ctrl -> japanese_eisuu + ESC";
+              manipulators = [
+                {
+                  type = "basic";
+                  from = {
+                    key_code = "left_control";
+                    modifiers.optional = [ "any" ];
+                  };
+                  to = [
+                    {
+                      key_code = "left_control";
+                      lazy = true;
+                    }
+                  ];
+                  to_if_alone = [
+                    { key_code = "japanese_eisuu"; }
+                    { key_code = "escape"; }
+                  ];
+                }
+              ];
+            }
+            {
+              description = "Tap ESC -> japanese_eisuu + esc";
+              manipulators = [
+                {
+                  type = "basic";
+                  from.key_code = "escape";
+                  to = [
+                    { key_code = "japanese_eisuu"; }
+                    { key_code = "escape"; }
+                  ];
+                }
+              ];
+            }
+            {
+              description = "Quit application by holding command-q";
+              manipulators = [
+                {
+                  type = "basic";
+                  from = {
+                    key_code = "q";
+                    modifiers = {
+                      mandatory = [ "command" ];
+                      optional = [ "caps_lock" ];
+                    };
+                  };
+                  to_if_held_down = [
+                    {
+                      key_code = "q";
+                      modifiers = [ "command" ];
+                      repeat = false;
+                    }
+                  ];
+                }
+              ];
+            }
+            {
+              description = "Tap CMD to toggle Kana/Eisuu";
+              manipulators =
+                lib.mapAttrsToList
+                  (cmd: lang: {
+                    type = "basic";
+                    description = "Tap ${cmd} alone to switch to ${lang}";
+                    from = {
+                      key_code = cmd;
+                      modifiers.optional = [ "any" ];
+                    };
+                    to = [
+                      {
+                        key_code = cmd;
+                        lazy = true;
+                      }
+                    ];
+                    to_if_alone = [ { key_code = lang; } ];
+                  })
+                  {
+                    left_command = "japanese_eisuu";
+                    right_command = "japanese_kana";
+                  };
+            }
+            {
+              description = "fn + h/j/k/l to arrow keys";
+              manipulators =
+                lib.mapAttrsToList
+                  (key: arrow: {
+                    type = "basic";
+                    description = "Tap ${key} to ${arrow}";
+                    from = {
+                      key_code = key;
+                      modifiers.mandatory = [ "fn" ];
+                    };
+                    to = [ { key_code = arrow; } ];
+                  })
+                  {
+                    h = "left_arrow";
+                    j = "down_arrow";
+                    k = "up_arrow";
+                    l = "right_arrow";
+                  };
+            }
+          ];
+        };
+      }
+    ];
   };
 in
 {
-  # package.json's postinstall regenerates karabiner/bun.nix with this.
-  home.packages = [ pkgs.bun2nix ];
-
-  xdg.configFile."karabiner/karabiner.json".source = "${karabinerConfig}/karabiner.json";
+  xdg.configFile."karabiner/karabiner.json".source = karabinerConfig;
 
   home.activation.prepareKarabinerConfig = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
     # ~/.config/karabiner used to be a symlink to the dotfiles checkout, and a

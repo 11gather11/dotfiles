@@ -10,3 +10,6 @@
   production data, and never an operation that cannot be undone.
 - An effect outside this machine — sending, publishing, deleting, paying, messaging someone —
   needs the user to have asked for it. Approval for one such action does not carry to the next.
+- Run heavy measurements (video encoding, load tests, large generated data) one at a time, each
+  under a `timeout`. After stopping one, check with `ps` that its child processes are gone before
+  starting the next: a leftover `ffmpeg` keeps growing until the machine runs out of memory.

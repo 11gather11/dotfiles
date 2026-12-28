@@ -44,24 +44,28 @@ let
   '';
 in
 {
-  launchd.daemons.lock-on-lid-close.serviceConfig = {
-    ProgramArguments = [ "${lockOnLidClose}/bin/lock-on-lid-close" ];
-    RunAtLoad = true;
-    KeepAlive = true;
-    StandardOutPath = "/var/log/lock-on-lid-close.log";
-    StandardErrorPath = "/var/log/lock-on-lid-close.log";
+  launchd.daemons.lock-on-lid-close = {
+    command = "${lockOnLidClose}/bin/lock-on-lid-close";
+    serviceConfig = {
+      RunAtLoad = true;
+      KeepAlive = true;
+      StandardOutPath = "/var/log/lock-on-lid-close.log";
+      StandardErrorPath = "/var/log/lock-on-lid-close.log";
+    };
   };
 
-  launchd.daemons.ac-awake.serviceConfig = {
-    ProgramArguments = [ "${acAwake}" ];
-    # Runs the moment the power source changes; the interval catches a change
-    # the notification missed, such as one during a sleep.
-    LaunchEvents."com.apple.notifyd.matching".power-source.Notification =
-      "com.apple.system.powersources.source";
-    RunAtLoad = true;
-    StartInterval = 60;
-    StandardOutPath = "/var/log/ac-awake.log";
-    StandardErrorPath = "/var/log/ac-awake.log";
-    ProcessType = "Background";
+  launchd.daemons.ac-awake = {
+    command = "${acAwake}";
+    serviceConfig = {
+      # Runs the moment the power source changes; the interval catches a change
+      # the notification missed, such as one during a sleep.
+      LaunchEvents."com.apple.notifyd.matching".power-source.Notification =
+        "com.apple.system.powersources.source";
+      RunAtLoad = true;
+      StartInterval = 60;
+      StandardOutPath = "/var/log/ac-awake.log";
+      StandardErrorPath = "/var/log/ac-awake.log";
+      ProcessType = "Background";
+    };
   };
 }

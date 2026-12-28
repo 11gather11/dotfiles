@@ -43,16 +43,9 @@ in
   # Loaded under the com.apple anchor that the stock /etc/pf.conf already
   # evaluates, so the system ruleset is left untouched. `-E` enables pf with a
   # reference that keeps it on.
-  launchd.daemons.t3code-firewall.serviceConfig = {
-    ProgramArguments = [
-      "/sbin/pfctl"
-      "-E"
-      "-a"
-      "com.apple/t3code"
-      "-f"
-      "${firewallRules}"
-    ];
-    RunAtLoad = true;
+  launchd.daemons.t3code-firewall = {
+    command = "/sbin/pfctl -E -a com.apple/t3code -f ${firewallRules}";
+    serviceConfig.RunAtLoad = true;
   };
 
   # The policy must be writable only by administrators, so the app (and an

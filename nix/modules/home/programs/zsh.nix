@@ -14,6 +14,17 @@ let
   direnvInstantHook = pkgs.runCommand "zsh-direnv-instant.zsh" { } ''
     ${lib.getExe config.programs.direnv-instant.package} hook zsh > "$out"
   '';
+
+  agentEnvVars = import ../../../lib/agent-env-vars.nix;
+
+  # Nobody is there to close the editor an agent's command opens: `git rebase
+  # --continue` would raise a Zed window and wait on it. `true` accepts the text
+  # as it stands.
+  agentEditor = ''
+    if [[ -n "${lib.concatMapStrings (name: "\${${name}:-}") agentEnvVars}" ]]; then
+      export EDITOR=true VISUAL=true GIT_EDITOR=true
+    fi
+  '';
 in
 {
   programs.zsh = {
@@ -32,6 +43,7 @@ in
       # command's path: `echo ===` fails with "== not found" instead of printing.
       setopt NO_EQUALS
 
+      ${agentEditor}
       typeset -U path PATH
       path=(
         "$HOME/.local/bin"
@@ -63,6 +75,9 @@ in
         eval "$(direnv export zsh)"
       fi
     '';
+
+    # A login shell sources the session variables after .zshenv.
+    profileExtra = agentEditor;
 
     initContent = ''
       source ${toolHooks}

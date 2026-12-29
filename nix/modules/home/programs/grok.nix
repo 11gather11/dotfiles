@@ -25,6 +25,9 @@ let
     # this one, theme = "terminal" does not parse and silently falls back to
     # the default theme; this reveals it ahead of the rollout.
     features.terminal_theme = true;
+
+    # 0 disables idle session cleanup on the shell route (daemon route does not prune).
+    storage.cleanup_ttl_days = 0;
   };
 
   # config.toml cannot be generated whole: grok writes its

@@ -19,6 +19,8 @@ let
     # through and a model's review decides the rest.
     agentMode = "auto";
     model = "${agentModels.gemini}-${agentModels.effort}";
+    # Default trims prompt history to 2000 entries on exit; -1 keeps every entry.
+    historySize = -1;
 
     # The commands that go through unasked wherever agy would ask, and the
     # whole of what gemini-review-run's plan-mode reviewer may run: a headless

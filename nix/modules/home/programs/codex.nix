@@ -73,6 +73,9 @@ let
     analytics.enabled = false;
     feedback.enabled = false;
 
+    # Keep all local history without a byte cap (max_bytes left unset).
+    history.persistence = "save-all";
+
     # The ChatGPT desktop app, installed as a cask here, reads these.
     desktop = {
       preventSleepWhileRunning = true;

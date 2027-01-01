@@ -78,12 +78,15 @@
       url = "github:ryoppippi/tgrab";
       inputs = {
         nixpkgs.follows = "nixpkgs";
-        # tgrab locks a rust-overlay that still uses the deprecated stdenv.isDarwin.
-        rust-overlay = {
-          url = "github:oxalica/rust-overlay";
-          inputs.nixpkgs.follows = "nixpkgs";
-        };
+        rust-overlay.follows = "rust-overlay";
       };
+    };
+
+    # Only for tgrab, whose own lock still uses the deprecated stdenv.isDarwin.
+    # A top-level input because updating tgrab resets one nested under it.
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # Provider usage limits from the running T3 Code server, which T3 does not

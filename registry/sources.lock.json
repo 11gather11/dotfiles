@@ -88,16 +88,16 @@
 			},
 			"t3-pstack": {
 				"branch": "main",
-				"hash": "sha256-3+7nvQ/7fQBX8hbDNESrrxvCmVWmhXWRkaSiKdF/G6U=",
+				"hash": "sha256-VpqCqcOmlp7XDhU00/hoxQf9wBrQVq/w3lQ07PbnFao=",
 				"repository": {
 					"owner": "chhoumann",
 					"repo": "t3-pstack",
 					"type": "GitHub"
 				},
-				"revision": "d7d759ed8144de5f3245e6ae76f22e6df16186ae",
+				"revision": "55da5d850613e6b540acefae501e37011bd1c1a8",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/chhoumann/t3-pstack/archive/d7d759ed8144de5f3245e6ae76f22e6df16186ae.tar.gz"
+				"url": "https://github.com/chhoumann/t3-pstack/archive/55da5d850613e6b540acefae501e37011bd1c1a8.tar.gz"
 			}
 		},
 		"version": 8
